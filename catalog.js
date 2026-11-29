@@ -1043,11 +1043,11 @@ window.MODEL_CATALOG = [
   },
   {
     "id": "joule-law",
-    "cover": "assets/covers/joule-law-scene.jpg?v=20261020-1",
+    "cover": "assets/covers/joule-law-scene.jpg?v=20261129-joule-rulers",
     "title": "焦耳定律",
     "subtitle": "比较电阻与电流对电热的影响",
     "category": "电学实验",
-    "summary": "两套教材电路共用一套三维装置，观察粒子热运动与 U 形管液面变化；支持闸刀控制、变速、粒子显示调节和液面水平对比。",
+    "summary": "比较两种电路中粒子热运动和 U 形管液面的变化。支持闸刀控制、变速、粒子显示调节和正视读数。",
     "tags": [
       "焦耳定律",
       "电热",
@@ -1056,7 +1056,7 @@ window.MODEL_CATALOG = [
       "控制变量",
       "U形管"
     ],
-    "path": "models/joule-law.html?v=20261020-shared1",
+    "path": "models/joule-law.html?v=20261129-joule-rulers",
     "symbol": "热",
     "accent": "amber"
   },

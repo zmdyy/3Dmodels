@@ -176,7 +176,7 @@
 
 - [金属箔验电器 · 静电感应与电荷转移](https://zmdyy.github.io/3Dmodels/models/gold-leaf-electroscope.html?v=20261101-v104-gallery) — 橡胶棒/玻璃棒 · 正负电荷 · 单双验电器 · 接地与分电 · [源码](./models/gold-leaf-electroscope.html)
 - [地磅 · 载重与电流](https://zmdyy.github.io/3Dmodels/models/weighbridge.html?v=20261024-1) — 弹簧、滑片与电流表联动 · [源码](./models/weighbridge.html)
-- [焦耳定律](https://zmdyy.github.io/3Dmodels/models/joule-law.html?v=20261020-shared1) — 比较电阻与电流对电热的影响 · [源码](./models/joule-law.html)
+- [焦耳定律](https://zmdyy.github.io/3Dmodels/models/joule-law.html?v=20261129-joule-rulers) — 比较电阻与电流对电热的影响 · [源码](./models/joule-law.html)
 
 </details>
 
