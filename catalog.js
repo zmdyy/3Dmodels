@@ -1514,7 +1514,7 @@ window.MODEL_CATALOG = [
     "title": "光的反射与折射",
     "subtitle": "平面实验、光路可逆与空间拓展",
     "category": "光学现象",
-    "summary": "切换亚克力、水和低折射率介质，拖动激光笔比较两侧入射。翻折刻度盘观察光迹，也可探究光路可逆、全反射与空间光路。",
+    "summary": "逐步演示反射与折射光路，分别显示光线、法线和角度。切换透明介质、翻折刻度盘，还可探究光路可逆、全反射与空间光路。",
     "tags": [
       "光的反射",
       "光的折射",
@@ -1522,7 +1522,7 @@ window.MODEL_CATALOG = [
       "光路可逆",
       "三线共面"
     ],
-    "path": "models/reflection-refraction.html?v=20261126-sidebar-layout",
+    "path": "models/reflection-refraction.html?v=20261201-ray-diagrams",
     "symbol": "↗",
     "accent": "green"
   },

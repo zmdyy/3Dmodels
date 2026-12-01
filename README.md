@@ -41,7 +41,7 @@
 | [浮沉子 · 定量探究实验](https://zmdyy.github.io/3Dmodels/models/cartesian-diver.html?v=20261125-v9-touch) | 挤压密封塑料瓶，观察浮沉子内气体压缩、进出水和浮沉运动。支持剖切、镜头跟随、双指缩放及平移、橙色水流箭头、气体示踪与实际排水区域高亮；独立计算浮力、重力与排水体积，实时曲线和 CSV 导出。单文件离线运行，瓶身形变和水流箭头为教学示意。 |
 | [冰箱把热送到哪里？](https://zmdyy.github.io/3Dmodels/models/refrigerator-refrigeration.html) | 跟随制冷剂经过毛细管、蒸发器、压缩机和冷凝器，观察汽化吸热与液化放热。原位剖视可看活塞和进排气簧片开合，点击管内物态图可对照三种制冷剂的压强、沸点和熔点。 |
 | [家庭电路](https://zmdyy.github.io/3Dmodels/models/energy-meter.html?v=20261125-household-circuit) | 操作照明、插座与空调支路，比较各负载功率与总功率。切换两种电能表，观察红色脉冲指示、铝盘转动、白炽灯升温与元件内部接线。 |
-| [光的反射与折射](https://zmdyy.github.io/3Dmodels/models/reflection-refraction.html?v=20261126-sidebar-layout) | 切换亚克力、水和低折射率介质，拖动激光笔比较两侧入射。翻折刻度盘观察光迹，也可探究光路可逆、全反射与空间光路。 |
+| [光的反射与折射](https://zmdyy.github.io/3Dmodels/models/reflection-refraction.html?v=20261201-ray-diagrams) | 逐步演示反射与折射光路，分别显示光线、法线和角度。切换透明介质、翻折刻度盘，还可探究光路可逆、全反射与空间光路。 |
 | [光与光谱实验室 · 色散、显色与视觉](https://zmdyy.github.io/3Dmodels/models/light-spectrum-color-vision.html?v=20261123-retina-anatomy) | 观察三棱镜色散、可见与不可见光、滤光和 RGB 像素显色。从眼球剖面逐级放大到视网膜与三维感光细胞，演示来光、信号传递和光转导，并可对照人体切片。 |
 | [自行车 · 链传动、碟刹与简单机械](https://zmdyy.github.io/3Dmodels/models/bicycle-v346.html?v=20261101-controls-overview-v2) | 基于原始自行车 CAD 网格的高保真三维教学案例。演示脚踏曲柄与牙盘、链条和后飞轮、前叉转向、刹车把手与碟刹的联动，另含后轮浸水飞溅和摩擦力方向示意。提供演示、操作、视角、显示四个页签；部分铰接与水动力为教学重建近似模型。 |
 | [汽车起重机 · 简单机械实验室](https://zmdyy.github.io/3Dmodels/models/mobile-crane-simple-machines.html?v=20261031-v20) | 汽车起重机三维交互教学：运输收拢、缓慢展开支腿、起重准备时挂住重物，以及卷扬起吊四阶段。可调回转、变幅、伸缩、卷扬和承重绳股数，结合滑轮组、杠杆、轮轴与支腿压强进行初中物理探究。内嵌模型数据，支持离线单文件运行。 |
@@ -87,7 +87,7 @@
 - [光与光谱实验室 · 色散、显色与视觉](https://zmdyy.github.io/3Dmodels/models/light-spectrum-color-vision.html?v=20261123-retina-anatomy) — 三棱镜色散 · 可见与不可见光 · 滤光 · 显示器显色 · 视杆与视锥 · [源码](./models/light-spectrum-color-vision.html)
 - [凹透镜成像规律](https://zmdyy.github.io/3Dmodels/models/concave-lens.html?v=20261021-1) — 正立缩小虚像与三条特殊光线 · [源码](./models/concave-lens.html)
 - [彩虹与霓 · 从一颗水滴到天空](https://zmdyy.github.io/3Dmodels/models/rainbow-and-secondary.html) — 水滴光路 · 彩虹与霓光锥 · 观察者对照 · [源码](./models/rainbow-and-secondary.html)
-- [光的反射与折射](https://zmdyy.github.io/3Dmodels/models/reflection-refraction.html?v=20261126-sidebar-layout) — 平面实验、光路可逆与空间拓展 · [源码](./models/reflection-refraction.html)
+- [光的反射与折射](https://zmdyy.github.io/3Dmodels/models/reflection-refraction.html?v=20261201-ray-diagrams) — 平面实验、光路可逆与空间拓展 · [源码](./models/reflection-refraction.html)
 - [海市蜃楼](https://zmdyy.github.io/3Dmodels/models/mirage.html?v=20261018-nav1) — 上蜃、下蜃与弯曲光路 · [源码](./models/mirage.html)
 - [平面镜成像规律](https://zmdyy.github.io/3Dmodels/models/plane-mirror.html?v=20261109-block-demo) — 玻璃板、等大蜡烛、像的位置与课本挡镜 · [源码](./models/plane-mirror.html)
 - [凸透镜成像规律](https://zmdyy.github.io/3Dmodels/models/convex-lens.html?v=20261113-view-screen) — 3D光具座与2D光路联动实验 · [源码](./models/convex-lens.html)
