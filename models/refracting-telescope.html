@@ -71,6 +71,22 @@ input[type=range]{width:100%;accent-color:#d5ad73;cursor:pointer;margin:4px 0} .
 .compare-toggle[aria-expanded="true"]{background:#215063;border-color:#67cbda}
 .angle-compare{position:absolute;z-index:3;bottom:20px;left:50%;width:min(1160px,calc(100% - 36px));max-height:51%;overflow:auto;transform:translateX(-50%);padding:15px 17px 12px;border:1px solid #405b70;border-radius:17px;background:#0c1825f5;box-shadow:0 12px 36px #02071090}
 .angle-compare[hidden]{display:none}
+.eyepiece-inset{
+ position:absolute;z-index:2;top:clamp(12px,2.6vh,28px);right:clamp(12px,2.1vw,32px);
+ width:clamp(146px,17%,222px);max-width:39%;padding:12px 14px 14px;
+ border:1px solid #3c566c;border-radius:12px;background:rgba(8,17,28,.93);
+ color:#edf5fa;pointer-events:none;
+}
+.eyepiece-inset[hidden]{display:none}
+.eyepiece-inset h2{margin:0 0 10px;font-size:18px;font-weight:720;line-height:1.3}
+.eyepiece-inset canvas{display:block;width:100%;height:auto;aspect-ratio:1;background:#050a11;border:1px solid #597588;border-radius:50%}
+.eyepiece-inset.is-close{top:50%;transform:translateY(-50%);width:clamp(172px,28%,335px);max-width:41%}
+.eyepiece-inset.is-close h2{font-size:20px}
+@media(max-width:620px), (max-height:640px){
+ .eyepiece-inset{padding:7px 8px 8px;width:clamp(105px,23%,156px);right:10px;top:10px}
+ .eyepiece-inset h2,.eyepiece-inset.is-close h2{font-size:15px;margin-bottom:6px}
+ .eyepiece-inset.is-close{width:clamp(126px,33%,192px)}
+}
 .angle-compare__head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
 .angle-compare__head h2{margin:0;font-size:20px}
 .angle-compare__key{display:flex;gap:14px;font-size:14px;color:#dbeaf1}
@@ -83,8 +99,20 @@ input[type=range]{width:100%;accent-color:#d5ad73;cursor:pointer;margin:4px 0} .
 .angle-proof h3{font-size:16px;margin:0;color:#e9f7f5}
 .angle-proof__head{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
 .angle-proof__head span{font-size:12px;color:#b9d7d7}
-.angle-proof svg{display:block;width:100%;height:auto;max-height:169px;margin:3px 0 4px}
-.angle-proof svg text{font-family:inherit;font-size:17px;font-weight:680;fill:#d8e9ee}
+.proof-steps{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 4px}
+.proof-steps button{font:inherit;font-size:12px;color:#c9e1ea;border:1px solid #3d6172;background:#122532;border-radius:5px;padding:5px 9px;cursor:pointer}
+.proof-steps button[aria-pressed="true"]{color:#0e2228;background:#a3ead3;border-color:#a3ead3}
+#geometricDiagram{max-height:184px}
+#geometricDiagram text{font-size:16px}
+#proofSteps button[data-step="5"]{margin-left:auto}
+@media(max-width:680px){#proofSteps button[data-step="5"]{margin-left:0}}
+.proof-explanation{margin:5px 0 3px;color:#d5e7ed;font-size:13px;line-height:1.4;min-height:2.8em}
+.angle-compare{max-height:60%}
+.angle-proof svg{display:block;width:100%;height:auto;max-height:199px;margin:3px 0 4px}
+#targetView{width:100%;min-height:29px;margin-top:5px}
+#targetView[aria-pressed="true"]{border-color:#94d9c5;color:#a3ead3}
+
+.angle-proof svg text{font-family:inherit;font-size:14px;font-weight:680;fill:#d8e9ee}
 .angle-proof svg [data-accent]{fill:#a3ead3}
 .angle-proof ol{display:grid;gap:3px;padding-left:1.6em;margin:6px 0 0;font-size:13px;line-height:1.45;color:#d5e7ed}
 .angle-proof li::marker,.angle-proof strong{color:#a4ebd2}
@@ -145,6 +173,10 @@ input[type=range]{width:100%;accent-color:#d5ad73;cursor:pointer;margin:4px 0} .
  
  <div class="label3d obj" id="labelObj">物镜</div>
  <div class="label3d eye" id="labelEye">目镜</div>
+ <aside id="eyepieceInset" class="eyepiece-inset" aria-labelledby="eyepieceTitle" hidden>
+  <h2 id="eyepieceTitle">目镜视场</h2>
+  <canvas id="eyepieceImage" width="384" height="384" role="img" aria-label="从目镜看到的倒立树影"></canvas>
+ </aside>
   <section class="angle-compare" id="angleCompare" aria-labelledby="compareHeading" hidden>
    <div class="angle-compare__head">
     <h2 id="compareHeading">入眼视角对比</h2>
@@ -178,16 +210,29 @@ input[type=range]{width:100%;accent-color:#d5ad73;cursor:pointer;margin:4px 0} .
     </article>
     </div>
     <article class="angle-proof" aria-labelledby="inlineProofTitle">
-     <div class="angle-proof__head"><h3 id="inlineProofTitle">望远镜看 · 视角的几何推导</h3><span>正常调焦</span></div>
-     <p class="angle-proof__notice" id="inlineProofNotice" hidden></p>
-     <div id="inlineProofBody">
-      <svg id="inlineProofDiagram" viewBox="0 0 700 180" role="img" aria-label="来自每个像点的光各取两条，一条过目镜光心，另一条平行于主光轴入射。两组出射方向用虚线平移到瞳孔处，标出视角。"></svg>
-      <ol>
-       <li>找直角三角形 A′HO。<strong id="proofTriangle"></strong></li>
-       <li>每个像点画两条光线。过光心的光线方向不变，平行主光轴入射的光线经目镜后通过后焦点 F′。同色光线平行出射。</li>
-       <li>把两组出射方向平移到瞳孔处（绿虚线），再把光轴两侧的半角相加。<strong id="proofResult"></strong></li>
-      </ol>
+     <div class="angle-proof__head"><h3 id="inlineProofTitle">望远镜看 · 光路与入眼视角</h3><span id="proofFocusState">正常调焦</span></div>
+     <div class="proof-steps" id="proofSteps" role="group" aria-label="光路演示步骤">
+      <button type="button" data-step="1" aria-pressed="true">1 入射</button>
+      <button type="button" data-step="2" aria-pressed="false">2 物镜成像</button>
+      <button type="button" data-step="3" aria-pressed="false">3 目镜与人眼</button>
+      <button type="button" data-step="4" aria-pressed="false">完整光路</button>
+      <button type="button" data-step="5" aria-pressed="false">几何推导</button>
      </div>
+     <div id="inlineProofBody">
+      <svg id="inlineProofDiagram" viewBox="0 0 820 194" role="img" aria-label="从远处物体经过物镜、实像和目镜到人眼的分步光路"></svg>
+      <p class="proof-explanation" id="proofExplanation" aria-live="polite"></p>
+     </div>
+     <section id="geometricProof" aria-label="视角的几何推导" hidden>
+      <p class="angle-proof__notice" id="geometricNotice" hidden></p>
+      <div id="geometricBody">
+       <svg id="geometricDiagram" viewBox="0 0 700 180" role="img" aria-label="目镜处的放大作图。三角形 A′HO、两条特殊光线和入眼夹角"></svg>
+       <ol>
+        <li>找直角三角形 A′HO。H 在主光轴上，O 是目镜光心。<strong id="geometricTriangle"></strong></li>
+        <li>从每个像点各作两条特殊光线。过目镜光心的方向不变，平行主光轴的经目镜后通过后焦点 F₂′。同色出射光平行。</li>
+        <li>把两组出射方向平移到瞳孔处（绿虚线），相加得到入眼夹角。<strong id="geometricResult"></strong></li>
+       </ol>
+      </div>
+     </section>
     </article>
    </div>
    <div class="angle-compare__result"><strong id="compareResult"></strong><span>同一棵树 · 两个视野使用相同角度刻度</span></div>
@@ -199,10 +244,11 @@ input[type=range]{width:100%;accent-color:#d5ad73;cursor:pointer;margin:4px 0} .
   <button class="action lesson-trigger" id="lessonOpen" type="button" aria-haspopup="dialog" aria-controls="viewLesson">望远镜究竟改变了什么？</button>
   <button class="action compare-toggle" id="compareToggle" type="button" aria-controls="angleCompare" aria-expanded="false">裸眼与望远镜对比</button>
  <div class="section" style="padding-top:0;border:0"><div class="section-label">观察结构</div><div class="seg four" id="modeSeg"><button data-mode="full">外观</button><button data-mode="half">半剖</button><button data-mode="optics" class="active">光路</button><button data-mode="explode">拆解</button></div>
-  <div class="field"><div class="fieldhead"><span>观察视角</span></div><div class="seg four" id="viewSeg"><button data-view="isometric" class="active">立体</button><button data-view="side">正侧面</button><button data-view="lens">物镜特写</button><button data-view="image">像特写</button></div></div>
+  <div class="field"><div class="fieldhead"><span>观察视角</span></div><div class="seg four" id="viewSeg"><button data-view="isometric" class="active">立体总览</button><button data-view="side">正侧面</button><button data-view="lens">物镜特写</button><button data-view="image">像特写</button></div></div>
+  <button type="button" class="action" id="targetView" aria-pressed="false">看远处目标</button>
   <div class="switchline"><span>显示光线 / 传播箭头</span><button class="switch on" id="raysSwitch" aria-label="显示光线" aria-pressed="true"></button></div>
   <div class="switchline"><span>标出两片透镜</span><button class="switch on" id="labelsSwitch" aria-label="标出两片透镜" aria-pressed="true"></button></div>
-  <div class="switchline"><span>显示两镜一倍焦距 f₁、f₂</span><button class="switch on" id="focalSwitch" aria-label="显示一倍焦距" aria-pressed="true"></button></div>
+  <div class="switchline"><span>显示一倍焦点与焦距</span><button class="switch on" id="focalSwitch" aria-label="显示一倍焦距" aria-pressed="true"></button></div>
   <div class="switchline"><span>显示物镜后焦平面</span><button class="switch on" id="planeSwitch" aria-label="显示焦平面" aria-pressed="true"></button></div>
  </div>
  <div class="section"><div class="section-label">光学组合</div>
@@ -223,7 +269,7 @@ input[type=range]{width:100%;accent-color:#d5ad73;cursor:pointer;margin:4px 0} .
   <button class="action" id="resetFocus">↺ &nbsp;恢复正常调焦位置</button>
  </div>
  <div class="section"><div class="section-label">改变入射方向</div>
-  <div class="fieldhead"><span>单侧入射角</span><strong id="angleVal">1.0°</strong></div><input id="angle" aria-label="树顶或树底光线与光轴的夹角" type="range" min="0" max="1.2" step="0.1" value="1.0"/><div class="rangeend"><span>主轴 0°</span><span>边缘 1.2°</span></div>
+  <div class="fieldhead"><span>单侧入射角</span><strong id="angleVal">1.4°</strong></div><input id="angle" aria-label="树顶或树底光线与光轴的夹角" type="range" min="0" max="1.4" step="0.1" value="1.4"/><div class="rangeend"><span>主轴 0°</span><span id="angleLimit">边缘 1.4°</span></div>
  </div>
  <div class="section"><div class="section-label">参数与尺寸</div>
    <div class="metric-grid triple">
@@ -317,8 +363,16 @@ uniform float uDetail;
 uniform float uWear;
 uniform float uPatina;
 uniform float uBrushed;
+uniform float uImageRadius;
+uniform float uGroundShadow;
 uniform samplerCube uEnvSharp;
 uniform samplerCube uEnvSoft;
+uniform sampler2D uTransmission;
+uniform vec2 uViewport;
+uniform mat4 uVP;
+uniform float uAperture;
+uniform vec3 uOpticalCenter;
+uniform vec3 uOpticalShape;
 const float PI=3.14159265359;
 vec3 filmic(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.0,1.0);}
 float Dggx(float nh,float r){float a=r*r;float a2=a*a;float den=nh*nh*(a2-1.0)+1.0;return a2/(PI*den*den+0.00004);}
@@ -335,10 +389,93 @@ vec3 directLight(vec3 N,vec3 V,vec3 L,vec3 base,vec3 f0,float metal,float rough,
   vec3 diff=(1.0-F)*(1.0-metal)*base/PI;
   return (diff+spec)*strength*nl;
 }
+// Area-light reflection with a rectangular emitter, not a highlight baked into the lens mesh.
+float studioPanel(vec3 reflection,vec3 direction,vec2 size){
+  vec3 axis=normalize(direction);
+  float facing=dot(reflection,axis);
+  vec3 right=normalize(cross(vec3(0.,1.,0.),axis));
+  vec3 up=cross(axis,right);
+  vec2 st=abs(vec2(dot(reflection,right),dot(reflection,up)))/max(facing,.1);
+  vec2 border=1.-smoothstep(size*vec2(.55,.70),size,st);
+  return border.x*border.y*smoothstep(.22,.55,facing);
+}
+vec2 projectToScreen(vec3 point,vec2 fallback){
+  vec4 clip=uVP*vec4(point,1.);
+  if(clip.w<=.05)return fallback;
+  return clip.xy/clip.w*.5+.5;
+}
+void opticalGlass(vec3 N,vec3 V,float nv){
+  // Scene-color transmission follows Snell's law through the two spherical faces.
+  const float ior=1.52;
+  float rim=step(1.5,uGlass);
+  vec2 pixel=gl_FragCoord.xy/uViewport;
+  vec3 localPoint=vLocal-uOpticalCenter;
+  float radius=uOpticalShape.x;
+  float radiusFraction=length(localPoint.yz)/max(.0001,radius);
+  vec3 refractedSampleDirection=refract(-V,N,1./ior);
+  vec3 axisScale=vec3(1.,uAperture,uAperture);
+  vec3 insideLocal=normalize(refractedSampleDirection/axisScale);
+  float side=localPoint.x>=0.?1.:-1.;
+  vec3 farCenter=vec3(side*uOpticalShape.z,0.,0.);
+  vec3 shifted=localPoint-farCenter;
+  float projection=dot(shifted,insideLocal);
+  float sphereRadius=uOpticalShape.y;
+  float discriminant=projection*projection-dot(shifted,shifted)+sphereRadius*sphereRadius;
+  float glassTravel=max(0.,-projection+sqrt(max(0.,discriminant)));
+  vec3 backPoint=localPoint+insideLocal*glassTravel;
+  vec3 farNormal=normalize((backPoint-farCenter)/axisScale);
+  vec3 outgoing=refract(refractedSampleDirection,-farNormal,ior);
+  float clearFace=(1.-rim)*(1.-smoothstep(.87,1.,radiusFraction));
+  clearFace*=1.-smoothstep(.87,1.,length(backPoint.yz)/max(.0001,radius));
+  float reflectsInside=1.-step(.1,length(outgoing));
+  vec3 exitPoint=vWorld+insideLocal*glassTravel*axisScale;
+  vec2 offset=projectToScreen(exitPoint+outgoing*radius*1.55,pixel)-pixel;
+  vec2 limit=vec2(.024*min(1.,uViewport.y/uViewport.x),.024);
+  offset=clamp(offset,-limit,limit)*clearFace*(1.-reflectsInside);
+  vec2 sampleUV=clamp(pixel+offset,vec2(.001),vec2(.999));
+  vec4 direct=texture2D(uTransmission,pixel);
+  vec4 behind=texture2D(uTransmission,sampleUV);
+  // Fade at silhouettes to avoid sampling neighboring foreground objects.
+  float acrossSky=abs(direct.a-behind.a);
+  behind=mix(behind,direct,smoothstep(.1,.7,acrossSky)*.82);
+
+  vec3 reflection=reflect(-V,N);
+  vec3 sharp=textureCube(uEnvSharp,reflection).rgb;
+  vec3 soft=textureCube(uEnvSoft,reflection).rgb;
+  float key=studioPanel(reflection,vec3(-.94,.12,-.32),vec2(.077,.275));
+  float fill=studioPanel(reflection,vec3(.61,.28,-.75),vec2(.085,.29));
+  float panel=max(key,fill*.78);
+  float baseReflect=pow((ior-1.)/(ior+1.),2.);
+  float fresnelReflect=baseReflect+(1.-baseReflect)*pow(1.-nv,5.);
+  float weight=clamp(fresnelReflect+rim*.10+reflectsInside*clearFace*.37,0.,.87);
+  vec3 coating=mix(vec3(.82,.95,.98),vec3(.50,.65,1.),pow(1.-nv,2.2));
+  float edge=smoothstep(.925,1.,radiusFraction);
+  float edgeLight=edge*(.16+.19*(1.-nv))+.20*rim;
+  vec3 coatBounce=soft*vec3(.10,.19,.24)*(.35+.65*(1.-nv));
+  vec3 reflectColor=(mix(sharp,soft,.24+rim*.47)*.66+panel*vec3(.79,.89,.98))*coating;
+  reflectColor+=coatBounce+edgeLight*vec3(.42,.64,.74);
+  // Beer-Lambert attenuation acts on the actual distance within the lens.
+  vec3 tint=exp(-vec3(.16,.063,.035)*glassTravel/max(.0001,radius));
+  float coverage=clamp(weight*.68+panel*.30+edgeLight*.29,.035,.86);
+  float alpha=behind.a+(1.-behind.a)*coverage;
+  vec3 premult=behind.rgb*tint*(1.-weight*.76-panel*.11)+reflectColor*coverage;
+  gl_FragColor=vec4(clamp(premult/max(alpha,.025),0.,1.),alpha);
+}
 void main(){
+  if(uGroundShadow>.5){
+    vec2 dr=(vLocal.xz-vec2(.12,0.))/vec2(.60,.76);
+    float shade=.20*exp(-4.7*dot(dr,dr))+.22*exp(-42.*dot(dr,dr));
+    gl_FragColor=vec4(vec3(.04,.075,.09),shade*(1.-smoothstep(.62,1.,length(dr))));
+    return;
+  }
+  if(uImageRadius>0.0 && length(vec2(vWorld.y-.88,vWorld.z))>uImageRadius)discard;
   vec3 N=normalize(vN),V=normalize(uCamera-vWorld);
   if(dot(N,V)<0.0)N=-N;
   float nv=max(0.04,dot(N,V));
+  if(uGlass>.5){
+    opticalGlass(N,V,nv);
+    return;
+  }
   float metal=clamp(uMetal,0.0,1.0);
   vec3 base=uColor;
   // Spatially stable procedural wear: this texture follows the component,
@@ -403,23 +540,12 @@ void main(){
     c=mix(c,c*.86,uCoat*.28);
     c+=clearEnv*uCoat*(.11+.25*clearF);
   }
-  if(uGlass>.5){
-    // Dual-surface coated optical glass: blue/cyan low-reflectance center,
-    // violet-blue grazing reflections; remains transparent to the interior.
-    float edge=pow(1.0-nv,3.0);
-    vec3 film=mix(vec3(.055,.18,.22),vec3(.22,.41,.66),edge);
-    vec3 coatedRef=envB*mix(vec3(.18,.31,.36),vec3(.35,.51,.66),edge);
-    c=film*.31+coatedRef*(.08+.57*edge);
-    c+=directLight(N,V,L1,vec3(.10,.38,.55),vec3(.045),0.0,.10,vec3(.86,1.03,1.12));
-    float a=clamp(.12+.43*edge+.07*pow(max(dot(N,L1),0.0),18.0),.12,.65);
-    c*=1.15; gl_FragColor=vec4(pow(filmic(c),vec3(.4545)),a);return;
-  }
   c=pow(filmic(max(c*1.15,vec3(0.0))),vec3(.4545));
   gl_FragColor=vec4(c,uAlpha);
 }`;
 function shader(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s;}
 let program;try{program=gl.createProgram();gl.attachShader(program,shader(gl.VERTEX_SHADER,vs));gl.attachShader(program,shader(gl.FRAGMENT_SHADER,fs));gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));}catch(e){notice.style.display='block';notice.textContent='3D 着色器初始化失败：'+e.message;return;}
-gl.useProgram(program);const attrs={p:gl.getAttribLocation(program,'aPos'),n:gl.getAttribLocation(program,'aNormal')};const loc=Object.fromEntries(['uVP','uOffset','uCamera','uColor','uMetal','uRough','uAlpha','uGlass','uCoat','uDetail','uWear','uPatina','uBrushed','uXStretch','uAperture','uXOrigin','uYCentre','uWheelAngle','uWheelFlag','uEyeAperture','uReducerFlag'].map(k=>[k,gl.getUniformLocation(program,k)]));
+gl.useProgram(program);const attrs={p:gl.getAttribLocation(program,'aPos'),n:gl.getAttribLocation(program,'aNormal')};const loc=Object.fromEntries(['uVP','uOffset','uCamera','uColor','uMetal','uRough','uAlpha','uGlass','uCoat','uDetail','uWear','uPatina','uBrushed','uXStretch','uAperture','uXOrigin','uYCentre','uWheelAngle','uWheelFlag','uEyeAperture','uReducerFlag','uImageRadius','uGroundShadow','uViewport','uOpticalCenter','uOpticalShape'].map(k=>[k,gl.getUniformLocation(program,k)]));
 const TAU=Math.PI*2,DEG=Math.PI/180,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),V=(x,y,z)=>[x,y,z],add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],scale=(a,s)=>[a[0]*s,a[1]*s,a[2]*s],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],norm=a=>{const l=Math.hypot(...a)||1;return scale(a,1/l)};
 // CAD-like palette: linearized sRGB-style color constants
 const materials={
@@ -433,15 +559,13 @@ const materials={
  steel:{c:[.265,.303,.320],m:.84,r:.65,patina:.19,brush:.60},
  mount:{c:[.117,.145,.156],m:.35,r:.81,wear:.31},
  rubber:{c:[.022,.024,.025],m:.00,r:.96,wear:.18},
- glass:{c:[.15,.38,.44],m:.00,r:.15,a:.60,glass:1},
+ glass:{c:[.17,.43,.48],m:0,r:.08,a:.10,glass:1},
+ glassBevel:{c:[.18,.43,.50],m:0,r:.14,a:.25,glass:2},
  floor:{c:[.037,.043,.046],m:.05,r:.95,wear:.13},
  bezel:{c:[.088,.104,.110],m:.52,r:.72,patina:.16,brush:.16},
  red:{c:[.33,.133,.102],m:.12,r:.72,wear:.21},
  focalGlass:{c:[.075,.27,.30],m:.02,r:.89,a:.115},
- focalEdge:{c:[.25,.52,.55],m:.12,r:.81,a:.73},
- focalPointUpper:{c:[.15,.80,.93],m:.04,r:.55},
- focalPointCentre:{c:[.96,.67,.34],m:.06,r:.60},
- focalPointLower:{c:[.92,.35,.23],m:.04,r:.60}
+ focalEdge:{c:[.25,.52,.55],m:.12,r:.81,a:.73}
 };
 // Offline studio IBL. Two procedural environment cube maps approximate sharp
 // softbox reflections and rough microfacet prefiltering, without downloads.
@@ -494,9 +618,34 @@ gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_CUBE_MAP,envSoft);
 gl.uniform1i(gl.getUniformLocation(program,'uEnvSharp'),0);
 gl.uniform1i(gl.getUniformLocation(program,'uEnvSoft'),1);
 
+const transmissionTexture=gl.createTexture();
+gl.activeTexture(gl.TEXTURE2);
+gl.bindTexture(gl.TEXTURE_2D,transmissionTexture);
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+gl.uniform1i(gl.getUniformLocation(program,'uTransmission'),2);
+let transmissionWidth=0,transmissionHeight=0;
+function captureTransmission(){
+ const width=canvas.width,height=canvas.height;
+ if(width!==transmissionWidth||height!==transmissionHeight){
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,width,height,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+  transmissionWidth=width;
+  transmissionHeight=height;
+ }
+ gl.copyTexSubImage2D(gl.TEXTURE_2D,0,0,0,0,0,width,height);
+ gl.uniform2f(loc.uViewport,width,height);
+}
+
 const cutSurfaceMaterial='cutSurface';
 materials[cutSurfaceMaterial]={c:[.66,.43,.22],m:.42,r:.70};
-const raw=new Map();function bucket(mat,part='fixed',side='all'){const key=mat+'|'+part+'|'+side;let g=raw.get(key);if(!g){g={mat,part,side,arr:[]};raw.set(key,g);}return g;}
+const raw=new Map();function bucket(mat,part='fixed',side='all',optical=null){
+ const key=mat+'|'+part+'|'+side+(optical?'|'+optical.center[0]:'');
+ let g=raw.get(key);
+ if(!g){g={mat,part,side,optical,arr:[]};raw.set(key,g);}
+ return g;
+}
 function vertex(a,n,mat,part,side){bucket(mat,part,side).arr.push(...a,...n);}
 function tri(a,b,c,mat,part,side,na,nb,nc){const n=norm(cross(sub(b,a),sub(c,a)));vertex(a,na||n,mat,part,side);vertex(b,nb||n,mat,part,side);vertex(c,nc||n,mat,part,side);}
 function quad(a,b,c,d,mat,part,side,na,nb,nc,nd){tri(a,b,c,mat,part,side,na,nb,nc);tri(a,c,d,mat,part,side,na,nc,nd);}
@@ -509,8 +658,12 @@ function tubeCutFaces(x1,x2,y,z,outer1,outer2,inner1,inner2,part){
   quad(a,b,c,d,cutSurfaceMaterial,part,'cut-face',normal,normal,normal,normal);
  }
 }
+const boreSections=[];
 function ringX(x1,x2,ro,ri,mat,part='fixed',cut=false,N=48,y=.86,z=0){
  N=Math.max(16,Math.round(N*.36)*2);
+ if(['barrel','eye','diyBody','diyReducer','diyEye'].includes(part)){
+  boreSections.push({x1,x2,r1:ri,r2:ri,part,y,facets:N});
+ }
  if(cut)tubeCutFaces(x1,x2,y,z,ro,ro,ri,ri,part);
  for(let i=0;i<N;i++){const a=i*TAU/N,b=(i+1)*TAU/N,sd=cut&&i<N/2?'near':'all';const A=circ(x1,y,z,ro,a),B=circ(x2,y,z,ro,a),C=circ(x2,y,z,ro,b),D=circ(x1,y,z,ro,b);
  const na=[0,Math.cos(a),Math.sin(a)],nb=[0,Math.cos(b),Math.sin(b)];quad(A,B,C,D,mat,part,sd,na,na,nb,nb);
@@ -521,12 +674,52 @@ function ringX(x1,x2,ro,ri,mat,part='fixed',cut=false,N=48,y=.86,z=0){
 }
 function rod(a,b,r,mat='steel',part='fixed',N=16,side='all'){N=Math.max(10,Math.round(N*.82));const axis=norm(sub(b,a)),ref=Math.abs(axis[1])<.90?[0,1,0]:[1,0,0],U=norm(cross(axis,ref)),W=norm(cross(axis,U));const pt=(c,t)=>add(c,scale(add(scale(U,Math.cos(t)),scale(W,Math.sin(t))),r));
  for(let i=0;i<N;i++){const t=i*TAU/N,s=(i+1)*TAU/N,n1=norm(add(scale(U,Math.cos(t)),scale(W,Math.sin(t)))),n2=norm(add(scale(U,Math.cos(s)),scale(W,Math.sin(s))));quad(pt(a,t),pt(b,t),pt(b,s),pt(a,s),mat,part,side,n1,n1,n2,n2);tri(a,pt(a,s),pt(a,t),mat,part,side);tri(b,pt(b,t),pt(b,s),mat,part,side);}}
-function sphere(c,r,mat,part='fixed',rows=12,cols=24,side='all'){rows=Math.max(5,Math.round(rows*.75));cols=Math.max(10,Math.round(cols*.78));for(let j=0;j<rows;j++)for(let k=0;k<cols;k++){const aa=Math.PI*j/rows,bb=Math.PI*(j+1)/rows,cc=TAU*k/cols,dd=TAU*(k+1)/cols;const p=(u,v)=>add(c,[r*Math.cos(u),r*Math.sin(u)*Math.cos(v),r*Math.sin(u)*Math.sin(v)]);const a=p(aa,cc),b=p(bb,cc),d=p(aa,dd),e=p(bb,dd);quad(a,b,e,d,mat,part,side,norm(sub(a,c)),norm(sub(b,c)),norm(sub(e,c)),norm(sub(d,c)));}}
+function sphere(c,r,mat,part='fixed',rows=12,cols=24,side='all',shape=[1,1,1],roughness=0){rows=Math.max(5,Math.round(rows*.75));cols=Math.max(10,Math.round(cols*.78));for(let j=0;j<rows;j++)for(let k=0;k<cols;k++){const aa=Math.PI*j/rows,bb=Math.PI*(j+1)/rows,cc=TAU*k/cols,dd=TAU*(k+1)/cols;const p=(u,v)=>{const d=r*(1+roughness*Math.sin(u)*(Math.sin(5*v+3*u)+.6*Math.cos(7*v-5*u)));return add(c,[d*shape[0]*Math.cos(u),d*shape[1]*Math.sin(u)*Math.cos(v),d*shape[2]*Math.sin(u)*Math.sin(v)]);};const a=p(aa,cc),b=p(bb,cc),d=p(aa,dd),e=p(bb,dd);const n=v=>norm(v.map((q,j)=>(q-c[j])/(shape[j]*shape[j])));quad(a,b,e,d,mat,part,side,n(a),n(b),n(e),n(d));}}
 function box(a,b,mat,part='fixed'){const [x,y,z]=a,[X,Y,Z]=b,p=[[x,y,z],[X,y,z],[X,Y,z],[x,Y,z],[x,y,Z],[X,y,Z],[X,Y,Z],[x,Y,Z]];for(const inds of [[0,1,2,3],[4,7,6,5],[0,4,5,1],[3,2,6,7],[0,3,7,4],[1,5,6,2]])quad(...inds.map(i=>p[i]),mat,part,'all');}
-function lens(x,r,part='fixed',yc=.86,zc=0){const rings=6,N=40;for(let f of [-1,1])for(let j=0;j<rings;j++)for(let i=0;i<N;i++){const u=j/rings,v=(j+1)/rings,a=i*TAU/N,b=(i+1)*TAU/N;
-  const p=(s,t)=>{let r0=r*s;return [x+f*(.003+.027*(1-s*s)),yc+r0*Math.cos(t),zc+r0*Math.sin(t)]};let A=p(u,a),B=p(v,a),C=p(v,b),D=p(u,b);
-  const n=(s,t)=>norm([f, 1.8*s*Math.cos(t), 1.8*s*Math.sin(t)]);quad(A,B,C,D,'glass',part,'all',n(u,a),n(v,a),n(v,b),n(u,b));
- }ringX(x-.018,x+.018,r+.010,r-.012,'steel',part,part!=='finder',56,yc,zc);}
+// Spherical biconvex caps meet a polished bevel and a narrow cylindrical edge.
+function lens(x,r,part='fixed',yc=.86,zc=0){
+ const rings=12,segments=80;
+ const capRadius=r*.987;
+ const edgeHalf=r*.028;
+ const bevelHalf=edgeHalf*.62;
+ const sag=r*(part==='eye'||part==='diyEye'?.215:.158);
+ const sphereRadius=(capRadius*capRadius+sag*sag)/(2*sag);
+ const capBase=Math.sqrt(sphereRadius*sphereRadius-capRadius*capRadius);
+ const optical={center:[x,yc,zc],shape:[capRadius,sphereRadius,capBase-edgeHalf]};
+ const radial=t=>[0,Math.cos(t),Math.sin(t)];
+ const capPoint=(side,radius,t)=>{
+  const rise=Math.sqrt(sphereRadius*sphereRadius-radius*radius)-capBase;
+  return circ(x+side*(edgeHalf+rise),yc,zc,radius,t);
+ };
+ const capNormal=(side,radius,t)=>norm([
+  side*Math.sqrt(sphereRadius*sphereRadius-radius*radius),
+  radius*Math.cos(t),radius*Math.sin(t)
+ ]);
+ const glassQuad=(side,material,a,b,c,d,na,nb,nc,nd)=>{
+  const output=bucket(material,part,'all',optical).arr;
+  const vertices=[[a,na],[b,nb],[c,nc],[d,nd]];
+  for(const i of side>0?[0,1,2,0,2,3]:[3,2,1,3,1,0]){
+   output.push(...vertices[i][0],...vertices[i][1]);
+  }
+ };
+ for(let i=0;i<segments;i++){
+  const a=TAU*i/segments,b=TAU*(i+1)/segments;
+  for(const side of [-1,1]){
+   for(let j=0;j<rings;j++){
+    const lo=capRadius*j/rings,hi=capRadius*(j+1)/rings;
+    glassQuad(side,'glass',capPoint(side,lo,a),capPoint(side,hi,a),capPoint(side,hi,b),capPoint(side,lo,b),
+     capNormal(side,lo,a),capNormal(side,hi,a),capNormal(side,hi,b),capNormal(side,lo,b));
+   }
+   const bevelNormal=t=>norm([side*.60,Math.cos(t),Math.sin(t)]);
+   glassQuad(side,'glassBevel',capPoint(side,capRadius,a),circ(x+side*bevelHalf,yc,zc,r,a),
+    circ(x+side*bevelHalf,yc,zc,r,b),capPoint(side,capRadius,b),
+    bevelNormal(a),radial(a),radial(b),bevelNormal(b));
+  }
+  glassQuad(1,'glassBevel',circ(x-bevelHalf,yc,zc,r,a),circ(x-bevelHalf,yc,zc,r,b),
+   circ(x+bevelHalf,yc,zc,r,b),circ(x+bevelHalf,yc,zc,r,a),radial(a),radial(b),radial(b),radial(a));
+ }
+ ringX(x-.018,x+.018,r+.010,r-Math.min(.006,r*.028),'steel',part,part!=='finder',96,yc,zc);
+}
 function stripX(x1,x2,y1,y2,z1,z2,mat,part='fixed'){box([x1,y1,z1],[x2,y2,z2],mat,part)}
 // Dimensions: 1 world unit = 100 mm. Optical centres -2.15 and +1.90; gap=405 mm.
 const xObj=-2.15,xEye=1.90,cy=.88;
@@ -600,11 +793,27 @@ for(let x of [-.98,-.19]){
  ringX(x-.06,x+.06,.116,.10,'oldGold','finder',false,36,cy+.50);
  for(let z of [-.11,.11])sphere([x+.055,cy+.50,z],.025,'steel','finder',6,12);
 }
+// The saddles cup the underside of the clamp, with shallow seating overlap.
+function clampSaddle(x){
+ const left=x-.050,right=x+.050,bottom=.335;
+ const strip=(x,z)=>[x,.86-Math.sqrt(.397*.397-z*z),z];
+ for(let i=0;i<12;i++){
+  const z=-.15+i*.025,next=z+.025;
+  const a=strip(left,z),b=strip(right,z),c=strip(right,next),d=strip(left,next);
+  const e=[left,bottom,z],f=[right,bottom,z],g=[right,bottom,next],h=[left,bottom,next];
+  quad(a,d,c,b,'mount','fixed','all');
+  quad(e,h,d,a,'mount','fixed','all');
+  quad(f,b,c,g,'mount','fixed','all');
+  quad(e,f,g,h,'mount','fixed','all');
+  if(i===0)quad(e,a,b,f,'mount','fixed','all');
+  if(i===11)quad(h,g,c,d,'mount','fixed','all');
+ }
+}
 // Two ring clamps wrapping tube and carrying it on a rotating azimuth/elevation cradle
 for(let x of [-.92,.62]){
  ringX(x-.062,x+.062,.400,.359,'mount','fixed',true,64);
  ringX(x-.062,x-.049,.412,.385,'brass','fixed',true,56);ringX(x+.049,x+.062,.412,.385,'brass','fixed',true,56);
- box([x-.082,.345,-.15],[x+.082,.61,.15],'mount');
+ clampSaddle(x);
  for(let z of [-.38,.38])sphere([x,.85,z],.024,'brass','fixed',12,24,z>0?'near':'all');
 }
 // Mechanical mounting rail and central hinge (barrel remains visibly attached)
@@ -647,6 +856,7 @@ lens(diyXObj,.25,'diyFront',cy);
 // Optical reducer connects the wide sealed main tube to the narrow ocular drawtube.
 // The rear cone is attached to the tube and morphs to the eyepiece aperture as parameters change.
 function taperX(xa,xb,r0,r1,i0,i1,mat,part){const N=56;
+ boreSections.push({x1:xa,x2:xb,r1:i0,r2:i1,part,y:cy,facets:N});
  tubeCutFaces(xa,xb,cy,0,r0,r1,i0,i1,part);
  for(let k=0;k<N;k++){const a=k*TAU/N,b=(k+1)*TAU/N,sd=k<N/2?'near':'all';
  const O0=circ(xa,cy,0,r0,a),O1=circ(xb,cy,0,r1,a),O2=circ(xb,cy,0,r1,b),O3=circ(xa,cy,0,r0,b);
@@ -671,13 +881,49 @@ rod([diyXObj+.265,.05,0],[diyXObj+.265,-.11,0],.13,'mount','diyHolder',32);
 rod([diyXObj+.265,-.15,0],[diyXObj+.265,-.19,0],.48,'floor','diyHolder',42);
 // DIY materials reused from the existing instrument. No downloaded assets.
 
-// The image-side focal plane is a genuine translucent 3D plane (not a screen-space dashed line).
-// Its world x coordinate is updated to x_objective+f_objective/100 on every preset change.
-const pc=cy,ph=.335,pw=.29;
-quad([0,pc-ph,-pw],[0,pc+ph,-pw],[0,pc+ph,pw],[0,pc-ph,pw],'focalGlass','focalPlane','all');
-for(const [aa,bb] of [ [[0,pc-ph,-pw],[0,pc+ph,-pw]],[[0,pc+ph,-pw],[0,pc+ph,pw]],[[0,pc+ph,pw],[0,pc-ph,pw]],[[0,pc-ph,pw],[0,pc-ph,-pw]],[[0,pc, -pw],[0,pc,pw]] ])rod(aa,bb,.007,'focalEdge','focalPlane',10);
-// Real ray-bundle image points lie ON the same physical 3-D focal plane.
-for(const [part,material] of [['focalPointUpper','focalPointUpper'],['focalPointCentre','focalPointCentre'],['focalPointLower','focalPointLower']])sphere([0,cy,.012],.009,material,part,10,12);
+// Radius is fitted to the most restrictive bore at the actual image section.
+function focalPlaneRadius(x){
+ const o=optics(),diy=presetMode==='diy',length=diyLengthWorld();
+ const reducerScale=localX=>{
+  const t=clamp((localX-(diyXR-.07))/.145,0,1);
+  return o.d1/50+(o.d2/20-o.d1/50)*t*t*(3-2*t);
+ };
+ let clearance=Infinity;
+ for(const {x1,x2,r1,r2,part,y,facets} of boreSections){
+  if(part.startsWith('diy')!==diy)continue;
+  let a=x1,b=x2,scaleA=1,scaleB=1;
+  if(part==='diyBody'){
+   a=diyXObj+(x1-diyXObj)*length/(diyBaseLength/100);
+   b=diyXObj+(x2-diyXObj)*length/(diyBaseLength/100);
+   scaleA=scaleB=o.d1/50;
+  }else if(diy){
+   a+=length-diyBaseLength/100;
+   b+=length-diyBaseLength/100;
+   scaleA=part==='diyReducer'?reducerScale(x1):o.d2/20;
+   scaleB=part==='diyReducer'?reducerScale(x2):o.d2/20;
+  }else if(part==='eye'){
+   a+=delta/100;
+   b+=delta/100;
+  }
+  if(x<a-.006||x>b+.006)continue;
+  const t=clamp((x-a)/(b-a),0,1);
+  const inscribed=(r1*scaleA*(1-t)+r2*scaleB*t)*Math.cos(Math.PI/facets);
+  const axisOffset=Math.abs(y-cy)*Math.max(scaleA,scaleB);
+  clearance=Math.min(clearance,inscribed-axisOffset);
+ }
+ if(!Number.isFinite(clearance))return 0;
+ return Math.max(0,clearance-Math.min(.019,clearance*.075));
+}
+const focalX=()=>objectivePosX()+optics().f1/100;
+function imageFormedBeforeEyepiece(){
+ return focalX()<eyePosX()-1e-8;
+}
+const planeSegments=64;
+for(let i=0;i<planeSegments;i++){
+ const a=i*TAU/planeSegments,b=(i+1)*TAU/planeSegments;
+ tri([0,cy,0],circ(0,cy,0,1,a),circ(0,cy,0,1,b),'focalGlass','focalPlane','all');
+ quad(circ(0,cy,0,1,a),circ(0,cy,0,1,b),circ(0,cy,0,.978,b),circ(0,cy,0,.978,a),'focalEdge','focalPlane','all');
+}
 
 // Visible INVERTED TREE REAL IMAGE on the physical objective back focal plane.
 // The image is not a floating HUD icon. Its world X exactly equals focal-plane X.
@@ -721,18 +967,136 @@ for(let i=0;i<15;i++){
  treeOval(z,y,2.7,1.75,i%3?'treeLeafLight':'treeLeafB',.014+i*.000015);
 }
 
+// Target coordinates are local to a distant point on the optical axis.
+const targetDistance=62;
+const targetX=()=>objectivePosX()-targetDistance;
+const targetScale=()=>targetDistance*Math.tan((angle||1.4)*DEG);
+Object.assign(materials,{
+ targetBark:{c:[.17,.086,.044],m:0,r:.97,detail:.25},
+ targetBarkLight:{c:[.25,.14,.073],m:0,r:.94,detail:.22},
+ targetLeafShade:{c:[.064,.168,.078],m:0,r:.88,detail:.23},
+ targetLeaf:{c:[.12,.28,.11],m:0,r:.87,detail:.24},
+ targetLeafLight:{c:[.181,.324,.113],m:0,r:.89,detail:.27},
+ backdropCloth:{c:[.24,.32,.38],m:0,r:.99,detail:.25},
+ targetShadow:{c:[.04,.08,.095],m:0,r:1,a:.50}
+});
+const targetPoint=(x,y,z)=>[x,cy+y,z];
+let seed=1951;
+function targetVariation(){
+ seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+ return seed/4294967296;
+}
+const branchPath=[
+ [0,-1,0],[.035,-.76,-.023],[.013,-.45,.022],[-.037,-.16,.015],[-.065,.22,-.035],[-.083,.61,-.069]
+];
+function targetBranch(points,widths){
+ const vertices=points.map(v=>targetPoint(...v));
+ const sections=vertices.map((vertex,i)=>{
+  const tangent=norm(sub(vertices[Math.min(i+1,vertices.length-1)],vertices[Math.max(i-1,0)]));
+  const ref=Math.abs(tangent[2])>.9?[1,0,0]:[0,0,1];
+  const U=norm(cross(tangent,ref)),W=cross(tangent,U);
+  return Array.from({length:12},(_,j)=>{
+   const t=j*TAU/12,radius=widths[i]*(1+.10*Math.cos(3*t+i*.4));
+   const radial=add(scale(U,Math.cos(t)),scale(W,Math.sin(t)));
+   return {v:add(vertex,scale(radial,radius)),n:radial};
+  });
+ });
+ for(let i=1;i<sections.length;i++){
+  for(let j=0;j<12;j++){
+   const k=(j+1)%12;
+   const [a,b,c,d]=[sections[i-1][j],sections[i-1][k],sections[i][k],sections[i][j]];
+   quad(a.v,b.v,c.v,d.v,j%7?'targetBark':'targetBarkLight','farTree','all',a.n,b.n,c.n,d.n);
+  }
+ }
+}
+targetBranch(branchPath,[.103,.074,.058,.046,.032,.014]);
+const targetCrown=[
+ [-.17,.56,-.49],[.19,.46,.56],[.36,.53,-.20],[-.36,.58,.34],
+ [.09,.79,.17],[-.17,.78,-.24],[.18,.68,.47],[-.32,.45,-.33],
+ [.31,.33,.31],[-.28,.32,.12],[-.05,.79,-.02]
+];
+for(let i=0;i<targetCrown.length;i++){
+ const [x,y,z]=targetCrown[i],origin=branchPath[2+i%3];
+ const fork=[x*.66,(origin[1]+y)*.5,z*.69];
+ targetBranch([origin,fork,[x,y,z]],[.045-i*.0013,.025,.008]);
+ for(let leaf=0;leaf<24;leaf++){
+  const radius=.052+targetVariation()*.084;
+  const cyLeaf=Math.min(.999-radius*.72,y+(targetVariation()-.5)*.33);
+  sphere(targetPoint(x+(targetVariation()-.5)*.37,cyLeaf,z+(targetVariation()-.5)*.43),
+   radius,['targetLeafShade','targetLeaf','targetLeafLight'][(leaf+i)%3],'farTree',9,16,'all',[1.14,.78,1.25],.19);
+ }
+}
+sphere(targetPoint(-.06,.92,-.03),.08,'targetLeaf','farTree',8,14,'all',[1.28,1,1.42]);
+for(const [x,z] of [[.26,.20],[-.20,.08],[.12,-.27],[-.13,-.18]]){
+ targetBranch([[0,-.90,0],[x*.47,-.978,z*.47],[x,-1,z]],[.048,.023,.002]);
+}
+// Seamless fabric sweep: floor, curved transition and hung backdrop.
+const sweepRows=[[2.65,-1.015],[-.53,-1.015]];
+for(let i=1;i<=16;i++){
+ const t=i/16*Math.PI/2;
+ sweepRows.push([-.53-1.05*Math.sin(t),.035-1.05*Math.cos(t)]);
+}
+sweepRows.push([-1.58,.65],[-1.58,1.32],[-1.58,2.65]);
+const clothColumns=74;
+function clothPoint(row,col){
+ const [x,y]=sweepRows[row],z=-5.5+col*11/clothColumns;
+ const crease=(Math.sin(5.5*z)*.011+Math.sin(2.7*z+.4)*.024)*clamp((y+.76)/2,0,1);
+ return targetPoint(x+crease,y,z);
+}
+for(let row=1;row<sweepRows.length;row++){
+ for(let col=0;col<clothColumns;col++){
+  quad(clothPoint(row-1,col),clothPoint(row-1,col+1),clothPoint(row,col+1),clothPoint(row,col),
+   'backdropCloth','farBackdrop','all');
+ }
+}
+
+quad(targetPoint(-.48,-1.011,-.76),targetPoint(-.48,-1.011,.76),
+ targetPoint(.72,-1.011,.76),targetPoint(.72,-1.011,-.76),'targetShadow','farShadow','all');
+
 // Finish GPU upload: batching static geometry by (material, moving group, cut status)
 const batches=[];for(const g of raw.values()){const arr=new Float32Array(g.arr),buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,arr,gl.STATIC_DRAW);batches.push({...g,buffer,count:arr.length/6,transparent:!!materials[g.mat].a});delete g.arr;}
+const opticalBatches=batches.filter(b=>materials[b.mat].glass);
+const translucentBatches=batches.filter(b=>b.transparent&&!materials[b.mat].glass);
 const triCount=batches.reduce((a,b)=>a+b.count/3,0);
 // Matrix math is column-major, used by both GPU and ray-label projection
 function perspective(fov,aspect,near,far){const f=1/Math.tan(fov/2),s=1/(near-far);return new Float32Array([f/aspect,0,0,0,0,f,0,0,0,0,(far+near)*s,-1,0,0,2*far*near*s,0]);}
 function lookAt(eye,target,up){const z=norm(sub(eye,target)),x=norm(cross(up,z)),y=cross(z,x);return new Float32Array([x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dot(x,eye),-dot(y,eye),-dot(z,eye),1]);}
 function mm(a,b){let r=new Float32Array(16);for(let c=0;c<4;c++)for(let i=0;i<4;i++)r[c*4+i]=a[0*4+i]*b[c*4+0]+a[1*4+i]*b[c*4+1]+a[2*4+i]*b[c*4+2]+a[3*4+i]*b[c*4+3];return r;}
-let compareOn=false;
-let mode='full',delta=0,angle=1,raysOn=true,labelsOn=true,focalOn=true,planeOn=true,yaw=.81,pitch=.23,distance=7.55,target=[0,.03,0],cw=0,ch=0,scaleDpr=1,queued=false,drawCount=0;
-function camera(){const eye=add(target,[Math.sin(yaw)*Math.cos(pitch)*distance,Math.sin(pitch)*distance,Math.cos(yaw)*Math.cos(pitch)*distance]);let vp=mm(perspective(46*DEG,Math.max(.2,cw/ch),.05,70),lookAt(eye,target,[0,1,0]));return{eye,vp,right:norm(cross(norm(sub(target,eye)),[0,1,0]))};}
+let compareOn=false,proofStep=1;
+let mode='full',delta=0,requestedAngle=1.4,angle=1.4,raysOn=true,labelsOn=true,focalOn=true,planeOn=true,yaw=.81,pitch=.23,distance=7.55,target=[0,.03,0],cw=0,ch=0,scaleDpr=1,queued=false,drawCount=0;
+function camera(){const eye=add(target,[Math.sin(yaw)*Math.cos(pitch)*distance,Math.sin(pitch)*distance,Math.cos(yaw)*Math.cos(pitch)*distance]);let vp=mm(perspective(46*DEG,Math.max(.2,cw/ch),.05,145),lookAt(eye,target,[0,1,0]));return{eye,vp,right:norm(cross(norm(sub(target,eye)),[0,1,0]))};}
 function transform(p,part){let a=p.slice();if(mode==='explode'){if(part==='front')a[0]-=.72;if(part==='eye')a[0]+=.75;if(part==='finder')a[1]+=.52;}if(part==='eye')a[0]+=delta/100;return a;}
-function screen(p,cam){const m=cam.vp,x=p[0],y=p[1],z=p[2],px=m[0]*x+m[4]*y+m[8]*z+m[12],py=m[1]*x+m[5]*y+m[9]*z+m[13],w=m[3]*x+m[7]*y+m[11]*z+m[15];return{x:(px/w*.5+.5)*cw,y:(.5-py/w*.5)*ch,visible:w>.04};}
+function clipCoordinates([x,y,z],cam){
+ const m=cam.vp;
+ return [
+  m[0]*x+m[4]*y+m[8]*z+m[12],
+  m[1]*x+m[5]*y+m[9]*z+m[13],
+  m[2]*x+m[6]*y+m[10]*z+m[14],
+  m[3]*x+m[7]*y+m[11]*z+m[15],
+ ];
+}
+function canvasPoint([x,y,z,w]){
+ return {x:(x/w*.5+.5)*cw,y:(.5-y/w*.5)*ch,visible:w>.04};
+}
+function screen(p,cam){
+ return canvasPoint(clipCoordinates(p,cam));
+}
+// Clip a ray in homogeneous coordinates before dividing by w. A hidden
+// endpoint must not make the rest of that ray disappear near the camera.
+function visibleSegment(start,end){
+ let first=0,last=1;
+ for(let axis=0;axis<3;axis++){
+  for(const sign of [-1,1]){
+   const a=start[3]+sign*start[axis],b=end[3]+sign*end[axis];
+   if(a<0&&b<0)return null;
+   if(a<0)first=Math.max(first,a/(a-b));
+   else if(b<0)last=Math.min(last,a/(a-b));
+   if(first>last)return null;
+  }
+ }
+ const point=t=>canvasPoint(start.map((v,i)=>v+t*(end[i]-v)));
+ return [point(first),point(last)];
+}
 function drawPanel(x,y,w,h,title,sub){overlay.save();overlay.fillStyle='rgba(8,17,28,.78)';overlay.strokeStyle='rgba(146,190,214,.18)';overlay.lineWidth=1;overlay.beginPath();overlay.roundRect(x,y,w,h,14);overlay.fill();overlay.stroke();overlay.fillStyle='#e8f2f7';overlay.font='700 14px system-ui';overlay.fillText(title,x+12,y+19);if(sub){overlay.fillStyle='rgba(182,205,219,.78)';overlay.font='11px system-ui';overlay.fillText(sub,x+12,y+36);}overlay.restore();}
 function drawObjectGlyph(x,y,s,invert,showHeightMarker=false,ctx=overlay){
  ctx.save();ctx.translate(x,y);if(invert)ctx.rotate(Math.PI);
@@ -775,87 +1139,212 @@ function drawObjectGlyph(x,y,s,invert,showHeightMarker=false,ctx=overlay){
  }
  ctx.restore();
 }
-function dimLine(a,b,label,color){if(!a.visible||!b.visible)return;overlay.save();overlay.strokeStyle=color||'rgba(225,234,239,.78)';overlay.fillStyle=color||'rgba(225,234,239,.92)';overlay.lineWidth=1.2;overlay.beginPath();overlay.moveTo(a.x,a.y);overlay.lineTo(b.x,b.y);overlay.stroke();const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len,nx=-uy,ny=ux;for(const p of [a,b]){overlay.beginPath();overlay.moveTo(p.x+nx*5,p.y+ny*5);overlay.lineTo(p.x-nx*5,p.y-ny*5);overlay.stroke();}overlay.font='13px system-ui';overlay.fillText(label,(a.x+b.x)/2+nx*14,(a.y+b.y)/2+ny*14);overlay.restore();}
+function dimLine(a,b,label,color,lane){
+ if(!a.visible||!b.visible)return;
+ const horizontal=lane!==undefined;
+ const x1=a.x,y1=horizontal?lane:a.y,x2=b.x,y2=horizontal?lane:b.y;
+ if(Math.hypot(x1-x2,y1-y2)<3)return;
+ overlay.save();
+ overlay.strokeStyle=overlay.fillStyle=color;
+ overlay.lineWidth=1.2;
+ overlay.beginPath();
+ overlay.moveTo(x1,y1);
+ overlay.lineTo(x2,y2);
+ const tickX=horizontal?0:4,tickY=horizontal?4:0;
+ for(const [x,y] of [[x1,y1],[x2,y2]]){
+  overlay.moveTo(x-tickX,y-tickY);
+  overlay.lineTo(x+tickX,y+tickY);
+ }
+ overlay.stroke();
+ overlay.font='600 12px system-ui';
+ overlay.textAlign=horizontal?'center':'left';
+ overlay.textBaseline=horizontal?'bottom':'middle';
+ const textX=(x1+x2)/2+(horizontal?0:10);
+ const textWidth=overlay.measureText(label).width;
+ const minX=6+(horizontal?textWidth/2:0);
+ const maxX=cw-6-(horizontal?textWidth/2:textWidth);
+ overlay.lineWidth=4;
+ overlay.strokeStyle='#101922';
+ const tx=clamp(textX,minX,maxX),ty=(y1+y2)/2-(horizontal?7:0);
+ overlay.strokeText(label,tx,ty);
+ overlay.fillText(label,tx,ty);
+ overlay.restore();
+}
+const eyepieceInset=get('eyepieceInset'),eyepieceImage=get('eyepieceImage');
+const eyepieceContext=eyepieceImage.getContext('2d');
+function drawEyepieceInset(){
+ const visible=!compareOn&&currentView!=='target'&&(mode==='optics'||mode==='half');
+ eyepieceInset.hidden=!visible;
+ if(!visible)return;
+ const close=currentView==='image';
+ eyepieceInset.classList.toggle('is-close',close);
+ get('eyepieceTitle').textContent=close?'目镜观察':'目镜视场';
+ const half=eyepieceImage.width/2;
+ const mag=Math.abs(nominalMag());
+ const previewScale=close
+  ?clamp(mag/3*Math.sqrt(2/Math.max(.28,distance)),1.45,7)
+  :clamp(mag/4,1,2.2);
+ eyepieceContext.clearRect(0,0,2*half,2*half);
+ eyepieceContext.save();
+ // Canvas pixels are larger than the CSS view to keep the silhouette crisp.
+ eyepieceContext.filter=delta===0?'none':'blur('+Math.min(5,Math.abs(delta)*.22)*half/67+'px)';
+ drawObjectGlyph(half,half,previewScale*half/(close?140:67),true,false,eyepieceContext);
+ eyepieceContext.restore();
+}
 function drawTeachingOverlay(cam){
- if(compareOn){
-  if(planeOn){
-   const point=screen([objectivePosX()+optics().f1/100,cy-.43,.03],cam);
-   if(point.visible){
-    overlay.save();
-    overlay.fillStyle='#a0eef6';overlay.font='700 14px system-ui';
-    overlay.textAlign='center';overlay.fillText('倒立实像',point.x,point.y);
-    overlay.restore();
+ if(!planeOn||!imageFormedBeforeEyepiece()||currentView==='image')return;
+ const img=screen([focalX(),cy,0],cam);
+ if(!img.visible)return;
+ overlay.save();
+ if(currentView==='side'&&!compareOn&&cw>620){
+  const cardX=clamp(img.x-61,12,cw-134);
+  const cardY=clamp(img.y-171,18,ch-135);
+  overlay.restore();
+  drawPanel(cardX,cardY,122,110,'实像放大','');
+  drawObjectGlyph(cardX+63,cardY+78,.87,true);
+  overlay.save();
+  overlay.strokeStyle='rgba(122,222,238,.68)';
+  overlay.setLineDash([3,4]);
+  overlay.beginPath();
+  overlay.moveTo(cardX+62,cardY+110);
+  overlay.lineTo(img.x,img.y);
+  overlay.stroke();
+  overlay.setLineDash([]);
+ }
+ overlay.fillStyle='#a5e9f0';
+ overlay.font='600 14px system-ui';
+ overlay.strokeStyle='#101922';
+ overlay.lineWidth=3;
+ overlay.strokeText('倒立实像',img.x+14,img.y-36);
+ overlay.fillText('倒立实像',img.x+14,img.y-36);
+ overlay.restore();
+}
+function drawDimensions(cam){
+ if(currentView==='image')return;
+ const o=optics(),ox=objectivePosX(),ex=eyePosX(),diy=presetMode==='diy';
+ const objColor='#8fdae8',eyeColor='#eac18c';
+ const at=x=>screen([x,cy,0],cam);
+ if(currentView==='lens'){
+  if(!labelsOn)return;
+  for(const [x,d,label,color] of [[ox,o.d1,'D₁',objColor],[ex,o.d2,'D₂',eyeColor]]){
+   const radius=d/200,z=radius+.15;
+   const a=screen([x,cy+radius,z],cam),b=screen([x,cy-radius,z],cam);
+   if(a.x>24&&a.x<cw-105&&b.x>24&&b.x<cw-105){
+    dimLine(a,b,label+' = '+d+' mm',color);
    }
   }
   return;
  }
- const o=optics(),mag=nominalMag();drawPanel(20,256,140,155,'远处目标','');drawObjectGlyph(90,352,1,false,true);const bigView=currentView==='image',r=bigView?Math.min(172,cw*.19,ch*.29):67,vx=bigView?Math.min(cw-205,Math.max(230,cw*.78)):cw-106,vy=bigView?Math.max(220,ch*.54):322;overlay.save();overlay.fillStyle='rgba(8,17,28,.78)';overlay.strokeStyle='rgba(146,190,214,.20)';overlay.lineWidth=1;overlay.beginPath();overlay.roundRect(bigView?vx-r-20:cw-190,bigView?vy-r-64:256,bigView?2*r+40:170,bigView?2*r+95:168,18);overlay.fill();overlay.stroke();overlay.fillStyle='#e8f2f7';overlay.font='600 12px system-ui';overlay.fillText(bigView?'目镜观察':'目镜视场',bigView?vx-r: cw-176,bigView?vy-r-44:275);overlay.fillStyle='rgba(182,205,219,.78)';overlay.font='11px system-ui';overlay.beginPath();overlay.arc(vx,vy,r,0,TAU);overlay.fillStyle='rgba(2,7,12,.98)';overlay.fill();overlay.strokeStyle='rgba(88,126,152,.95)';overlay.stroke();overlay.clip();overlay.filter=delta===0?'none':'blur('+Math.min(5,Math.abs(delta)*.22)+'px)';drawObjectGlyph(vx,vy,bigView?clamp(Math.abs(mag)/3 *Math.sqrt(2/Math.max(.28,distance)),1.45,7):Math.max(1.0,Math.min(2.2,Math.abs(mag)/4)),true);overlay.filter='none';overlay.restore();overlay.save();overlay.fillStyle='rgba(167,190,206,.86)';overlay.font='11px system-ui';overlay.restore();if((mode==='half'||mode==='optics')&&!bigView){const f1=o.f1/100,imgX=objectivePosX()+f1,img=screen([imgX,cy,.03],cam),pTop=screen([imgX,cy-o.f1*Math.tan(angle*DEG)/100,.03],cam),pBot=screen([imgX,cy+o.f1*Math.tan(angle*DEG)/100,.03],cam);if(img.visible){
- overlay.save();
- // All image marks belong to the SAME x coordinate as the physical 3-D focal plane.
- // The two ray bundles each meet their actual image point at x = objective + f1.
- // Scale uses projection (pixels/world-unit), not a fixed pixel-size overlay.
- if(planeOn){overlay.strokeStyle='rgba(130,233,251,.72)';overlay.lineWidth=1.4;overlay.beginPath();overlay.arc(img.x,img.y,3.5,0,TAU);overlay.stroke();}
- // The object icon is intentionally NOT painted at a screen-space offset beside
- // the physical focal plane: doing that falsely suggests the image is formed behind it.
- // Actual small image-point markers are rendered as GPU 3-D objects ON the plane.
- // A distinct magnification card shows the inverted picture facing the pupil.
- if(currentView==='side'){
-   const cardX=clamp(img.x-61,196,Math.max(200,cw-145));
-   const cardY=clamp(img.y-171,224,ch-135);
-   overlay.restore();
-   drawPanel(cardX,cardY,122,110,'实像放大','');
-   drawObjectGlyph(cardX+63,cardY+78,0.87,true);
-   overlay.save();
-   overlay.strokeStyle='rgba(122,222,238,.68)';overlay.setLineDash([3,4]);
-   overlay.beginPath();overlay.moveTo(cardX+62,cardY+110);overlay.lineTo(img.x,img.y);overlay.stroke();overlay.setLineDash([]);
+ const obj=at(ox),eye=at(ex);
+ if(!compareOn){
+  const under=screen([(ox+ex)/2,diy?.41:-.17,.24],cam);
+  dimLine(obj,eye,'L = '+fmt1(baseLensDistance()+delta)+' mm','#bdcbd5',clamp(under.y,ch*.50,ch-18));
  }
- overlay.fillStyle='rgba(145,238,245,.96)';overlay.font='600 12px system-ui';
- overlay.fillText('倒立实像',img.x+14,img.y-48);
- overlay.fillStyle='rgba(184,212,222,.94)';overlay.font='11px system-ui';
- // The actual tree now occupies this 3-D plane.
+ if(!focalOn)return;
+ const rear=at(focalX()),front=at(ex-o.f2/100);
+ const highest=diy?cy+Math.max(o.d1/200+.08,o.d2/200+.08):cy+.67;
+ const top=Math.min(
+  screen([ox,highest,0],cam).y,
+  screen([(ox+ex)/2,highest,0],cam).y,
+  screen([ex,highest,0],cam).y
+ );
+ const lane=clamp(top-15,47,ch*.55);
+ const overlaps=Math.min(eye.x,front.x)<Math.max(obj.x,rear.x)-1&&
+  Math.max(eye.x,front.x)>Math.min(obj.x,rear.x)+1;
+ const closeLabels=Math.abs((eye.x+front.x-obj.x-rear.x)/2)<91;
+ dimLine(obj,rear,'f₁ = '+o.f1+' mm',objColor,lane);
+ dimLine(front,eye,'f₂ = '+o.f2+' mm',eyeColor,overlaps||closeLabels?lane+23:lane);
+}
+
+function drawAxis(cam){
+ if(!focalOn)return;
+ const axis=visibleSegment(clipCoordinates([objectivePosX()-.12,cy,0],cam),
+  clipCoordinates([eyePosX()+.22,cy,0],cam));
+ if(!axis)return;
+ const [a,b]=axis;
+ overlay.save();
+ overlay.strokeStyle='rgba(178,201,219,.42)';
+ overlay.setLineDash([4,5]);
+ overlay.beginPath();
+ overlay.moveTo(a.x,a.y);
+ overlay.lineTo(b.x,b.y);
+ overlay.stroke();
  overlay.restore();
- 
-}const objA=screen([objectivePosX()-.10,cy+o.d1/200,.32],cam),objB=screen([objectivePosX()-.10,cy-o.d1/200,.32],cam);dimLine(objA,objB,'D₁ '+fmt1(o.d1)+' mm','rgba(103,220,240,.78)');const ex=eyePosX(),eyeA=screen([ex+.08,cy+o.d2/200,.22],cam),eyeB=screen([ex+.08,cy-o.d2/200,.22],cam);dimLine(eyeA,eyeB,'D₂ '+fmt1(o.d2)+' mm','rgba(238,196,136,.82)');const lenA=screen([objectivePosX(),.20,.14],cam),lenB=screen([ex,.20,.14],cam);dimLine(lenA,lenB,'L '+fmt1(baseLensDistance()+delta)+' mm','rgba(220,226,233,.82)');}}
-function drawFocalDistances(cam){
- if(!focalOn || !(mode==='optics'||mode==='half') || currentView==='image')return;
- const o=optics(),ox=objectivePosX(),ex=eyePosX(),f1=o.f1/100,f2=o.f2/100;
- // F1: objective to its rear focal plane; F2: ocular front focal point to ocular.
- // Each line gets an independent offset from the optical axis so overlapping focal positions remain legible.
- const at=(x,y)=>screen([x,y,.05],cam);
- dimLine(at(ox,cy+.59),at(ox+f1,cy+.59),'f₁ = '+o.f1+' mm','#79dfef');
- dimLine(at(ex-f2,cy-.59),at(ex,cy-.59),'f₂ = '+o.f2+' mm','#eac18c');
- if(planeOn){const pt=at(ox+f1,cy+.30);if(pt.visible){overlay.save();overlay.fillStyle='#8fe3ee';overlay.font='12px system-ui';overlay.fillText('F₁',pt.x+10,pt.y-10);overlay.restore();}}
- const pf=at(ex-f2,cy-.30);if(pf.visible){overlay.save();overlay.fillStyle='#e8bd88';overlay.font='12px system-ui';overlay.fillText('F₂',pf.x-20,pf.y+10);overlay.restore();}
+}
+
+function drawFocalPoints(cam){
+ if(!focalOn)return;
+ const p=screen([focalX(),cy,0],cam);
+ const q=screen([eyePosX()-optics().f2/100,cy,0],cam);
+ const mark=(point,label,color,dx,dy,align)=>{
+  if(!point.visible)return;
+  overlay.fillStyle=color;
+  overlay.strokeStyle='#111d2a';
+  overlay.lineWidth=2;
+  overlay.beginPath();
+  overlay.arc(point.x,point.y,3.5,0,TAU);
+  overlay.stroke();
+  overlay.fill();
+  overlay.font='600 13px system-ui';
+  overlay.textAlign=align;
+  overlay.lineWidth=4;
+  overlay.strokeText(label,point.x+dx,point.y+dy);
+  overlay.fillText(label,point.x+dx,point.y+dy);
+ };
+ overlay.save();
+ if(Math.abs(delta)<1e-8){
+  mark(p,'F₁′、F₂（重合）','#d2f2f7',-8,20,'right');
+ }else{
+  mark(p,'F₁′','#8fdae8',-8,-9,'right');
+  mark(q,'F₂','#eac18c',8,19,'left');
+ }
+ overlay.restore();
 }
 const targetPoints=[
  {name:'树顶', sign:-1, color:'#6bd7f9'},
  {name:'树底', sign:1, color:'#ff9a78'}
 ];
 
+function updateAngleControl(){
+ const {f1,d1,d2,f2}=optics();
+ const spacing=baseLensDistance()+delta;
+ const companion=d1*.36*(spacing/f1-1);
+ // Keep the extreme ray of each pair inside the eyepiece's clear radius.
+ const available=d2/2-Math.max(0,companion);
+ const limit=Math.atan(Math.max(0,available)/spacing)/DEG;
+ const maxAngle=Math.min(1.4,Math.floor((limit+1e-8)*10)/10);
+ angle=Math.min(requestedAngle,maxAngle);
+ const slider=get('angle');
+ slider.max=maxAngle.toFixed(1);
+ slider.value=angle.toFixed(1);
+ slider.disabled=maxAngle===0;
+ get('angleVal').textContent=angle.toFixed(1)+'°';
+ get('angleLimit').textContent='边缘 '+maxAngle.toFixed(1)+'°';
+}
 function traceTargetPoints(){
  const {f1,f2,d1,d2}=optics();
  const ox=objectivePosX(), ex=eyePosX(), spacing=ex-ox;
  const objectiveFocal=f1/100, eyeFocal=f2/100;
  const pupilDistance=spacing*eyeFocal/(spacing-eyeFocal);
- const startDistance=Math.max(.12,Math.min(.75,f1/250));
+ const startDistance=Math.max(.23,Math.min(1.25,f1/170));
  const exitDistance=Math.max(.28,pupilDistance*1.2,Math.min(1.3,eyeFocal*2.4));
  const incidentSlope=Math.tan(angle*DEG);
  const eyeAperture=d2/200;
  return targetPoints.map(target=>{
   const incident=target.sign*incidentSlope;
-  const imagePoint=[ox+objectiveFocal,cy+incident*objectiveFocal,.019];
-  const pupil=[ex+pupilDistance,cy,.019];
+  const imagePoint=[ox+objectiveFocal,cy+incident*objectiveFocal,0];
+  const pupil=[ex+pupilDistance,cy,0];
   function traceAtHeight(height){
    const throughObjective=incident-height/objectiveFocal;
    const eyepieceHeight=height+throughObjective*spacing;
    const outgoing=throughObjective-eyepieceHeight/eyeFocal;
    const transmits=Math.abs(eyepieceHeight)<=eyeAperture+1e-9;
    const path=[
-    [ox-startDistance,cy+height-incident*startDistance,.019],
-    [ox,cy+height,.019],
-    [ex,cy+eyepieceHeight,.019]
+    [ox-startDistance,cy+height-incident*startDistance,0],
+    [ox,cy+height,0],
+    [ex,cy+eyepieceHeight,0]
    ];
-   if(transmits)path.push([ex+exitDistance,cy+eyepieceHeight+outgoing*exitDistance,.019]);
+   if(transmits)path.push([ex+exitDistance,cy+eyepieceHeight+outgoing*exitDistance,0]);
    return {incident, outgoing, transmits, path};
   }
   // The second ray enters off-centre. At normal focus both rays
@@ -865,9 +1354,46 @@ function traceTargetPoints(){
  });
 }
 
+function drawTargetLabels(cam){
+ if(!labelsOn)return;
+ const scale=targetScale();
+ if(currentView!=='target'){
+  const crown=screen([targetX(),cy+scale,0],cam);
+  if(!crown.visible||crown.x<46||crown.x>cw-46||crown.y<34||crown.y>ch-30)return;
+  overlay.save();
+  overlay.font='650 15px system-ui';
+  overlay.textAlign='center';
+  overlay.strokeStyle='#0c1925';
+  overlay.lineWidth=4;
+  overlay.strokeText('远处目标',crown.x,crown.y-12);
+  overlay.fillStyle='#d6ecec';
+  overlay.fillText('远处目标',crown.x,crown.y-12);
+  overlay.restore();
+  return;
+ }
+ if(angle===0)return;
+ for(const [height,label,color] of [[1,'树顶','#6bd7f9'],[-1,'树底','#ff9a78']]){
+  const p=screen([targetX(),cy+height*scale,0],cam);
+  if(!p.visible)continue;
+  overlay.save();
+  overlay.fillStyle=color;
+  overlay.strokeStyle='#0a1924';
+  overlay.lineWidth=3;
+  overlay.beginPath();
+  overlay.arc(p.x,p.y,4,0,TAU);
+  overlay.stroke();overlay.fill();
+  overlay.font='600 14px system-ui';
+  overlay.strokeText(label,p.x+11,p.y+4);
+  overlay.fillText(label,p.x+11,p.y+4);
+  overlay.restore();
+ }
+}
 function drawRays(cam,rays){
  overlay.clearRect(0,0,cw,ch);
+ drawTargetLabels(cam);
+ if(currentView==='target')return;
  if(!(mode==='optics'||mode==='half'))return;
+ drawAxis(cam);
  if(raysOn){
   overlay.save();
   overlay.lineCap='round';overlay.lineJoin='round';
@@ -877,18 +1403,25 @@ function drawRays(cam,rays){
    overlay.strokeStyle=overlay.fillStyle=angle===0?'#e6edf3':source.color;
    for(const path of paths){
     const primary=path===source.path;
-    const points=path.map(p=>screen(p,cam));
-    if(points.some(p=>!p.visible))continue;
+    const points=path.map(p=>clipCoordinates(p,cam));
+    const segments=[];
     overlay.lineWidth=primary?2.35:1.8;
     overlay.globalAlpha=primary?1:.68;
-    overlay.beginPath();overlay.moveTo(points[0].x,points[0].y);
-    for(const point of points.slice(1))overlay.lineTo(point.x,point.y);
-    overlay.stroke();
+    overlay.beginPath();
     for(let i=1;i<points.length;i++){
-     const a=points[i-1],b=points[i],dx=b.x-a.x,dy=b.y-a.y,length=Math.hypot(dx,dy);
+     const segment=visibleSegment(points[i-1],points[i]);
+     if(!segment)continue;
+     const [a,b]=segment;
+     overlay.moveTo(a.x,a.y);overlay.lineTo(b.x,b.y);
+     segments.push(segment);
+    }
+    overlay.stroke();
+    for(const [a,b] of segments){
+     const dx=b.x-a.x,dy=b.y-a.y,length=Math.hypot(dx,dy);
      if(length<23)continue;
      const tip=primary?10:9, tail=primary?7:6, halfWidth=primary?6.5:5.5;
-     const t=clamp(primary?.69:.44,tail/length,1-tip/length);
+     const position=primary?(source.sign<0?.39:.64):.51;
+     const t=clamp(position,tail/length,1-tip/length);
      const x=a.x+dx*t,y=a.y+dy*t,ux=dx/length,uy=dy/length;
      overlay.beginPath();overlay.moveTo(x+ux*tip,y+uy*tip);
      overlay.lineTo(x-ux*tail-uy*halfWidth,y-uy*tail+ux*halfWidth);
@@ -898,7 +1431,8 @@ function drawRays(cam,rays){
    }
   }
   overlay.globalAlpha=1;
-  if(planeOn&&angle!==0){
+  if(planeOn&&imageFormedBeforeEyepiece()&&angle!==0&&
+     optics().f1/100*Math.tan(angle*DEG)<=focalPlaneRadius(focalX())){
    for(const ray of rays){
     const point=screen(ray.imagePoint,cam);
     if(!point.visible)continue;
@@ -915,7 +1449,7 @@ function drawRays(cam,rays){
   }
   overlay.restore();
  }
- drawTeachingOverlay(cam);drawFocalDistances(cam);
+ drawTeachingOverlay(cam);drawDimensions(cam);drawFocalPoints(cam);
 }
 
 function angleView(id){
@@ -963,17 +1497,33 @@ function drawAngleView(view,angles,length,inverted,available=true){
 }
 
 const proof={
- body:get('inlineProofBody'),notice:get('inlineProofNotice'),diagram:get('inlineProofDiagram'),
- triangle:get('proofTriangle'),result:get('proofResult')
+ panel:get('inlineProofBody'),diagram:get('inlineProofDiagram'),
+ state:get('proofFocusState'),explanation:get('proofExplanation')
 };
+function setProofExplanation(text){
+ if(proof.explanation.textContent!==text)proof.explanation.textContent=text;
+}
+get('proofSteps').addEventListener('click',e=>{
+ const button=e.target.closest('button[data-step]');
+ if(!button)return;
+ proofStep=Number(button.dataset.step);
+ for(const item of get('proofSteps').querySelectorAll('button')){
+  item.setAttribute('aria-pressed',String(item===button));
+ }
+ schedule();
+});
 
-function updateAngleProof(rays,visible){
+const geometry={
+ panel:get('geometricProof'),body:get('geometricBody'),notice:get('geometricNotice'),
+ diagram:get('geometricDiagram'),triangle:get('geometricTriangle'),result:get('geometricResult')
+};
+function updateGeometricProof(rays,visible){
  const remark=delta!==0?'目镜已移出正常调焦位置。恢复正常调焦后，可用前焦平面上的倒立实像推导视角。'
   :!visible?'当前两点的代表光线受目镜口径限制。减小单侧入射角可观察入眼夹角。'
   :angle===0?'树顶和树底的入射方向重合，入眼夹角为 0°。增大单侧入射角可观察两个像点。':'';
- proof.body.hidden=Boolean(remark);
- proof.notice.hidden=!remark;
- proof.notice.textContent=remark;
+ geometry.body.hidden=Boolean(remark);
+ geometry.notice.hidden=!remark;
+ geometry.notice.textContent=remark;
  if(remark)return;
 
  const top=rays[0], f2=optics().f2;
@@ -982,7 +1532,7 @@ function updateAngleProof(rays,visible){
  const pupilX=top.pupil[0], ocularX=eyePosX(), imageX=top.imagePoint[0];
  const centerRayAtPupil=Math.abs(top.outgoing)*(pupilX-ocularX);
  const maxHeight=Math.max(halfImageHeight,centerRayAtPupil,.018);
- const scale=Math.min(219/(pupilX-ocularX),259/(ocularX-imageX),41/maxHeight);
+ const scale=Math.min(208/(pupilX-ocularX),259/(ocularX-imageX),41/maxHeight);
  const o=418,y=86, xAt=x=>o+(x-ocularX)*scale, yAt=height=>y-(height-cy)*scale;
  const hx=xAt(imageX),px=xAt(pupilX),ay=yAt(top.imagePoint[1]),by=yAt(rays[1].imagePoint[1]);
  const fmt=n=>n.toFixed(2);
@@ -1019,7 +1569,7 @@ function updateAngleProof(rays,visible){
  const focusX=o+f2/100*scale;
  const directionGuides=line(o,y+(px-o)*Math.abs(top.outgoing),px,y,green,'data-angle-guide="" stroke-width="1.25" stroke-dasharray="4 5"')+
                        line(o,y-(px-o)*Math.abs(top.outgoing),px,y,green,'data-angle-guide="" stroke-width="1.25" stroke-dasharray="4 5"');
- proof.diagram.innerHTML=
+ geometry.diagram.innerHTML=
   `<path d="M418 29C438 51 438 121 418 143C398 121 398 51 418 29Z" fill="#335d73" stroke="#77adc1" stroke-width="1.2"/>`+
   `<path d="${eyeArc} L${pos(px,y)}Z" fill="#4da990" fill-opacity=".31"/><path d="${eyeArc}" fill="none" stroke="${green}" stroke-width="1.8"/>`+
   `<path d="M${pos(hx,y)} L${pos(o,y)} L${pos(hx,ay)}Z" fill="#4da990" fill-opacity=".20"/>`+
@@ -1030,7 +1580,7 @@ function updateAngleProof(rays,visible){
   `<path d="M${pos(hx+rightAngleSize,y)} V${fmt(y+rightAngleSize)} H${fmt(hx)}" fill="none" stroke="${green}"/>`+
   `<path d="M${pos(px,y)} q21,-22 47,0 q-26,22 -47,0Z" fill="#203b4d" stroke="#87abba"/>`+
   dot(hx,ay,top.color)+dot(hx,by,rays[1].color)+dot(hx,y,green)+dot(o,y,green)+dot(focusX,y,green)+dot(px,y,green)+
-  label(focusX-12,y-9,'F′','text-anchor="end" data-accent=""')+
+  label(focusX-12,y-9,'F₂′','text-anchor="end" data-accent=""')+
   label(hx,19,'倒立实像','text-anchor="middle"')+label(o,19,'凸目镜','text-anchor="middle"')+
   label(px+2,31,'人眼','text-anchor="middle"')+
   label(hx-13,Math.min(y-15,by-6),'B′','text-anchor="end"')+
@@ -1041,8 +1591,126 @@ function updateAngleProof(rays,visible){
   label(nearX-6,y-Math.max(nearY+8,18),'β','data-accent=""')+
   line(hx,151,o,151,green)+line(hx,146,hx,156,green)+line(o,146,o,156,green)+
   label((hx+o)/2,172,`HO = ${f2} mm`,'text-anchor="middle" data-accent=""');
- proof.triangle.textContent=` tan θ = A′H ÷ HO = ${(halfImageHeight*100).toFixed(2)} ÷ ${f2}，θ ≈ ${(halfAngle/DEG).toFixed(2)}°。`;
- proof.result.textContent=` β = 2θ ≈ ${(2*halfAngle/DEG).toFixed(2)}°。`;
+ geometry.triangle.textContent=` tan θ = A′H ÷ HO = ${(halfImageHeight*100).toFixed(2)} ÷ ${f2}，θ ≈ ${(halfAngle/DEG).toFixed(2)}°。`;
+ geometry.result.textContent=` β = 2θ ≈ ${(2*halfAngle/DEG).toFixed(2)}°。`;
+}
+
+function updateAngleProof(rays,visible){
+ const detailed=proofStep===5;
+ proof.panel.hidden=detailed;
+ geometry.panel.hidden=!detailed;
+ proof.state.textContent=delta===0?'正常调焦':'调焦偏移 '+(delta>0?'+':'')+delta+' mm';
+ if(detailed){
+  updateGeometricProof(rays,visible);
+  return;
+ }
+ const ox=objectivePosX(),ex=eyePosX(),ix=focalX();
+ const hasImage=imageFormedBeforeEyepiece();
+ const normal=delta===0;
+ const x0=rays[0].path[0][0],eyeX=rays[0].pupil[0];
+ const exitX=eyeX+Math.max(.07,(eyeX-ex)*.12);
+ const y0=103,xScale=678/(exitX-x0);
+ const scopeTheta=Math.atan(Math.abs(rays[0].outgoing));
+ const sources=angle===0?rays.slice(0,1):rays;
+ const entries=sources.flatMap(ray=>[ray,ray.companion]);
+ const exitHeight=entry=>entry.path[2][1]+entry.outgoing*(exitX-ex);
+ const maxHeight=Math.max(.07,...entries.flatMap(entry=>[
+  ...entry.path.slice(0,3).map(point=>Math.abs(point[1]-cy)),
+  ...(entry.transmits?[Math.abs(exitHeight(entry)-cy)]:[])
+ ]));
+ const yScale=51/maxHeight;
+ const xAt=x=>83+(x-x0)*xScale,yAt=y=>y0-(y-cy)*yScale;
+ const project=point=>[xAt(point[0]),yAt(point[1])];
+ const pos=(x,y)=>x.toFixed(2)+','+y.toFixed(2);
+ const line=(a,b,color,extra='')=>`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${color}" ${extra}/>`;
+ const text=(x,y,content,extra='')=>`<text x="${x}" y="${y}" ${extra}>${content}</text>`;
+ const dot=(x,y,color,r=3.3)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${color}"/>`;
+ const labelCenter='text-anchor="middle"';
+ const accent='#95e4cc';
+ const rayGroup=(index,content)=>{
+  if(index>proofStep)return '';
+  const opacity=proofStep===4||index===proofStep?1:.52;
+  return `<g data-ray-stage="${index}" opacity="${opacity}">${content}</g>`;
+ };
+ const segment=(a,b,color,opacity=1,fraction=.56)=>{
+  const dx=b[0]-a[0],dy=b[1]-a[1],length=Math.hypot(dx,dy);
+  if(length<.01)return '';
+  let arrow='';
+  if(length>23){
+   const ux=dx/length,uy=dy/length,x=a[0]+dx*fraction,y=a[1]+dy*fraction;
+   arrow=`<path d="M${pos(x+5*ux,y+5*uy)} L${pos(x-5*ux-3*uy,y-5*uy+3*ux)} L${pos(x-5*ux+3*uy,y-5*uy-3*ux)}Z" fill="${color}"/>`;
+  }
+  return `<g opacity="${opacity}">${line(a,b,color,'stroke-width="2"')}${arrow}</g>`;
+ };
+ const glass=(x,h)=>`<path d="M${pos(x,y0-h)} Q${pos(x+13,y0)} ${pos(x,y0+h)} Q${pos(x-13,y0)} ${pos(x,y0-h)}Z" fill="#2b4c60" stroke="#8db4cb"/>`;
+ const a=xAt(ox),b=xAt(ex),image=xAt(ix),pupil=xAt(eyeX);
+ const left=entries.reduce((max,entry)=>Math.max(max,Math.abs(entry.path[0][1]-cy)),.08);
+ const glyphHeight=Math.min(52,Math.max(25,left*yScale));
+ const tree=(x,y,sx,sy,opacity=1)=>`<g transform="translate(${x} ${y}) scale(${sx} ${sy})" opacity="${opacity}">
+  <path d="M-3,43 H3 V-9 H-3Z" fill="#c28c67"/>
+  <path d="M0,-44 C14,-44 23,-32 23,-23 C32,-19 28,-5 17,-3 C14,7 -5,8 -10,2 C-25,3 -31,-11 -22,-20 C-25,-33 -11,-43 0,-44Z" fill="#5a9a6f" stroke="#8dcc9f"/>
+  </g>`;
+ const entrance=tree(31,y0,.78,glyphHeight/44)+text(31,27,'远处树',labelCenter)
+  +glass(a,Math.min(62,Math.max(32,optics().d1/200*yScale)))
+  +text(a,27,'物镜',labelCenter);
+ let before='',inside='',after='';
+ for(const ray of sources){
+  for(const [entry,primary] of [[ray,true],[ray.companion,false]]){
+   const [start,obj,ocular]=entry.path.map(project);
+   const mid=hasImage?project(ray.imagePoint):ocular;
+   const opacity=primary?1:.72;
+   before+=segment(start,obj,ray.color,opacity,primary?(ray.sign<0?.37:.69):.54);
+   inside+=segment(obj,mid,ray.color,opacity,primary?.54:.38);
+   if(hasImage)after+=segment(mid,ocular,ray.color,opacity,primary?.63:.42);
+   if(entry.transmits)after+=segment(ocular,[xAt(exitX),yAt(exitHeight(entry))],ray.color,opacity,primary?.62:.39);
+  }
+ }
+ const halfImagePixels=Math.abs(yAt(rays[0].imagePoint[1])-y0);
+ const imageGlyph=hasImage&&halfImagePixels>4?tree(image,y0,-Math.min(.84,halfImagePixels/40),-halfImagePixels/44,.78):'';
+ const plane=hasImage?line([image,41],[image,160],'#7495a4','stroke-dasharray="3 4"')+
+  text(image,174,angle===0?'轴上像点':'倒立实像',labelCenter)+sources.map(ray=>{
+   const [x,y]=project(ray.imagePoint);
+   return dot(x,y,ray.color);
+  }).join(''):'';
+ const end=glass(b,Math.min(61,Math.max(30,optics().d2/200*yScale)))+
+  text(b,27,'目镜',labelCenter)+
+  `<path d="M${pos(pupil,y0)} q16,-15 36,0 q-20,15 -36,0Z" fill="#244156" stroke="#87abba"/>`+
+  dot(pupil,y0,accent,2.8)+text(pupil+16,27,'人眼',labelCenter);
+ let guides='';
+ if(normal&&visible&&angle>0){
+  const run=Math.min(104,Math.max(32,(pupil-b)*.87));
+  const rise=run*Math.abs(rays[0].outgoing)*yScale/xScale;
+  const upper=[pupil-run,y0-rise],lower=[pupil-run,y0+rise];
+  const tip=[pupil,y0];
+  guides=`<path d="M${pos(...upper)} Q${pos(pupil-run-7,y0)} ${pos(...lower)} L${pos(...tip)}Z" fill="#5fcaad" fill-opacity=".23"/>
+    <path d="M${pos(...upper)} Q${pos(pupil-run-7,y0)} ${pos(...lower)}" fill="none" stroke="${accent}" stroke-width="1.6"/>`+
+   line(upper,tip,accent,'stroke-dasharray="4 5"')+
+   line(lower,tip,accent,'stroke-dasharray="4 5"')+
+   text(upper[0]-8,Math.max(42,upper[1]-7),'β','data-accent=""');
+ }
+ proof.diagram.innerHTML=
+  line([68,y0],[790,y0],'#7b9bac','stroke-dasharray="4 6" opacity=".53"')+
+  entrance+
+  (proofStep>=3?end:'')+(proofStep>=2?imageGlyph:'')+
+  rayGroup(1,before)+rayGroup(2,inside)+rayGroup(3,after)+
+  (proofStep>=2?plane:'')+(proofStep>=3?guides:'');
+ const halfImageHeight=Math.abs(rays[0].imagePoint[1]-cy)*100;
+ const halfAngle=(scopeTheta/DEG).toFixed(2);
+ const fullAngle=(2*scopeTheta/DEG).toFixed(2);
+ if(proofStep===1){
+  setProofExplanation(angle===0?'当前取光轴上的入射方向。增大单侧入射角，可以区分树顶和树底两组光。':'树顶和树底各取一组光。同组近似平行入射，每组都有一条经过物镜光心。');
+ }else if(proofStep===2){
+  setProofExplanation(!hasImage?'物镜折射后的光还在会聚，目镜已经位于汇聚点前方。':
+   angle===0?'这一组光会聚到光轴上的像点。':'树顶的蓝光在下方会聚，树底的橙光在上方会聚，形成倒立实像。');
+ }else if(!normal){
+  setProofExplanation('目镜已移离正常调焦位置。同色出射光的方向可以不同，恢复正常调焦后可用两组平行光推导 β。');
+ }else if(!visible){
+  setProofExplanation('有代表光线被目镜口径挡住。减小单侧入射角后可比较两组出射方向。');
+ }else if(angle===0){
+  setProofExplanation('两组入射方向重合，出射方向也重合，入眼夹角 β = 0°。');
+ }else{
+  setProofExplanation(`同色光平行出射。绿虚线将两组方向平移到瞳孔处。tan θ = 像的半高 ÷ 目镜焦距 = ${halfImageHeight.toFixed(2)} ÷ ${optics().f2}，θ ≈ ${halfAngle}°，故 β = 2θ ≈ ${fullAngle}°。`);
+ }
 }
 
 function updateComparison(rays){
@@ -1062,24 +1730,28 @@ function updateComparison(rays){
  updateAngleProof(rays,visible);
 }
 
-function drawLabels(cam){const visible=labelsOn&&(mode==='half'||mode==='optics')&&currentView!=='image'&&cw>600;
+function drawLabels(cam){const visible=labelsOn&&(mode==='half'||mode==='optics')&&currentView!=='image'&&currentView!=='target'&&cw>600;
  for(const [id,p] of [['labelObj',[objectivePosX(),1.28,.33]],['labelEye',[eyePosX(),1.18,.23]]]){
  const e=get(id);if(!visible){e.style.display='none';continue;}
  const q=screen(p,cam),on=q.visible&&q.x>55&&q.x<cw-50&&q.y>35&&q.y<ch-20;
  e.style.display=on?'block':'none';e.style.left=q.x+'px';e.style.top=(q.y-10)+'px';}}
 function resize(){let r=stage.getBoundingClientRect(),w=Math.max(1,Math.round(r.width)),h=Math.max(1,Math.round(r.height));if(cw===w&&ch===h)return;cw=w;ch=h;scaleDpr=Math.min(window.devicePixelRatio||1,1.35);const bw=Math.round(w*scaleDpr),bh=Math.round(h*scaleDpr);canvas.width=bw;canvas.height=bh;raysCanvas.width=bw;raysCanvas.height=bh;canvas.style.width=raysCanvas.style.width=w+'px';canvas.style.height=raysCanvas.style.height=h+'px';overlay.setTransform(scaleDpr,0,0,scaleDpr,0,0);gl.viewport(0,0,bw,bh);}
 function render(){queued=false;resize();const cam=camera();gl.viewport(0,0,canvas.width,canvas.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);gl.useProgram(program);gl.uniformMatrix4fv(loc.uVP,false,cam.vp);gl.uniform3fv(loc.uCamera,new Float32Array(cam.eye));
+ const imageRadius=imageFormedBeforeEyepiece()?focalPlaneRadius(focalX()):0;
  const draw=b=>{
+ const distant=b.part==='farTree'||b.part==='farBackdrop'||b.part==='farShadow';
  const diy=b.part.startsWith('diy');
  const sharedImage=b.part==='focalPlane'||b.part==='focalTree';
- if(!sharedImage && diy!==(presetMode==='diy'))return;
- if(b.part.startsWith('focalPoint'))return; // replaced by complete tree image
-  if((b.part==='focalPlane'||b.part==='focalTree')&&(!(mode==='half'||mode==='optics')||!planeOn))return;
+ if(!distant&&!sharedImage&&diy!==(presetMode==='diy'))return;
+ if(sharedImage&&(!imageRadius||!(mode==='half'||mode==='optics')||!planeOn))return;
  const cutaway=mode==='half'||mode==='optics';
  if((cutaway&&b.side==='near')||(!cutaway&&b.side==='cut-face'))return;
  const m=materials[b.mat];
  let of=[0,0,0],xStretch=1,aperture=1,xOrigin=0;
- if(diy){
+ if(distant){
+  xStretch=aperture=targetScale();
+  of=[targetX(),0,0];
+ }else if(diy){
   xOrigin=diyXObj;
   const o=optics();
   if(b.part==='diyBody') {xStretch=diyLengthWorld()/(diyBaseLength/100);aperture=o.d1/50;}
@@ -1087,13 +1759,12 @@ function render(){queued=false;resize();const cam=camera();gl.viewport(0,0,canva
   else if(b.part==='diyReducer'){aperture=o.d1/50;of[0]=diyLengthWorld()-diyBaseLength/100;if(mode==='explode')of[0]+=.06;}
   else if(b.part==='diyEye'){aperture=o.d2/20;of[0]=diyLengthWorld()-diyBaseLength/100;if(mode==='explode')of[0]+=.20;}
   else if(b.part==='diyHolder'){of[0]=(diyLengthWorld()-diyBaseLength/100)/2;aperture=1;}
- }else if(b.part==='focalPlane'){of=[objectivePosX()+optics().f1/100,0,0];}
+ }else if(b.part==='focalPlane'){of=[focalX(),0,0];aperture=imageRadius;}
   else if(b.part==='focalTree'){
-    of=[objectivePosX()+optics().f1/100,0,0];
+    of=[focalX(),0,0];
     // The raw glyph has a half-height of 35 px. 3-D image half-height f1*tan(theta).
     aperture=(optics().f1/100)*Math.tan(angle*DEG)/35;
   }
- else if(b.part.startsWith('focalPoint')){const k=b.part==='focalPointUpper'?1:b.part==='focalPointLower'?-1:0;of=[objectivePosX()+optics().f1/100,(optics().f1/100)*Math.tan(k*angle*DEG),0];}
  else if(b.part==='focusWheel'){of=[0,0,0];}
  else if(b.part==='focusRack'){of=[delta/100,0,0];}
  else {
@@ -1103,17 +1774,34 @@ function render(){queued=false;resize();const cam=camera();gl.viewport(0,0,canva
  gl.uniform1f(loc.uWheelFlag,b.part==='focusWheel'?1:0);
  gl.uniform1f(loc.uWheelAngle,-delta/8.9);
  gl.uniform1f(loc.uReducerFlag,b.part==='diyReducer'?1:0);
+ if(b.optical){
+  gl.uniform3fv(loc.uOpticalCenter,b.optical.center);
+  gl.uniform3fv(loc.uOpticalShape,b.optical.shape);
+ }
+ gl.uniform1f(loc.uImageRadius,b.part==='focalTree'?imageRadius:0);
+ gl.uniform1f(loc.uGroundShadow,b.part==='farShadow'?1:0);
  gl.uniform1f(loc.uEyeAperture,diy?optics().d2/20:1);
  gl.uniform3fv(loc.uOffset,new Float32Array(of));gl.uniform3fv(loc.uColor,new Float32Array(m.c));gl.uniform1f(loc.uMetal,m.m);gl.uniform1f(loc.uRough,m.r);gl.uniform1f(loc.uAlpha,m.a||1);gl.uniform1f(loc.uGlass,m.glass||0);gl.uniform1f(loc.uCoat,m.coat||0);gl.uniform1f(loc.uDetail,m.detail||0);gl.uniform1f(loc.uWear,m.wear||0);gl.uniform1f(loc.uPatina,m.patina||0);gl.uniform1f(loc.uBrushed,m.brush||0);
  gl.bindBuffer(gl.ARRAY_BUFFER,b.buffer);gl.enableVertexAttribArray(attrs.p);gl.enableVertexAttribArray(attrs.n);gl.vertexAttribPointer(attrs.p,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(attrs.n,3,gl.FLOAT,false,24,12);gl.drawArrays(gl.TRIANGLES,0,b.count);};
  gl.disable(gl.BLEND);gl.depthMask(true);for(const b of batches)if(!b.transparent)draw(b);
- gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);for(const b of batches)if(b.transparent)draw(b);gl.depthMask(true);gl.disable(gl.BLEND);
+ gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);
+ for(const b of translucentBatches)draw(b);
+ gl.disable(gl.BLEND);
+ if(currentView!=='target'){
+  // Capture the scene behind the glass once, then composite just the visible lens surface.
+  captureTransmission();
+  gl.enable(gl.CULL_FACE);gl.cullFace(gl.BACK);gl.depthMask(true);
+  for(const b of opticalBatches)draw(b);
+  gl.disable(gl.CULL_FACE);
+ }
+ gl.depthMask(true);
  const rays=traceTargetPoints();
- drawRays(cam,rays);drawLabels(cam);
+ drawRays(cam,rays);drawLabels(cam);drawEyepieceInset();
  if(compareOn)updateComparison(rays);
  drawCount++;}
 function schedule(){if(!queued){queued=true;requestAnimationFrame(render);}}
 function updateOpticsUI(){
+ updateAngleControl();
  const o=optics(),mag=nominalMag(),L=baseLensDistance()+delta;
  if(get('f1Val')) get('f1Val').textContent=o.f1+' mm';
  if(get('d1Val')) get('d1Val').textContent=o.d1+' mm';
@@ -1136,6 +1824,7 @@ function setFocus(v){
  delta=+v;
  get('focusVal').innerHTML=`<b>${delta>0?'+':''}${delta}</b> mm`;
  updateOpticsUI();
+ if(currentView==='target')frameOptics();
  const h=get('focusStatus'),d=get('focusDesc');
  if(delta===0){h.textContent='平行出射 · 正常调焦';h.className='datum-main datum-ok';d.textContent='物镜使同一物点的光汇聚，目镜使同一像点的光平行出射。';}
  else if(delta<0){h.textContent='出射光束发散';h.className='datum-main datum-warn';d.textContent='目镜靠近物镜，同一像点的光经过目镜后发散。';}
@@ -1143,25 +1832,58 @@ function setFocus(v){
  schedule();
 }
 let currentView='isometric';
-function frameOptics(){const o=optics(),len=(o.f1+o.f2+delta)/100;
+function frameOptics(){
+ if(currentView==='target'){
+  yaw=1.31;
+  pitch=.13;
+  distance=Math.max(.82,4.28*targetScale());
+  target=[targetX(),cy+.01*targetScale(),0];
+  return;
+ }
+ const o=optics(),len=(o.f1+o.f2+delta)/100;
+ if(currentView==='isometric'){
+  const {width,height}=stage.getBoundingClientRect();
+  const aspect=width/Math.max(1,height);
+  const classic=presetMode==='classic';
+  yaw=clamp(1.07+(1.5-aspect)*.29,.99,1.37);
+  pitch=.105;
+  distance=(classic?9.15:Math.max(3.4,3.15+1.06*len))+Math.max(0,1.30-aspect)*6;
+  target=[classic?-.85:diyXObj+.34*len,classic?.25:.60,classic?.81:Math.min(.87,.40+.085*len)];
+  return;
+ }
  if(presetMode==='classic'){
-   if(currentView==='side'){yaw=0;pitch=.07;distance=8.25;target=[0,.10,0];}
+   if(currentView==='side'){yaw=0;pitch=.07;distance=8.4;target=[-.22,.44,0];}
    else if(currentView==='lens'){yaw=-1.25;pitch=.14;distance=3.10;target=[-2.15,.83,0];}
-   else if(currentView==='image'){yaw=0;pitch=.05;distance=2.0;target=[1.35,cy,0];}
-   else{yaw=.81;pitch=.23;distance=7.55;target=[0,.03,0];}
+   else if(currentView==='image'){yaw=.58;pitch=.10;distance=2.6;target=[focalX()+.12,cy,0];}
  }else{
    const center=diyXObj+len/2;
    if(currentView==='side'){yaw=0;pitch=.07;distance=Math.max(1.72,Math.min(19,1.18+len*1.25));target=[center,.65,0];}
    else if(currentView==='lens'){yaw=-1.25;pitch=.14;distance=1.65;target=[diyXObj,.84,0];}
-   else if(currentView==='image'){yaw=0;pitch=.05;distance=1.35;target=[eyePosX(),cy,0];}
-   else{yaw=.77;pitch=.20;distance=Math.max(2.18,Math.min(18,2.12+len*1.17));target=[center,.64,0];}
+   else if(currentView==='image'){yaw=.58;pitch=.10;distance=1.75;target=[focalX(),cy,0];}
  }
 }
-function setView(v){currentView=v;if(v==='image')setMode('optics');document.querySelectorAll('#viewSeg button').forEach(b=>b.classList.toggle('active',b.dataset.view===v));frameOptics();schedule();}
+let viewBeforeTarget='isometric';
+function setCompare(on){
+ compareOn=on;
+ get('angleCompare').hidden=!on;
+ get('compareToggle').setAttribute('aria-expanded',String(on));
+}
+function setView(v){
+ if(v==='target'&&currentView!=='target'){
+  viewBeforeTarget=currentView;
+  setCompare(false);
+ }
+ currentView=v;
+ get('targetView').textContent=v==='target'?'返回望远镜':'看远处目标';
+ get('targetView').setAttribute('aria-pressed',String(v==='target'));
+ if(v==='image')setMode('optics');
+ document.querySelectorAll('#viewSeg button').forEach(b=>b.classList.toggle('active',b.dataset.view===v));
+ frameOptics();
+ schedule();
+}
+get('targetView').addEventListener('click',()=>setView(currentView==='target'?viewBeforeTarget:'target'));
 get('compareToggle').addEventListener('click',()=>{
- compareOn=!compareOn;
- get('angleCompare').hidden=!compareOn;
- get('compareToggle').setAttribute('aria-expanded',String(compareOn));
+ setCompare(!compareOn);
  if(compareOn){
   raysOn=true;
   get('raysSwitch').classList.add('on');
@@ -1175,24 +1897,62 @@ get('modeSeg').addEventListener('click',e=>{let b=e.target.closest('button[data-
 get('presetSeg').addEventListener('click',e=>{const b=e.target.closest('button[data-preset]');if(!b)return;presetMode=b.dataset.preset;updateOpticsUI();frameOptics();schedule();});
 for(const id of ['f1Range','d1Range','f2Range','d2Range'])get(id).addEventListener('input',e=>{const v=+e.target.value;if(id==='f1Range')diyOptics.f1=v;else if(id==='d1Range')diyOptics.d1=v;else if(id==='f2Range')diyOptics.f2=v;else diyOptics.d2=v;presetMode='diy';updateOpticsUI();frameOptics();schedule();});
 for(const [id,onChange] of [['focalSwitch',()=>focalOn=!focalOn],['planeSwitch',()=>planeOn=!planeOn]])get(id).addEventListener('click',e=>{onChange();const on=id==='focalSwitch'?focalOn:planeOn;e.currentTarget.classList.toggle('on',on);e.currentTarget.setAttribute('aria-pressed',String(on));schedule();});
-get('focus').addEventListener('input',e=>setFocus(e.target.value));get('angle').addEventListener('input',e=>{angle=+e.target.value;get('angleVal').textContent=angle.toFixed(1)+'°';schedule();});get('resetFocus').addEventListener('click',()=>{get('focus').value='0';setFocus(0);});
+get('focus').addEventListener('input',e=>setFocus(e.target.value));get('angle').addEventListener('input',e=>{requestedAngle=+e.target.value;updateAngleControl();if(currentView==='target')frameOptics();schedule();});get('resetFocus').addEventListener('click',()=>{get('focus').value='0';setFocus(0);});
 for(const [id,key] of [['raysSwitch','rays'],['labelsSwitch','labels']])get(id).addEventListener('click',e=>{if(key==='rays')raysOn=!raysOn;else labelsOn=!labelsOn;const on=key==='rays'?raysOn:labelsOn;e.currentTarget.classList.toggle('on',on);e.currentTarget.setAttribute('aria-pressed',String(on));schedule();});
-let pointer=null;canvas.addEventListener('pointerdown',e=>{
+const touchPoints=new Map();
+let pointer=null;
+function panView(dx,dy){
+ const forward=norm(sub(target,camera().eye));
+ const right=norm(cross(forward,[0,1,0])),up=norm(cross(right,forward));
+ target=add(target,add(scale(right,-dx*distance*.0013),scale(up,dy*distance*.0013)));
+}
+function pinchState(){
+ const [a,b]=touchPoints.values();
+ return {x:(a.x+b.x)/2,y:(a.y+b.y)/2,gap:Math.hypot(a.x-b.x,a.y-b.y)};
+}
+canvas.addEventListener('pointerdown',e=>{
+ if(e.pointerType==='touch'){
+  touchPoints.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  canvas.setPointerCapture(e.pointerId);
+  if(touchPoints.size>1){pointer=null;return;}
+ }else if(pointer)return;
  const rect=canvas.getBoundingClientRect(),px=e.clientX-rect.left,py=e.clientY-rect.top;
  const wheel=screen([wheelCX,wheelCY,wheelZ],camera());
- const turnKnob=presetMode==='classic' && mode!=='explode' && e.button===0 && !e.shiftKey && wheel.visible && Math.hypot(px-wheel.x,py-wheel.y)<Math.max(32,110/Math.max(1,distance));
+ const turnKnob=presetMode==='classic' && currentView!=='target' && mode!=='explode' && e.button===0 && !e.shiftKey && wheel.visible && Math.hypot(px-wheel.x,py-wheel.y)<Math.max(32,110/Math.max(1,distance));
  pointer={id:e.pointerId,x:e.clientX,y:e.clientY,btn:e.button,knob:turnKnob};
  canvas.setPointerCapture(e.pointerId);canvas.style.cursor='grabbing';
 });
-canvas.addEventListener('pointermove',e=>{if(!pointer||e.pointerId!==pointer.id)return;let dx=e.clientX-pointer.x,dy=e.clientY-pointer.y;pointer.x=e.clientX;pointer.y=e.clientY;
+canvas.addEventListener('pointermove',e=>{
+ if(touchPoints.has(e.pointerId)){
+  const before=touchPoints.size>=2?pinchState():null;
+  touchPoints.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(before){
+   const after=pinchState();
+   if(before.gap>4&&after.gap>4)distance=clamp(distance*before.gap/after.gap,.82,32);
+   panView(after.x-before.x,after.y-before.y);
+   schedule();
+   return;
+  }
+ }
+ if(!pointer||e.pointerId!==pointer.id)return;
+ const dx=e.clientX-pointer.x,dy=e.clientY-pointer.y;
+ pointer.x=e.clientX;pointer.y=e.clientY;
  if(pointer.knob){const v=clamp(delta+dx*0.42,-20,20);get('focus').value=String(v);setFocus(v);return;}
- if(pointer.btn===2||e.shiftKey){const f=norm(sub(target,camera().eye)),right=norm(cross(f,[0,1,0])),up=norm(cross(right,f));target=add(target,add(scale(right,-dx*distance*.0013),scale(up,dy*distance*.0013)));}else{yaw-=dx*.007;pitch=clamp(pitch+dy*.006,-1.25,1.25);}schedule();});
-for(const evt of ['pointerup','pointercancel'])canvas.addEventListener(evt,e=>{if(pointer&&e.pointerId===pointer.id)pointer=null;canvas.style.cursor='grab';});canvas.addEventListener('contextmenu',e=>e.preventDefault());
+ if(pointer.btn===2||e.shiftKey)panView(dx,dy);
+ else{yaw-=dx*.007;pitch=clamp(pitch+dy*.006,-1.25,1.25);}
+ schedule();
+});
+for(const evt of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(evt,e=>{
+ touchPoints.delete(e.pointerId);
+ if(pointer&&e.pointerId===pointer.id)pointer=null;
+ canvas.style.cursor='grab';
+});
+canvas.addEventListener('contextmenu',e=>e.preventDefault());
 canvas.addEventListener('wheel',e=>{e.preventDefault();distance=clamp(distance*Math.exp(e.deltaY*.0009),.82,32);schedule();},{passive:false});
 window.addEventListener('resize',schedule);if(window.ResizeObserver)new ResizeObserver(schedule).observe(stage);
 window.addEventListener('webglcontextlost',e=>{e.preventDefault();notice.textContent='显卡渲染上下文丢失，请刷新页面重新载入。';notice.style.display='block';});
-canvas.style.cursor='grab';get('focus').value=0;['f1Range','d1Range','f2Range','d2Range'].forEach(id=>get(id).value=id==='f1Range'?diyOptics.f1:id==='d1Range'?diyOptics.d1:id==='f2Range'?diyOptics.f2:diyOptics.d2);updateOpticsUI();setFocus(0);setMode('optics');
-window.__telescopeDebug={status:'ready',renderer:'offline-webgl-matte-patina',triangles:triCount,batches:batches.length,glVersion:gl.getParameter(gl.VERSION),get state(){return{mode,presetMode,opticParams:optics(),opticalSpacing:baseLensDistance()+delta,delta,angle,yaw,pitch,distance,drawCount,wheelAngle:-delta/8.9,focalOn,planeOn,currentView}},get targetRays(){return traceTargetPoints();},get knobPos(){return screen([wheelCX,wheelCY,wheelZ],camera())},get focalX(){return objectivePosX()+optics().f1/100;},get pointImageY(){return cy+optics().f1/100*Math.tan(angle*DEG);},get insetScale(){return currentView==='image'?clamp(Math.abs(nominalMag())/3*Math.sqrt(2/Math.max(.28,distance)),1.45,7):Math.max(1.0,Math.min(2.2,Math.abs(nominalMag())/4));},render};
+canvas.style.cursor='grab';get('focus').value=0;['f1Range','d1Range','f2Range','d2Range'].forEach(id=>get(id).value=id==='f1Range'?diyOptics.f1:id==='d1Range'?diyOptics.d1:id==='f2Range'?diyOptics.f2:diyOptics.d2);updateOpticsUI();setFocus(0);setMode('optics');frameOptics();
+window.__telescopeDebug={status:'ready',renderer:'offline-webgl-matte-patina',triangles:triCount,batches:batches.length,glVersion:gl.getParameter(gl.VERSION),get state(){return{mode,presetMode,opticParams:optics(),opticalSpacing:baseLensDistance()+delta,delta,angle,yaw,pitch,distance,drawCount,wheelAngle:-delta/8.9,focalOn,planeOn,currentView}},get targetRays(){return traceTargetPoints();},get knobPos(){return screen([wheelCX,wheelCY,wheelZ],camera())},get focalX(){return focalX();},get focalPlaneRadius(){return focalPlaneRadius(focalX());},get pointImageY(){return cy+optics().f1/100*Math.tan(angle*DEG);},get insetScale(){return currentView==='image'?clamp(Math.abs(nominalMag())/3*Math.sqrt(2/Math.max(.28,distance)),1.45,7):Math.max(1.0,Math.min(2.2,Math.abs(nominalMag())/4));},render};
 console.info('KEPLER MATTE PATINA telescope ready:',{triangleCount:triCount,batchCount:batches.length,glVersion:gl.getParameter(gl.VERSION)});
 })();
 </script>

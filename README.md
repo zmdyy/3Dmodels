@@ -100,7 +100,7 @@
 <summary><strong>光学仪器（3）</strong></summary>
 
 - [纸筒照相机 · 伸缩调焦](https://zmdyy.github.io/3Dmodels/models/paper-tube-camera.html?v=20261026-v1) — 靠近与远离拍摄 · 像高测量与同尺度对比 · [源码](./models/paper-tube-camera.html)
-- [折射式天文望远镜](https://zmdyy.github.io/3Dmodels/models/refracting-telescope.html?v=20261123-ray-directions) — 开普勒式 · 焦平面实像与目镜调焦 · [源码](./models/refracting-telescope.html)
+- [折射式天文望远镜](https://zmdyy.github.io/3Dmodels/models/refracting-telescope.html?v=20261201-telescope-glass) — 开普勒式 · 分步光路、入眼视角推导与远处 3D 目标 · [源码](./models/refracting-telescope.html)
 - [牛顿式反射望远镜](https://zmdyy.github.io/3Dmodels/models/reflecting-telescope.html?v=20261018-nav1) — 凹面主镜 · 45°副镜 · 侧置目镜 · [源码](./models/reflecting-telescope.html)
 
 </details>

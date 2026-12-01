@@ -1457,7 +1457,7 @@ window.MODEL_CATALOG = [
     "title": "折射式天文望远镜",
     "subtitle": "开普勒式 · 焦平面实像与目镜调焦",
     "category": "光学仪器",
-    "summary": "可交互的程序化 WebGL 天文望远镜：观察物镜、目镜、寻星镜与调焦机构，切换外观、半剖、光路及拆解，并演示倒立实像、焦平面、焦距和调焦。",
+    "summary": "比较裸眼与望远镜的入眼视角，逐步观察物镜成像和目镜出射，查看几何推导。支持剖视、调焦与远处 3D 目标观察，模拟凸透镜的玻璃透射与反光。",
     "tags": [
       "折射式望远镜",
       "凸透镜",
@@ -1466,7 +1466,7 @@ window.MODEL_CATALOG = [
       "调焦",
       "光路"
     ],
-    "path": "models/refracting-telescope.html?v=20261123-ray-directions",
+    "path": "models/refracting-telescope.html?v=20261201-telescope-glass",
     "symbol": "🔭",
     "accent": "blue"
   },
