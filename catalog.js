@@ -1,5 +1,25 @@
 window.MODEL_CATALOG = [
   {
+    "id": "electromagnetism-lab",
+    "title": "电与磁实验室",
+    "subtitle": "磁场 · 奥斯特实验 · 电磁感应 · 交流发电机",
+    "category": "声学与电磁",
+    "summary": "五组基础实验：条形磁体与相对磁极、通电直导线、小磁针、磁铁与线圈、导体切割磁感线、交流发电机。支持运动方向、磁极、匝数、转速、闭合回路、相对电流计与实时波形；双指缩放和平移。开发预览版，物理模型为教学近似。",
+    "tags": [
+      "磁场",
+      "磁感线",
+      "奥斯特实验",
+      "电磁感应",
+      "发电机",
+      "交流电",
+      "切割磁感线",
+      "灵敏电流计"
+    ],
+    "path": "models/electromagnetism-lab.html",
+    "symbol": "磁",
+    "accent": "blue"
+  },
+  {
     "id": "force-balance-lab",
     "title": "力与平衡实验室",
     "subtitle": "力与形变 · 重力 · 惯性 · 二力平衡 · 摩擦力 · 合力",
