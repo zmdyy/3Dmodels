@@ -4612,23 +4612,53 @@ for(let wl=380;wl<=780;wl+=4){
  rays.push({wl,entry:ray.entry,exit:hit.p,end,u:jd(pi(end,n.anchor),n.tangent),rgb:[color.r,color.g,color.b]});
 }
 const S=n.visual[3];
-this.beam(ll,S.entry,"#ffffff",.047,1,false);
-const ribbon=(first,last,internal)=>{
- if(rays.length<2)return;
- const pos=[],uv=[],colors=[],idx=[];
- for(let k=0;k<rays.length;k++){
-  const ray=rays[k];
-  for(const [j,key] of [first,last].entries()){
-   const q=ray[key];pos.push(q[0],Dn+.006,q[1]);uv.push(j,k/(rays.length-1));colors.push(...ray.rgb);
-  }
-  if(k){let a=(k-1)*2;idx.push(a,a+1,a+2,a+1,a+3,a+2)}
+// One finite-width spectral beam, sharing the same cross-section at both optical interfaces.
+if(rays.length<2)return;
+const sigma=.033,margin=sigma*3.1,perp=v=>[-v[1],v[0]];
+const align=(axis,dir)=>jd(axis,perp(dir))<0?$e(axis,-1):axis;
+const sections=[
+ {key:null,center:ll,axis:perp(Qd),dir:Qd},
+ {key:"entry",center:S.entry,axis:align(perp(S.n1),Qd),dir:Qd},
+ {key:"exit",center:S.exit,axis:align(perp(S.n2),S.inside),dir:S.inside},
+ {key:"end",center:S.end,axis:align(n.tangent,S.out),dir:S.out}
+].map(st=>{
+ const points=rays.map(ray=>st.key?ray[st.key]:ll);
+ const offsets=points.map(q=>jd(pi(q,st.center),st.axis));
+ const pad=margin/Math.max(.4,Math.abs(jd(st.axis,perp(st.dir))));
+ const lo=Math.min(...offsets)-pad,hi=Math.max(...offsets)+pad;
+ return {...st,points,left:Fn(st.center,$e(st.axis,lo)),right:Fn(st.center,$e(st.axis,hi))};
+});
+const mixPoint=(a,b,t)=>Fn(a,$e(pi(b,a),t));
+const beamCanvas=document.createElement("canvas"),W=192,N=64,H=N*3+1;
+beamCanvas.width=W;beamCanvas.height=H;
+const beamCtx=beamCanvas.getContext("2d"),pixels=beamCtx.createImageData(W,H),positions=[],uvs=[],indices=[];
+const sampled=rays.map((ray,i)=>({ray,i})).filter(({i})=>i%2===0||i===rays.length-1);
+const smooth=(a,b,x)=>{const v=Math.max(0,Math.min(1,(x-a)/(b-a)));return v*v*(3-2*v)};
+for(let row=0;row<H;row++){
+ const seg=Math.min(2,Math.floor(row/N)),t=(row-seg*N)/N,A=sections[seg],B=sections[seg+1];
+ const left=mixPoint(A.left,B.left,t),right=mixPoint(A.right,B.right,t),delta=pi(right,left),width=Math.hypot(...delta),axis=$e(delta,1/Math.max(width,1e-8));
+ const centers=sampled.map(({ray,i})=>({x:jd(pi(mixPoint(A.points[i],B.points[i],t),left),axis),rgb:ray.rgb}));
+ const lo=Math.min(...centers.map(c=>c.x)),hi=Math.max(...centers.map(c=>c.x));
+ const spread=hi-lo,white=1-smooth(sigma*.3,sigma*3.5,spread);
+ positions.push(left[0],Dn+.006,left[1],right[0],Dn+.006,right[1]);
+ uvs.push(.5/W,1-(row+.5)/H,1-.5/W,1-(row+.5)/H);
+ if(row){const a=(row-1)*2;indices.push(a,a+1,a+2,a+1,a+3,a+2)}
+ // Gaussian overlap models an unresolved white beam becoming a continuous spectrum.
+ const dir=Xs(mixPoint(A.dir,B.dir,t)),scale=Math.max(.4,Math.abs(jd(axis,perp(dir))));
+ for(let col=0;col<W;col++){
+  const x=col/(W-1)*width;let rr=0,gg=0,bb=0,sum=0,peak=0;
+  for(const c of centers){const d=(x-c.x)*scale/sigma;if(Math.abs(d)>3.6)continue;const k=Math.exp(-.5*d*d);rr+=c.rgb[0]*k;gg+=c.rgb[1]*k;bb+=c.rgb[2]*k;sum+=k;peak=Math.max(peak,k)}
+  const off=(row*W+col)*4,den=Math.max(rr,gg,bb,1e-8);
+  const rgb=[rr,gg,bb].map(c=>Math.pow(Math.max(0,Math.min(1,c/den*(1-white)+white)),1/2.2));
+  pixels.data[off]=Math.round(255*rgb[0]);pixels.data[off+1]=Math.round(255*rgb[1]);pixels.data[off+2]=Math.round(255*rgb[2]);
+  pixels.data[off+3]=sum>0?Math.round(246*peak*smooth(0,.018,Math.min(x,width-x)*scale)):0;
  }
- const geom=new Ve;geom.setAttribute("position",new re(pos,3));geom.setAttribute("uv",new re(uv,2));geom.setAttribute("spectralColor",new re(colors,3));geom.setIndex(idx);
- const mat=new Bn({uniforms:{inside:{value:internal?1:0}},vertexShader:"attribute vec3 spectralColor; varying vec3 vColor; varying vec2 vUv; void main(){vColor=spectralColor;vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",fragmentShader:"uniform float inside; varying vec3 vColor; varying vec2 vUv; void main(){float edge=smoothstep(0.,.065,vUv.y)*smoothstep(0.,.065,1.-vUv.y);float overlap=inside*(1.-smoothstep(0.,.68,vUv.x))*.78;vec3 col=mix(vColor,vec3(1.),overlap);col=pow(max(col,vec3(0.)),vec3(.4545));gl_FragColor=vec4(col,(.62+.32*edge)*mix(.80,1.,inside));}",transparent:true,depthWrite:false,depthTest:false,side:Cn,toneMapped:false});
- const mesh=this.addMesh(geom,mat);mesh.castShadow=false;mesh.receiveShadow=false;mesh.renderOrder=8;
-};
-ribbon("entry","exit",true);ribbon("exit","end",false);
-this.beam(S.entry,Fn(S.entry,$e(pi(S.exit,S.entry),.22)),"#ffffff",.021,.75,false);
+}
+beamCtx.putImageData(pixels,0,0);
+const beamTexture=new Da(beamCanvas);beamTexture.colorSpace=An;
+const beamGeom=new Ve;beamGeom.setAttribute("position",new re(positions,3));beamGeom.setAttribute("uv",new re(uvs,2));beamGeom.setIndex(indices);
+const beamMesh=this.addMesh(beamGeom,new Jn({map:beamTexture,transparent:true,depthWrite:false,depthTest:false,side:Cn,toneMapped:false}));
+beamMesh.castShadow=false;beamMesh.receiveShadow=false;beamMesh.renderOrder=8;
 const canvas=document.createElement("canvas");canvas.width=1024;canvas.height=256;
 const ctx=canvas.getContext("2d"),sorted=rays.slice().sort((a,b)=>a.u-b.u);
 if(sorted.length>1){
