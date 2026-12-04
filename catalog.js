@@ -644,7 +644,7 @@ window.MODEL_CATALOG = [
       "React",
       "PBR"
     ],
-    "path": "models/light-spectrum-color-vision.html?v=20261204-prism-5709778",
+    "path": "models/light-spectrum-color-vision.html?v=20261204-prism-narrow-spectrum",
     "symbol": "谱",
     "accent": "blue",
     "cover": "assets/covers/light-spectrum-color-vision-scene.jpg?v=20261123-retina-anatomy"
