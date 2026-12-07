@@ -347,6 +347,21 @@ function styleClayCup(c){c.group.traverse(o=>{if(!o.isMesh)return;if(o===c.parts
  meniscus.position.y=c.bounds.wall+c.level;meniscus.visible=c.level>0;return meniscus;}
 const clayMass=90, clayDensity=1.5, clayMaterialVolume=clayMass/clayDensity, clayR=Math.cbrt(3*(clayMaterialVolume/1000)/(4*Math.PI));
 const clayA=.8,clayB=.5,clayH=.30,clayWater=.82;
+// World units: 10 cm per unit. The receiving cup is lower than the outlet.
+const receiverOffset=1.12,receiverHeight=.072,spoutOuter=.045,spoutInner=.038,spoutSlope=.075;
+const spoutX0=.63,spoutY0=clayWater+spoutInner*Math.sqrt(1+spoutSlope*spoutSlope);
+const spoutY1=spoutY0-spoutSlope*(receiverOffset-spoutX0);
+const streamTop=spoutY1-spoutOuter,streamBase=.015;
+const spoutGlass=cupGlass.clone();spoutGlass.opacity=.20;spoutGlass.onBeforeCompile=cupGlass.onBeforeCompile;spoutGlass.customProgramCacheKey=()=> 'clay-glass-fresnel-v1';
+const outletShell=cupGlass.clone();
+outletShell.onBeforeCompile=shader=>{
+ cupGlass.onBeforeCompile(shader);
+ shader.vertexShader='varying vec3 clayCupLocal;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n clayCupLocal=position;');
+ shader.fragmentShader='varying vec3 clayCupLocal;\n'+shader.fragmentShader.replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
+ float openingY=clayCupLocal.y-${(spoutY0/10).toFixed(8)}+${spoutSlope.toFixed(8)}*(clayCupLocal.x-${(spoutX0/10).toFixed(8)});
+ if(clayCupLocal.x>0.058 && length(vec2(openingY/sqrt(1.0+${(spoutSlope**2).toFixed(8)}),clayCupLocal.z))<${(spoutInner/10).toFixed(8)})discard;`);
+};
+outletShell.customProgramCacheKey=()=> 'clay-glass-outlet-hole-v1';
 let clayTLo=0,clayTHi=.15;
 for(let k=0;k<42;k++){const t=(clayTLo+clayTHi)/2;const vol=clayA*clayB*clayH-(clayA-2*t)*(clayB-2*t)*(clayH-t);if(vol<clayMaterialVolume/1000)clayTLo=t;else clayTHi=t;}
 const clayT=(clayTLo+clayTHi)/2,clayDraft=(clayMass/1000)/(clayA*clayB);
@@ -358,20 +373,24 @@ for(let i=0;i<2;i++){
  const x=i===0?-1.86:.67;
  const cup=LabKit.createBeaker(T,{radius:.065,height:.102,wall:.002,level:.080});
  cup.group.scale.setScalar(10);cup.group.position.x=x;clayGroup.add(cup.group);
- const collect=LabKit.createBeaker(T,{radius:.025,height:.083,wall:.0015,level:0});
- collect.group.scale.setScalar(10);collect.group.position.x=x+.98;clayGroup.add(collect.group);
- const mainMeniscus=styleClayCup(cup),collectMeniscus=styleClayCup(collect);
- // Spout at initial water level with open end over the receiver.
- const spout=clayCylinder(clayGroup,[x+.61,clayWater,0],[x+.98,clayWater-.07,0],.045,cupGlass,6);
- const spoutLength=Math.hypot(.37,.07);spout.geometry.dispose();spout.geometry=new T.CylinderGeometry(.045,.045,spoutLength,32,1,true);
- const lip=new T.Mesh(new T.TorusGeometry(.043,.006,10,40),glassRim);lip.position.set(x+.98,clayWater-.07,0);lip.quaternion.setFromUnitVectors(new T.Vector3(0,0,1),new T.Vector3(.37,-.07,0).normalize());lip.renderOrder=6;clayGroup.add(lip);
- const stream=clayCylinder(clayGroup,[x+.98,clayWater-.075,0],[x+.98,.02,0],.019,streamMat,5);stream.visible=false;
- const conduit=clayCylinder(clayGroup,[x+.61,clayWater,0],[x+.98,clayWater-.07,0],.025,streamMat,5);conduit.visible=false;
+ const collect=LabKit.createBeaker(T,{radius:.025,height:receiverHeight,wall:.0015,level:0});
+ collect.group.scale.setScalar(10);collect.group.position.x=x+receiverOffset;clayGroup.add(collect.group);
+ const mainMeniscus=styleClayCup(cup),collectMeniscus=styleClayCup(collect);cup.parts.shell.material=outletShell;
+ // Open bore aligned with a hole in the large cup. Outlet stays above the receiver rim.
+ const inlet=[x+spoutX0,spoutY0,0],outlet=[x+receiverOffset,spoutY1,0];
+ const direction=new T.Vector3(receiverOffset-spoutX0,spoutY1-spoutY0,0);
+ const spoutLength=direction.length();
+ const spout=clayCylinder(clayGroup,inlet,outlet,spoutOuter,spoutGlass,6);
+ spout.geometry.dispose();spout.geometry=new T.CylinderGeometry(spoutOuter,spoutOuter,spoutLength,48,1,true);
+ const inner=clayCylinder(clayGroup,inlet,outlet,spoutInner,spoutGlass,6);inner.geometry.dispose();inner.geometry=new T.CylinderGeometry(spoutInner,spoutInner,spoutLength,48,1,true);
+ for(const p of [inlet,outlet]){const lip=new T.Mesh(new T.RingGeometry(spoutInner,spoutOuter,48),glassRim);lip.material=glassRim.clone();lip.material.side=T.DoubleSide;lip.position.set(...p);lip.quaternion.setFromUnitVectors(new T.Vector3(0,0,1),direction.clone().normalize());lip.renderOrder=7;clayGroup.add(lip);}
+ const stream=clayCylinder(clayGroup,[x+receiverOffset,streamTop,0],[x+receiverOffset,streamBase,0],.019,streamMat,5);stream.visible=false;
+ const conduit=clayCylinder(clayGroup,[x+spoutX0,spoutY0-.012,0],[x+receiverOffset,spoutY1-.012,0],.021,streamMat,5);conduit.visible=false;
  // Graduated receiver: 20 mL major marks and 10 mL minor marks; exact area shared with readout.
  const area=Math.PI*(.025-2*.0015)**2;
  const tickMat=new T.MeshBasicMaterial({color:'#294b58'});
  for(let ml=10;ml<=100;ml+=10){const y=.015+10*(ml/1e6)/area;
-  box(clayGroup,x+.98+.24-(ml%20===0?.065:.04)/2,y,.11,ml%20===0?.065:.04,.012,.012,tickMat);}
+  box(clayGroup,x+receiverOffset+.24-(ml%20===0?.065:.04)/2,y,.11,ml%20===0?.065:.04,.012,.012,tickMat);}
  const obj=new T.Group();clayGroup.add(obj);obj.position.x=x;
  if(i===0){clayMesh(obj,new T.SphereGeometry(clayR,48,32),clayMat,0,0,0);}
  else {box(obj,0,clayT/2,0,clayA,clayT,clayB,clayMat);for(const k of [-1,1]){box(obj,0,(clayH+clayT)/2,k*(clayB-clayT)/2,clayA,clayH-clayT,clayT,clayMat);box(obj,k*(clayA-clayT)/2,(clayH+clayT)/2,0,clayT,clayH-clayT,clayB-2*clayT,clayMat);}}
@@ -403,7 +422,7 @@ function clayFrame(dt){
   s.current=claySettled?target:Math.min(target,s.current+dt*64);
   s.collect.setLevel(s.current/1e6/s.area);
   s.collectMeniscus.position.y=s.collect.bounds.wall+s.collect.level;s.collectMeniscus.visible=s.current>.001;
-  const streamTop=clayWater-.075,streamBottom=.015+10*s.collect.level;const streamLength=Math.max(.005,streamTop-streamBottom);s.stream.scale.y=streamLength/(streamTop-.02);s.stream.position.y=(streamTop+streamBottom)/2;
+  const streamBottom=streamBase+10*s.collect.level;const streamLength=Math.max(.005,streamTop-streamBottom);s.stream.scale.y=streamLength/(streamTop-streamBase);s.stream.position.y=(streamTop+streamBottom)/2;
   s.stream.visible=s.conduit.visible=target>old+.025||s.current>old+.025;
   claySurface(s,s.obj.position.y);
  }
@@ -413,8 +432,8 @@ function clayFrame(dt){
 }
 function clayLabels(){hideTags();for(const s of clayStations){
  tag('clayobj'+s.i,s.i===0?'实心球 · 90 g':'橡皮泥船 · 90 g',new T.Vector3(s.x,s.obj.position.y+(s.i===0?clayR:.30)+.13,0));
- tag('clayml'+s.i,s.current.toFixed(1)+' mL',new T.Vector3(s.x+.98,.93,0),'green');
- for(const ml of [20,40,60,80,100]){const y=.015+10*(ml/1e6)/s.area;tag('claymark'+s.i+'_'+ml,String(ml),new T.Vector3(s.x+.98+.29,y,.11));}
+ tag('clayml'+s.i,s.current.toFixed(1)+' mL',new T.Vector3(s.x+receiverOffset,spoutY1+.12,0),'green');
+ for(const ml of [20,40,60,80,100]){const y=.015+10*(ml/1e6)/s.area;tag('claymark'+s.i+'_'+ml,String(ml),new T.Vector3(s.x+receiverOffset+.29,y,.11));}
 }}
 function resetClay(){clayProgress=0;clayRunning=false;claySettled=false;for(const s of clayStations)s.current=0;clayFrame(0);}
 function enterClay(){
