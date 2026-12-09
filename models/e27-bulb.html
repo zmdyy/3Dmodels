@@ -605,26 +605,32 @@
   const terminalN = terminal(TERM_N, 1, wireBlue, 'N');
 
   // 零线只接金属螺纹套，不接绝缘外壳。固定铆接位置，绝不随相机移动。
-  const NEUTRAL_CONTACT = [-SLEEVE_I, 0.72, 0.00];
+  // 两个螺纹连接点固定在同一侧，靠近剖面右侧边缘而不落在切面上。
+  const CONTACT_ANGLE = -2.88;
+  const SECTION_THETA = 2.52;
+  const contactAt = (radius, height) => [radius * Math.cos(CONTACT_ANGLE), height, radius * Math.sin(CONTACT_ANGLE)];
+  const NEUTRAL_Y = 0.32;
+  const NEUTRAL_CONTACT = contactAt(SLEEVE_I, NEUTRAL_Y);
   const neutralContactPoint = V(...NEUTRAL_CONTACT);
   const neutralContactMat = M.screw.clone();
   const neutralJointMat = M.brassSoft.clone();
   // 铆杆跨过套壁内表面，延伸到金属壁内，避免球面与套壁相切或重合。
   const rivetInner = SLEEVE_I - 0.14, rivetOuter = SLEEVE_O - 0.015;
-  put(gSock, new THREE.CylinderGeometry(0.075, 0.075, rivetOuter - rivetInner, 16),
-    neutralContactMat, [-(rivetOuter + rivetInner) / 2, 0.72, 0], [0, 0, Math.PI / 2]);
-  put(gSock, new THREE.SphereGeometry(0.10, 16, 12), neutralContactMat,
-    [-(SLEEVE_I - 0.11), 0.72, 0]);
+  const neutralRivet = put(gSock, new THREE.CylinderGeometry(0.075, 0.075, rivetOuter - rivetInner, 16),
+    neutralContactMat, contactAt((rivetOuter + rivetInner) / 2, NEUTRAL_Y));
+  neutralRivet.quaternion.setFromUnitVectors(V(0, 1, 0), V(Math.cos(CONTACT_ANGLE), 0, Math.sin(CONTACT_ANGLE)));
+  put(gSock, new THREE.SphereGeometry(0.09, 16, 12), neutralContactMat,
+    contactAt(SLEEVE_I - 0.11, NEUTRAL_Y));
   // 接头附近的铜条参与剖切；主体走线保留，便于观察到端子的完整线路。
   const NEUTRAL_LINK = [
-    NEUTRAL_CONTACT, [-(SLEEVE_I - 0.14), 0.72, 0], [-1.34, 0.38, -0.12],
-    [-1.20, -0.14, -0.50], [-0.12, -0.14, -1.00], [0.96, -0.15, -1.50], TERM_N.toArray()
+    NEUTRAL_CONTACT, contactAt(SLEEVE_I - 0.14, NEUTRAL_Y), contactAt(SLEEVE_I - 0.15, 0.05),
+    [-1.26, WIRE_Y, -0.55], [-0.55, WIRE_Y, -1.26], [0.65, WIRE_Y, -1.65], TERM_N.toArray()
   ];
   // 使用同一完整曲线分段生成网格，避免分段接头出现折角或缝隙。
   const neutralCurve = curveOf(NEUTRAL_LINK);
   const neutralGeometry = new THREE.TubeGeometry(neutralCurve, 64, 0.062, 7, false);
   const neutralIndex = neutralGeometry.index.count;
-  const jointIndexCount = 20 * 7 * 6;
+  const jointIndexCount = 8 * 7 * 6;
   neutralGeometry.clearGroups();
   neutralGeometry.addGroup(0, jointIndexCount, 0);
   neutralGeometry.addGroup(jointIndexCount, neutralIndex - jointIndexCount, 1);
@@ -696,12 +702,25 @@
     [0.00, SN_BOT], [SN_R, 0.49], [0.47, 0.66], [0.28, 0.82], [0.00, 0.88]
   ], 40), M.tin);
 
-  // 导丝①：灯丝下端 → 沿轴向下 → 径向焊在螺纹壳内壁
-  put(gBulbCore, tube([
-    [0.00, 4.95, -0.26], [0.00, 3.60, -0.26], [0.00, 1.90, -0.26],
-    [0.00, 1.55, -0.46], [0.00, 1.55, -1.12]
-  ], 0.045, 80, 7), M.lead);
-  put(gBulbCore, new THREE.SphereGeometry(0.10, 14, 10), M.tin, [0, 1.55, -1.12]);   // 焊点
+  // 导丝①在绝缘底盘上方横向弯折，真正焊入金属螺纹壳内壁，而不是落在绝缘盘上。
+  const BULB_CONTACT_Y = 1.55;
+  const BULB_SHELL_CONTACT = contactAt(SHELL_I, BULB_CONTACT_Y);
+  const SHELL_LEAD_POINTS = [
+    [0, COIL_Y0, -COIL_R], [0, 3.60, -COIL_R], [0, 2.05, -COIL_R],
+    [-0.12, 1.72, -COIL_R], contactAt(0.48, BULB_CONTACT_Y),
+    contactAt(0.92, BULB_CONTACT_Y), contactAt(SHELL_I + 0.045, BULB_CONTACT_Y)
+  ];
+  const shellLeadJointMat = M.lead.clone();
+  const shellSolderMat = M.tin.clone();
+  const shellLeadGeo = tube(SHELL_LEAD_POINTS, 0.045, 80, 7);
+  const shellLeadJointIndices = 12 * 7 * 6;
+  const shellLeadIndices = shellLeadGeo.index.count;
+  shellLeadGeo.clearGroups();
+  shellLeadGeo.addGroup(0, shellLeadIndices - shellLeadJointIndices, 0);
+  shellLeadGeo.addGroup(shellLeadIndices - shellLeadJointIndices, shellLeadJointIndices, 1);
+  put(gBulbCore, shellLeadGeo, [M.lead, shellLeadJointMat]);
+  // 焊点深入壳壁 0.045，内侧露出银色焊锡，不穿出外表面。
+  put(gBulbCore, new THREE.SphereGeometry(0.095, 16, 12), shellSolderMat, contactAt(SHELL_I - 0.025, BULB_CONTACT_Y));
 
   // 导丝②直接焊在中心锡点的内侧顶端，转弯位于绝缘盘上方。
   // 黑色绝缘盘为环形，中心留出锡点，不再让导丝穿过绝缘材料。
@@ -812,15 +831,9 @@
       const t = 1 - i / 46, a = -Math.PI / 2 + Math.PI * 2 * COIL_TURNS * t;
       P(COIL_R * Math.cos(a), COIL_Y0 + (COIL_Y1 - COIL_Y0) * t, COIL_R * Math.sin(a));
     }
-    // 导丝① → 螺纹壳内壁焊点
-    P(0.00, 4.95, -0.26); P(0.00, 3.60, -0.26); P(0.00, 1.90, -0.26);
-    P(0.00, 1.55, -0.46); P(0.00, 1.55, -1.12);
-    // 螺纹壳 → 灯座螺纹套，沿左后侧套壁到固定连接点。
-    P(0.00, 1.20, -1.24); P(0.00, 0.95, -1.30); P(0.00, 0.72, -SLEEVE_I);
-    for (let i = 1; i <= 8; i++) {
-      const a = -Math.PI / 2 - i / 8 * Math.PI / 2;
-      P(SLEEVE_I * Math.cos(a), 0.72, SLEEVE_I * Math.sin(a));
-    }
+    // 使用实际导丝和接点路径，剖切后不走旧的虚假接线。
+    addPoints(SHELL_LEAD_POINTS.slice(1));
+    addPoints([contactAt(SHELL_R, BULB_CONTACT_Y), contactAt(SLEEVE_I, BULB_CONTACT_Y), NEUTRAL_CONTACT]);
     // N 铜条与几何共用控制点，移动连接点时电流不会走旧路线。
     NEUTRAL_LINK.slice(1).forEach(function (p) { P(p[0], p[1], p[2]); });
     // 零线 → 零线源端子
@@ -876,12 +889,14 @@
   addLabel('开关（接在火线上）', '#1b2430', 0.46, [5.00, 0.95, 2.65]);
   addLabel('家庭电路 220 V～', '#1b2430', 0.50, [7.60, 1.15, 0.00]);
 
-  addMark('导丝①→螺纹壳内壁', '#1a7f5a', 0.44, [-3.60, 2.35, -1.30], [0.00, 1.55, -1.12], bulbMarkG);
+  const shellMarkG = new THREE.Group();
+  bulbMarkG.add(shellMarkG);
+  addMark('导丝①→螺纹壳内壁', '#1a7f5a', 0.44, [-3.60, 2.35, -1.30], BULB_SHELL_CONTACT, shellMarkG, false);
   addMark('导丝②→中心锡点', '#1a7f5a', 0.44, [-3.35, -0.20, 1.35], TIN_LEAD_POINTS[0], bulbMarkG);
   const neutralMarkG = new THREE.Group();
   markG.add(neutralMarkG);
   // 标注锚定真实铆点，不另外叠放一个会穿出剖面的装饰球。
-  addMark('零线→螺纹套', '#2f6fd0', 0.44, [-3.45, 0.75, -0.30], NEUTRAL_CONTACT, neutralMarkG, false);
+  addMark('零线→螺纹套', '#2f6fd0', 0.44, [-3.45, -0.30, -1.0], NEUTRAL_CONTACT, neutralMarkG, false);
 
   /* =========================================================
      六、状态与供电
@@ -924,6 +939,7 @@
     gBulb.rotation.y = k * Math.PI * 4.0;
     bulbLabelG.position.y = gBulb.position.y;   // 灯泡的标签/标注跟着上移，但不跟着转
     bulbMarkG.position.y = gBulb.position.y;
+    shellMarkG.rotation.y = gBulb.rotation.y;
     view.target.y += (k - (1 - previousAssemble)) * 1.72;
     view.tyTarget = view.target.y;
     elFixRange.value = String(Math.round(state.assemble * 100));
@@ -1007,12 +1023,17 @@
     elCaseLabel.textContent = hidden ? '已隐藏' : (op >= 0.995 ? '实体 100%' : '半透明 ' + Math.round(op * 100) + '%');
   }
 
-  const CLIP = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
-  // 只剖"外壳/螺纹"这类包在外的件；灯丝、导丝、铜条、触点、导线保持完整，剖了反而看不懂
-  const clipMats = [caseMat, glassMat, stemMat, M.shell, sleeveMat, sockThreadMat, neutralContactMat, neutralJointMat];
+  // 固定剖面：拖动只改变观察角度，不再旋转切割平面，两个固定接头保留在同一侧。
+  const CLIP = new THREE.Plane(V(-Math.sin(SECTION_THETA), 0, -Math.cos(SECTION_THETA)), 0);
+  const clipMats = [caseMat, glassMat, stemMat, M.shell, sleeveMat, sockThreadMat, neutralContactMat, neutralJointMat, shellLeadJointMat, shellSolderMat];
+  const shellContactWorld = new THREE.Vector3();
   function applySection(on) {
     requestRender();
     state.section = !!on;
+    if (state.section) {
+      view.theta = SECTION_THETA;
+      view.phi = 1.08;
+    }
     clipMats.forEach(function (m) {
       m.clippingPlanes = state.section ? [CLIP] : [];
       m.needsUpdate = true;
@@ -1033,7 +1054,7 @@
   /* =========================================================
      七、相机与交互
      ========================================================= */
-  const DEF = { theta: 2.52, phi: 1.76, dist: 20.5, target: [3.35, 3.85, 0] };
+  const DEF = { theta: SECTION_THETA, phi: 1.04, dist: 19.5, target: [3.35, 3.85, 0] };
   const view = {
     theta: DEF.theta, phi: DEF.phi, dist: DEF.dist, distTarget: DEF.dist, tyTarget: DEF.target[1],
     target: new THREE.Vector3(...DEF.target)
@@ -1058,12 +1079,6 @@
     view.dist = view.distTarget;
     view.tyTarget = view.target.y;
     const sp = Math.sin(view.phi), cp = Math.cos(view.phi);
-    if (state.section) {          // 剖切面始终朝向相机，剖开面正对观察者
-      // three.js 裁掉的是平面【负侧】(signedDistance < 0) → 法线必须指向"背离相机"的方向，
-      // 才能剖掉挡在眼前的那一半。法线不取仰角：竖直剖切面才能让高矮不同的件（灯泡/灯座）都被剖掉正好一半。
-      CLIP.normal.set(-Math.sin(view.theta), 0, -Math.cos(view.theta)).normalize();
-      CLIP.constant = 0;
-    }
     camera.position.set(
       view.target.x + view.dist * sp * Math.sin(view.theta),
       view.target.y + view.dist * cp,
@@ -1071,7 +1086,10 @@
     );
     camera.lookAt(view.target);
     // 只有螺纹套保留了该固定接触点（含铆头安全余量）才显示引线和文字。
-    neutralMarkG.visible = gSock.visible && (!state.section || CLIP.distanceToPoint(neutralContactPoint) > 0.20);
+    neutralMarkG.visible = gSock.visible && (!state.section || CLIP.distanceToPoint(neutralContactPoint) > 0.15);
+    shellContactWorld.fromArray(BULB_SHELL_CONTACT);
+    gBulb.localToWorld(shellContactWorld);
+    shellMarkG.visible = !state.section || CLIP.distanceToPoint(shellContactWorld) > 0.15;
   }
 
   function resize() {
@@ -1211,14 +1229,14 @@
   document.getElementById('btnBulb').addEventListener('click', function () {
     showHolder(); showGround(true);
     applyFix(1); applySection(true);
-    setView(0.42, 1.30, 14.0, 0.05, 4.70, 0);
+    setView(SECTION_THETA, 1.08, 14.0, 0.05, 4.70, 0);
     toast('灯泡内部：看灯丝、两根导丝与焊点');
   });
   document.getElementById('btnBase').addEventListener('click', function () {
     showHolder(); showGround(true);
-    applyFix(0.32); applyCase(0.62); applySection(true);
-    setView(0.88, 0.90, 13.2, 0.60, 1.15, 0);
-    toast('拧出灯泡并剖开：看螺纹套内壁、中心触点与两条铜条的去向');
+    applyFix(1); applyCase(0.40); applySection(true);
+    setView(SECTION_THETA, 1.05, 11.8, 0.70, 2.00, 0);
+    toast('观察导丝与螺纹壳的焊点、零线与螺纹套的铆接点');
   });
   // 灯头底视：拧出灯泡 + 隐藏整个灯座（外壳与螺纹套），从正下方看底部的两个接线端
   document.getElementById('btnUnder').addEventListener('click', function () {
@@ -1370,6 +1388,12 @@
         contactClipPlanes: neutralContactMat.clippingPlanes.length,
         link: NEUTRAL_LINK.map(function (v) { return v.slice(); }),
         terminal: TERM_N.toArray(), liveTerminal: TERM_L.toArray(), wire: NEUTRAL_WIRE.map(function (v) { return v.slice(); }) };
+    },
+    shellContact: function () {
+      const p = gBulb.localToWorld(V(...BULB_SHELL_CONTACT));
+      return { position: p.toArray(), local: BULB_SHELL_CONTACT.slice(), lead: SHELL_LEAD_POINTS.map(v => v.slice()),
+        innerRadius: SHELL_I, wallOverlap: Math.hypot(SHELL_LEAD_POINTS.at(-1)[0], SHELL_LEAD_POINTS.at(-1)[2]) - SHELL_I,
+        clipDistance: CLIP.distanceToPoint(p), markVisible: shellMarkG.visible && bulbMarkG.visible };
     },
     clipNormal: function () { return [CLIP.normal.x, CLIP.normal.y, CLIP.normal.z, CLIP.constant]; }
   };
