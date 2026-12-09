@@ -236,6 +236,10 @@
   #virtualSwitch{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--text);padding:5px 0}
   .scene-label--distance{font-size:15px;font-weight:800;color:#1d4ed8;background:rgba(255,255,255,.94);border:1px solid #a5b4fc;border-radius:4px;padding:3px 6px;text-shadow:none;-webkit-text-stroke:0}
   html[data-theme="dark"] .scene-label--distance{color:#dbeafe;background:#25365c}
+  .scene-label--distance.distance-v{color:#047857;border-color:#86cdb5;background:rgba(244,255,250,.96)}
+  html[data-theme="dark"] .scene-label--distance.distance-v{color:#a7f3d0;background:#183d35;border-color:#4a8876}
+  #perfStats{position:absolute;right:10px;bottom:10px;z-index:9;background:#172234e8;color:#fff;padding:7px 10px;border-radius:5px;font:12px/1.5 monospace;white-space:pre;pointer-events:none}
+
 </style>
 <script type="importmap">
 {"imports":{"three":"../shared/vendor/three-r160/build/three.module.js","three/addons/":"../shared/vendor/three-r160/examples/jsm/"}}
@@ -1132,7 +1136,7 @@ function layoutVirtualImage(){
   virtWire.position.y=cy;
   const lbl=virtGroup.getObjectByName('virtLbl');
   if(lbl) lbl.position.y=P.objH+2.4;
-  virtGroup.traverse(o=>{ if(o.isLine && o.material?.isLineDashedMaterial) o.computeLineDistances(); });
+  // 虚线几何已在初始化时生成；缩放不需要逐帧重建距离属性。
 }
 buildVirtualImage();
 
@@ -1198,6 +1202,7 @@ function drawScreenTexture(){
     P.screen.toFixed(2),correctionKey(),P.cover.toFixed(3),P.dark?1:0,
     P.objType==='candle'?Math.floor(flamePhase*6):0].join(':');
   if(drawScreenTexture._key===key)return;
+  if(kind==='virtual'&&!V.active)return;
   const now=performance.now();
   if(now-(drawScreenTexture._last||0)<65)return;
   drawScreenTexture._last=now;drawScreenTexture._key=key;
@@ -1285,6 +1290,50 @@ function updateMeasurementUI(){
    绝不再沿 x 向光具座右端挪动 3~4 cm，防止用户截图中的标注漂移。
 */
 const DIM_RED=0xe34256;
+/* 自动距离标注：端点与物面、光心、像面的实际 x 坐标一致。 */
+function createDistanceMarker(color,cls){
+  const root=new THREE.Group();scene.add(root);
+  const points=new Float32Array(8*2*3);
+  const g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.BufferAttribute(points,3).setUsage(THREE.DynamicDrawUsage));
+  const lines=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color,depthTest:false}));
+  lines.frustumCulled=false;lines.renderOrder=21;root.add(lines);
+  const label=sharpLabel('', 'scene-label--distance '+cls);root.add(label);
+  return {root,lines,g,points,label,key:''};
+}
+const uMarker=createDistanceMarker(0x2563eb,'distance-u');
+const vMarker=createDistanceMarker(0x047857,'distance-v');
+function setDistanceMarker(m,a,b,y,label,overflow=false,draw=true){
+  const key=[a,b,y,label,overflow,draw].join('|');
+  m.root.visible=true;m.label.visible=true;m.label.element.style.display='';
+  if(m.key===key)return;m.key=key;
+  const x1=X(a),x2=X(b),z=5.4,sign=Math.sign(x2-x1)||1;
+  m.label.element.textContent=label;
+  m.label.position.set(draw?(x1+x2)/2:0,y+.88,z);
+  m.lines.visible=draw;if(!draw)return;
+  let n=0;
+  const line=(a,b,c,d,e,f)=>{m.points[n++]=a;m.points[n++]=b;m.points[n++]=c;m.points[n++]=d;m.points[n++]=e;m.points[n++]=f;};
+  line(x1,3.2,z,x1,y+.30,z);
+  if(!overflow)line(x2,3.2,z,x2,y+.30,z);
+  line(x1,y,z,x2,y,z);
+  const h=Math.min(.52,Math.abs(x2-x1)*.22),w=h*.56;
+  line(x1,y,z,x1+sign*h,y+w,z);line(x1,y,z,x1+sign*h,y-w,z);
+  line(x2,y,z,x2-sign*h,y+w,z);line(x2,y,z,x2-sign*h,y-w,z);
+  m.g.setDrawRange(0,n/3);m.g.attributes.position.needsUpdate=true;
+}
+function updateDistanceMarkers(){
+  const img=lensImage();
+  setDistanceMarker(uMarker,-P.objDist,0,5.1,'物距 u = '+P.objDist.toFixed(1)+' cm');
+  if(img.kind==='none'){
+    setDistanceMarker(vMarker,0,0,3.6,'像距 v = ∞（平行光）',false,false);return;
+  }
+  const virtual=img.kind==='virtual';
+  const value=(virtual?'虚像距 v = ':'像距 v = ')+Math.abs(img.v).toFixed(1)+' cm';
+  if(virtual&&!P.showVirtual){setDistanceMarker(vMarker,0,0,3.6,value+'（物侧）',false,false);return;}
+  const overflow=Math.abs(img.v)>45;
+  setDistanceMarker(vMarker,0,Math.max(-45,Math.min(45,img.v)),virtual?3.6:5.1,value+(overflow?'（超出光具座）':''),overflow);
+}
+
 function makeHeightMarker(){
   const root=new THREE.Group();scene.add(root);
   const mat=new THREE.MeshBasicMaterial({color:DIM_RED,depthTest:false});
@@ -1358,7 +1407,6 @@ function positionHeightMarker(m,xPlane,yBottom,yTop,zTop,zBottom,zDimension,labe
   m.text.position.set(0,height/2,0);
 }
 function updateHeightMarkers(){
-  const obj=measuredHeights(),img=lensImage(),lit=uncoverFrac();
   if(!show3DMeasurement){
     objectHeightMarker.root.visible=imageHeightMarker.root.visible=overflowHeightText.visible=false;
     objectHeightMarker.text.visible=imageHeightMarker.text.visible=false;
@@ -1372,6 +1420,7 @@ function updateHeightMarkers(){
     P.screen.toFixed(2),correctionKey(),P.cover.toFixed(3),P.objType,P.showVirtual].join('|');
   if(updateHeightMarkers._key===key)return;
   updateHeightMarkers._key=key;
+  const obj=measuredHeights(),img=lensImage(),lit=uncoverFrac();
   const top=AX+obj.objectTop,bottom=AX+obj.objectBottom;
   const tips=figureTipZ();
   // 使用图案笔画的真实上下端点，不再从物体画框外缘发出红色引线。
@@ -1545,9 +1594,23 @@ for(let i=0;i<4;i++){
   rayArrIn.push(aIn); rayArrOut.push(aOut);
 }
 function setPts(line, pts, dashed){
-  line.geometry.dispose();
-  line.geometry=new THREE.BufferGeometry().setFromPoints(pts);
-  if(dashed) line.computeLineDistances();
+  let attr=line.geometry.getAttribute('position');
+  if(!attr||attr.count<pts.length){
+    line.geometry.dispose();line.geometry=new THREE.BufferGeometry();
+    attr=new THREE.BufferAttribute(new Float32Array(Math.max(4,pts.length)*3),3).setUsage(THREE.DynamicDrawUsage);
+    line.geometry.setAttribute('position',attr);
+  }
+  const geo=line.geometry;
+  pts.forEach((p,i)=>attr.setXYZ(i,p.x,p.y,p.z));
+  if(pts.length)for(let i=pts.length;i<attr.count;i++)attr.setXYZ(i,pts[pts.length-1].x,pts[pts.length-1].y,pts[pts.length-1].z);
+  geo.setDrawRange(0,pts.length);attr.needsUpdate=true;geo.computeBoundingSphere();
+  if(dashed){
+    let dist=geo.getAttribute('lineDistance');
+    if(!dist||dist.count!==attr.count){dist=new THREE.BufferAttribute(new Float32Array(attr.count),1).setUsage(THREE.DynamicDrawUsage);geo.setAttribute('lineDistance',dist);}
+    let d=0;dist.setX(0,0);
+    for(let i=1;i<attr.count;i++){d+=Math.hypot(attr.getX(i)-attr.getX(i-1),attr.getY(i)-attr.getY(i-1),attr.getZ(i)-attr.getZ(i-1));dist.setX(i,d);}
+    dist.needsUpdate=true;
+  }
 }
 
 /* 密集会聚光束：物面=许多点光源，向四周发散打到透镜前表面，出射后会聚到像点/光屏 */
@@ -1560,6 +1623,7 @@ const bundle=new THREE.LineSegments(bundleGeo, new THREE.LineBasicMaterial({
   color:0xf5b942, transparent:true, opacity:.22, depthWrite:false
 }));
 scene.add(bundle);
+bundle.frustumCulled=false;
 function updateVisionBundle(){
   const u=P.objDist,f=P.focal,d=V.distance,q=correctionPower(),end=rayEndX();
   let n=0;const put=(x,y,z)=>{bundlePos[n++]=X(x);bundlePos[n++]=AX+y;bundlePos[n++]=z;};
@@ -1575,6 +1639,7 @@ function updateVisionBundle(){
   bundle.visible=P.bundle;bundle.material.opacity=.24;
 }
 function updateBundle(){
+  if(!P.bundle){bundle.visible=false;return;}
   if(V.active){updateVisionBundle();return;}
   const img=lensImage();
   const s=WORLD/44, xO=X(-P.objDist);
@@ -1649,7 +1714,7 @@ function buildRayLines(){
     rayDots[i].visible=onFwd;
     rayArrIn[i].visible=onFwd;
     rayArrOut[i].visible=onFwd;
-    if(culled.back.length>1) setPts(rayBack[i], toWorld(culled.back), true);
+    if(onBack) setPts(rayBack[i], toWorld(culled.back), true);
     if(!onFwd){ rayArrIn[i].visible=false; rayArrOut[i].visible=false; if(!onBack) return; return; }
     const fwd=toWorld(culled.fwd);
     setPts(rayFwd[i], fwd, false);
@@ -1680,7 +1745,9 @@ function update3D(dt,t){
   layoutPointers();
   warm.position.set(X(-P.objDist)+2,12,8);
   buildMarksPos(s);
-  buildRayLines();
+  const rayKey=[P.objDist.toFixed(3),P.objH,P.focal,P.thick,P.screen.toFixed(2),P.cover,P.rays.join(''),P.bundle,P.showVirtual,correctionKey()].join('|');
+  if(update3D._rayKey!==rayKey){buildRayLines();update3D._rayKey=rayKey;perf.rayUpdates++;}
+  updateDistanceMarkers();
   // 光子流动
   rayDots.forEach(d=>{
     const pts=d.userData.pts;
@@ -1763,7 +1830,7 @@ cv.addEventListener('dblclick',reset2dView);
 update2dZoomUI();
 function resize2D(){
   const r=cv.parentElement.getBoundingClientRect(), dpr=Math.min(devicePixelRatio,2);
-  cv.width=r.width*dpr;cv.height=r.height*dpr;ctx2.setTransform(dpr,0,0,dpr,0,0);
+  cv.width=r.width*dpr;cv.height=r.height*dpr;ctx2.setTransform(dpr,0,0,dpr,0,0);canvasKey='';
 }
 const C2={平行:'#fb7185',光心:'#fde047',焦点:'#22d3ee','2F':'#c084fc'};
 function draw2D(){
@@ -2161,12 +2228,12 @@ const opticalMaterial=new THREE.ShaderMaterial({uniforms:opticalUniforms,toneMap
 const opticalMesh=new THREE.Mesh(lensMesh.geometry,opticalMaterial);opticalMesh.visible=false;lensGroup.add(opticalMesh);
 function renderOpticalView(){
   const img=lensImage();const active=!V.active&&img.kind==='virtual'&&camera.position.x>lensHalfThick()+.3;
-  opticalMesh.visible=false;lensMesh.visible=true;for(const ob of marks)ob.visible=true;
+  opticalMesh.visible=false;lensMesh.visible=true;
   $('eyeHint').hidden=!active;
   if(!active)return;
   const axial=Math.abs(camera.position.x)>Math.hypot(camera.position.z,camera.position.y-AX)*1.3;
-  if(axial){for(const ob of [bundle,...rayFwd,...rayBack,...rayDots,...rayArrIn,...rayArrOut,...rayArrMiddle,...marks])ob.visible=false;}
-  else{for(const ob of marks)ob.visible=true;}
+  const suppressed=axial?[bundle,...rayFwd,...rayBack,...rayDots,...rayArrIn,...rayArrOut,...rayArrMiddle,...marks,uMarker.root,vMarker.root].map(o=>[o,o.visible]):[];
+  suppressed.forEach(([o])=>o.visible=false);
   renderer.getDrawingBufferSize(opticalSize);
   if(opticalTarget.width!==opticalSize.x||opticalTarget.height!==opticalSize.y)opticalTarget.setSize(opticalSize.x,opticalSize.y);
   opticalUniforms.size.value.copy(opticalSize);
@@ -2174,15 +2241,32 @@ function renderOpticalView(){
   opticalUniforms.cut.value=yCutCm(LENS_R);opticalUniforms.blocked.value=P.cover;
   const saved=[objCard,lensMesh,lensGlint,virtGroup,coverCard,coverOutline,coverEdge].map(o=>[o,o.visible]);
   saved.forEach(([o])=>o.visible=false);
-  const previous=renderer.getRenderTarget();renderer.setRenderTarget(opticalTarget);renderer.render(scene,camera);renderer.setRenderTarget(previous);
+  const previous=renderer.getRenderTarget();renderer.setRenderTarget(opticalTarget);renderer.render(scene,camera);recordPass();renderer.setRenderTarget(previous);
   saved.forEach(([o,visible])=>o.visible=visible);
   opticalMesh.scale.copy(lensMesh.scale).multiplyScalar(1.002);opticalMesh.visible=true;
   lensMesh.visible=false;
+  return ()=>suppressed.forEach(([o,v])=>o.visible=v);
 }
 /* ============ 主循环 + 自动动画（过焦点减速） ============ */
 const clock=new THREE.Clock();
+const perf={enabled:new URLSearchParams(location.search).get('perf')==='1',frames:0,ms:0,dt:0,draws:0,tris:0,passes:0,rayUpdates:0,canvasUpdates:0,last:performance.now()};
+let perfBox=null;
+if(perf.enabled){perfBox=document.createElement('div');perfBox.id='perfStats';$('stage3d').appendChild(perfBox);}
+function recordPass(){if(!perf.enabled)return;perf.passes++;perf.draws+=renderer.info.render.calls;perf.tris+=renderer.info.render.triangles;}
+function reportPerf(start){
+  if(!perf.enabled)return;
+  const now=performance.now();perf.frames++;perf.ms+=now-start;
+  const elapsed=now-perf.last;
+  if(elapsed<1000)return;
+  const frames=perf.frames||1;
+  perfBox.textContent='FPS '+(frames*1000/elapsed).toFixed(1)+' | CPU/提交 '+(perf.ms/frames).toFixed(2)+' ms\n渲染通道 '+(perf.passes/frames).toFixed(2)+' | Draw calls '+Math.round(perf.draws/frames)+'\n三角面/帧 '+Math.round(perf.tris/frames)+' | 光线更新 '+perf.rayUpdates+'/s\n2D 重绘 '+perf.canvasUpdates+'/s | GPU 几何 '+renderer.info.memory.geometries;
+  Object.assign(perf,{frames:0,ms:0,draws:0,tris:0,passes:0,rayUpdates:0,canvasUpdates:0,last:now});
+}
+let infoKey='',canvasKey='';
+
 function tick(){
   requestAnimationFrame(tick);
+  const perfStart=perf.enabled?performance.now():0;
   const dt=Math.min(clock.getDelta(),.05);
   flamePhase+=dt*2.0;
   if(P.objType==='candle'){
@@ -2192,7 +2276,7 @@ function tick(){
       flameAccumulator=0;
       paintCard(objCtx,256,360,false,0,false);
       objTex.needsUpdate=true;
-      if(lensImage().kind==='virtual')paintVirtualCard();
+      if(P.showVirtual&&lensImage().kind==='virtual')paintVirtualCard();
     }
   }else flameAccumulator=0;
   if(P.auto&&!V.active){
@@ -2209,17 +2293,25 @@ function tick(){
   // 光屏追像
   const {v,kind}=lensImage();
   if(P.track&&!V.active&&kind==='real'){
-    P.screen+= (THREE.MathUtils.clamp(v,4,80)-P.screen)*Math.min(1,dt*4);
+    const target=THREE.MathUtils.clamp(v,4,80);
+    P.screen=Math.abs(target-P.screen)<.005?target:P.screen+(target-P.screen)*Math.min(1,dt*4);
     $('sS').value=P.screen;
   }
   // 厚度变化重建透镜（节流）
   const wantF=fFromThick(P.thick);
-  syncLabels();updateInfo();
-  if(viewMode!=='3d')draw2D();
+  const state=[P.objDist.toFixed(3),P.objH,P.objType,P.thick,P.focal,P.screen.toFixed(3),P.cover,P.dark,P.showVirtual,P.rays.join(''),P.bundle,correctionKey(),V.compare,showMeasurement].join('|');
+  if(infoKey!==state){syncLabels();updateInfo();infoKey=state;}
+  if(viewMode!=='3d'){
+    const key=[state,viewMode,cv.width,cv.height,zoom2d.scale,zoom2d.x,zoom2d.y].join('|');
+    if(canvasKey!==key){draw2D();canvasKey=key;perf.canvasUpdates++;}
+  }
   if(viewMode!=='2d'){
     update3D(dt,clock.elapsedTime);
-    controls.update();renderOpticalView();renderer.render(scene,camera);labelRenderer.render(scene,camera);
+    controls.update();const restore=renderOpticalView();
+    renderer.render(scene,camera);recordPass();labelRenderer.render(scene,camera);
+    if(restore)restore();
   }
+  reportPerf(perfStart);
 }
 function updateInfo(){
   const {v,m,kind}=lensImage();const {s,d}=sharpness();const n=natureText();
