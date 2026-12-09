@@ -536,14 +536,14 @@
     (group || labelG).add(sp);
     return sp;
   }
-  function addMark(text, color, h, pos, target, group) {
+  function addMark(text, color, h, pos, target, group, showDot = true) {
     const g = group || markG;
     const sp = makeLabel(text, color, h);
     sp.position.set(pos[0], pos[1], pos[2]);
     g.add(sp);
     const line = put(g, tube([pos, [pos[0] * 0.55 + target[0] * 0.45, pos[1] * 0.55 + target[1] * 0.45, pos[2] * 0.55 + target[2] * 0.45], target], 0.018, 30, 5), M.lead, null, null, true);
     line.material = M.lead;
-    put(g, new THREE.SphereGeometry(0.075, 12, 10), M.brassSoft, target);
+    if (showDot) put(g, new THREE.SphereGeometry(0.075, 12, 10), M.brassSoft, target);
     return sp;
   }
 
@@ -604,16 +604,31 @@
   const terminalL = terminal(TERM_L, 1, wireRed, 'L');
   const terminalN = terminal(TERM_N, 1, wireBlue, 'N');
 
-  // 固定在左侧套壁上：常用半剖视角保留这一侧，不留下悬空的接头。
-  // 铜条沿套壁向下，再直接斜向外侧零线端子，避开中心触点的铜条。
+  // 零线只接金属螺纹套，不接绝缘外壳。固定铆接位置，绝不随相机移动。
   const NEUTRAL_CONTACT = [-SLEEVE_I, 0.72, 0.00];
+  const neutralContactPoint = V(...NEUTRAL_CONTACT);
+  const neutralContactMat = M.screw.clone();
+  const neutralJointMat = M.brassSoft.clone();
+  // 铆杆跨过套壁内表面，延伸到金属壁内，避免球面与套壁相切或重合。
+  const rivetInner = SLEEVE_I - 0.14, rivetOuter = SLEEVE_O - 0.015;
+  put(gSock, new THREE.CylinderGeometry(0.075, 0.075, rivetOuter - rivetInner, 16),
+    neutralContactMat, [-(rivetOuter + rivetInner) / 2, 0.72, 0], [0, 0, Math.PI / 2]);
+  put(gSock, new THREE.SphereGeometry(0.10, 16, 12), neutralContactMat,
+    [-(SLEEVE_I - 0.11), 0.72, 0]);
+  // 接头附近的铜条参与剖切；主体走线保留，便于观察到端子的完整线路。
   const NEUTRAL_LINK = [
-    NEUTRAL_CONTACT, [-1.34, 0.38, -0.12], [-1.20, -0.14, -0.50],
-    [-0.12, -0.14, -1.00], [0.96, -0.15, -1.50], [TERM_N.x, TERM_N.y, TERM_N.z]
+    NEUTRAL_CONTACT, [-(SLEEVE_I - 0.14), 0.72, 0], [-1.34, 0.38, -0.12],
+    [-1.20, -0.14, -0.50], [-0.12, -0.14, -1.00], [0.96, -0.15, -1.50], TERM_N.toArray()
   ];
-  put(gSock, tube(NEUTRAL_LINK, 0.062, 64, 7), M.brassSoft);
-  // 银色铆接头伸入套内，便于分辨铜条与套壁的实际连接位置。
-  put(gSock, new THREE.SphereGeometry(0.16, 18, 12), M.screw, NEUTRAL_CONTACT);
+  // 使用同一完整曲线分段生成网格，避免分段接头出现折角或缝隙。
+  const neutralCurve = curveOf(NEUTRAL_LINK);
+  const neutralGeometry = new THREE.TubeGeometry(neutralCurve, 64, 0.062, 7, false);
+  const neutralIndex = neutralGeometry.index.count;
+  const jointIndexCount = 20 * 7 * 6;
+  neutralGeometry.clearGroups();
+  neutralGeometry.addGroup(0, jointIndexCount, 0);
+  neutralGeometry.addGroup(jointIndexCount, neutralIndex - jointIndexCount, 1);
+  put(gSock, neutralGeometry, [neutralJointMat, M.brassSoft]);
 
   // 灯座内部铜条：中心触点底 → 火线端子 L；与零线分居两侧
   const LIVE_LINK = [
@@ -863,7 +878,10 @@
 
   addMark('导丝①→螺纹壳内壁', '#1a7f5a', 0.44, [-3.60, 2.35, -1.30], [0.00, 1.55, -1.12], bulbMarkG);
   addMark('导丝②→中心锡点', '#1a7f5a', 0.44, [-3.35, -0.20, 1.35], TIN_LEAD_POINTS[0], bulbMarkG);
-  addMark('零线→螺纹套', '#2f6fd0', 0.44, [-3.45, 0.75, -0.30], NEUTRAL_CONTACT);
+  const neutralMarkG = new THREE.Group();
+  markG.add(neutralMarkG);
+  // 标注锚定真实铆点，不另外叠放一个会穿出剖面的装饰球。
+  addMark('零线→螺纹套', '#2f6fd0', 0.44, [-3.45, 0.75, -0.30], NEUTRAL_CONTACT, neutralMarkG, false);
 
   /* =========================================================
      六、状态与供电
@@ -991,7 +1009,7 @@
 
   const CLIP = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
   // 只剖"外壳/螺纹"这类包在外的件；灯丝、导丝、铜条、触点、导线保持完整，剖了反而看不懂
-  const clipMats = [caseMat, glassMat, stemMat, M.shell, sleeveMat, sockThreadMat];
+  const clipMats = [caseMat, glassMat, stemMat, M.shell, sleeveMat, sockThreadMat, neutralContactMat, neutralJointMat];
   function applySection(on) {
     requestRender();
     state.section = !!on;
@@ -1052,6 +1070,8 @@
       view.target.z + view.dist * sp * Math.cos(view.theta)
     );
     camera.lookAt(view.target);
+    // 只有螺纹套保留了该固定接触点（含铆头安全余量）才显示引线和文字。
+    neutralMarkG.visible = gSock.visible && (!state.section || CLIP.distanceToPoint(neutralContactPoint) > 0.20);
   }
 
   function resize() {
@@ -1345,7 +1365,10 @@
     neutralContact: function () {
       const p = new THREE.Vector3().fromArray(NEUTRAL_CONTACT);
       return { position: NEUTRAL_CONTACT.slice(), sleeveRadius: SLEEVE_I,
-        clipDistance: CLIP.distanceToPoint(p), link: NEUTRAL_LINK.map(function (v) { return v.slice(); }),
+        clipDistance: CLIP.distanceToPoint(p), markVisible: neutralMarkG.visible && markG.visible,
+        contactClipped: state.section && CLIP.distanceToPoint(p) < 0,
+        contactClipPlanes: neutralContactMat.clippingPlanes.length,
+        link: NEUTRAL_LINK.map(function (v) { return v.slice(); }),
         terminal: TERM_N.toArray(), liveTerminal: TERM_L.toArray(), wire: NEUTRAL_WIRE.map(function (v) { return v.slice(); }) };
     },
     clipNormal: function () { return [CLIP.normal.x, CLIP.normal.y, CLIP.normal.z, CLIP.constant]; }
