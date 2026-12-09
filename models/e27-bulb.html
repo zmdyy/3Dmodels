@@ -256,7 +256,7 @@
   </div>
   <button id="panelOpen" title="展开面板">‹</button>
 
-  <div class="hint">拖拽旋转 · 滚轮缩放 · <kbd>Shift</kbd>+拖拽平移 · 拖动滑块拆装灯泡</div>
+  <div class="hint">拖拽旋转 · 滚轮缩放 · <kbd>Shift</kbd>+拖拽平移 · 拖动滑块拆装灯泡 · 点击闸刀开关</div>
   <div id="toast"></div>
 
   <script src="../shared/vendor/three-r144.min.js"></script>
@@ -383,12 +383,13 @@
   const DEG = Math.PI / 180;
 
   /* --- 灯座 --- */
-  const SOCK_BOT = -0.60, SOCK_TOP = 3.00;
+  const SOCK_BOT = -0.94, SOCK_TOP = 3.00;
   const SOCK_RO = 2.05, SOCK_RI = 1.62;
   const SLEEVE_I = 1.50, SLEEVE_O = 1.62;
-  const SLEEVE_Y0 = 0.02, SLEEVE_Y1 = 2.86;
-  const PITCH = 0.19;                 // E27 螺距（1.9 mm）
-  const SOCK_TH_R = 1.45;             // 灯座内螺纹路径半径（牙顶 ≈1.40）
+  const SLEEVE_Y0 = 0.14, SLEEVE_Y1 = 2.86;
+  const PITCH = 0.36;                 // 教学模型螺距，非制造尺寸
+  const THREAD_ROOT = 1.355, THREAD_DEPTH = 0.135, THREAD_GAP = 0.009;
+  const SOCK_TH_R = THREAD_ROOT;      // 内螺纹最小半径
   const CT_TOP = 0.44;                // 中心触点顶面高度
 
   const WIRE_Y = -0.15;
@@ -399,9 +400,10 @@
   const SN_BOT = 0.44;                // 锡点最低点（＝触点顶面）
   const SN_R = 0.55;                  // 锡点（焊锡疙瘩）底面半径 —— 2026-09-30 由 0.45 放大
   const INSUL_R = 1.16;               // 灯头底部绝缘盘半径
-  const SHELL_R = 1.30, SHELL_I = 1.16;
+  const SHELL_R = THREAD_ROOT + THREAD_DEPTH - THREAD_GAP, SHELL_I = 1.16;
+  const SHELL_END_R = 1.30;
   const SCR_Y0 = 0.80, SCR_Y1 = 2.86;
-  const BULB_TH_R = 1.29;             // 外螺纹路径半径（牙顶 ≈1.34）
+  const BULB_TH_R = SHELL_R;         // 外螺纹最大半径
   const COIL_Y0 = 4.95, COIL_Y1 = 6.65, COIL_R = 0.26, COIL_TURNS = 11.5;
   const OUT_TRAVEL = 3.40;            // 拧出时的上升行程
 
@@ -461,7 +463,13 @@
 
   /* 剖切专用材质：与内部接线铜条分开，剖切时只剖"外壳/螺纹"，不把走线切断 */
   const sleeveMat = M.brass.clone();          // 灯座黄铜螺纹套
-  const sockThreadMat = M.brassSoft.clone();   // 灯座内螺纹（螺旋管）
+  const sockThreadMat = sleeveMat;   // 连续螺纹曲面与套壁共用同一材质
+  // 避免全局粗粒度旧化纹理在螺纹上形成块状、马赛克效果。
+  [M.shell, sleeveMat].forEach(m => {
+    m.userData.noMaterialFinish = true;
+    m.roughness = 0.43;
+    m.envMapIntensity = 0.76;
+  });
 
   const wireRed = new THREE.MeshStandardMaterial({ color: 0xc0392b, roughness: 0.52, metalness: 0.06, envMapIntensity: 0.5 });
   const wireBlue = new THREE.MeshStandardMaterial({ color: 0x2f6fd0, roughness: 0.52, metalness: 0.06, envMapIntensity: 0.5 });
@@ -496,6 +504,63 @@
     return new THREE.LatheGeometry(pts.map(function (p) { return new THREE.Vector2(p[0], p[1]); }), seg || 72);
   }
   const V = function (x, y, z) { return new THREE.Vector3(x, y, z); };
+
+  // 内外螺纹使用同一个解析螺旋相位与圆滑牙型；不再在圆柱上叠加折线螺旋管。
+  function matingRadius(y, angle) {
+    const phase = angle - y * Math.PI * 2 / PITCH;
+    return THREAD_ROOT + THREAD_DEPTH * (0.5 + 0.5 * Math.cos(phase));
+  }
+  function bulbOuterRadius(y, angle) {
+    const blend = Math.min(1, Math.max(0, (y - SCR_Y0) / 0.11), Math.max(0, (SCR_Y1 - y) / 0.11));
+    const smooth = blend * blend * (3 - 2 * blend);
+    return SHELL_END_R + (matingRadius(y, angle) - THREAD_GAP - SHELL_END_R) * smooth;
+  }
+  // 生成有厚度的螺纹套/壳；封底边，必要时保留与灯泡上沿衔接的开口。
+  // 直接计算曲面法线，圆周首尾一致，消除低面数折线与接缝。
+  function threadWall(y0, y1, inner, outer, closeTop) {
+    const radial = 72, axial = Math.ceil((y1 - y0) / PITCH * 18);
+    const pos = [], normals = [], uv = [], indices = [];
+    const tau = Math.PI * 2;
+    function surface(radius, inward) {
+      const start = pos.length / 3;
+      for (let j = 0; j <= axial; j++) {
+        const y = y0 + (y1 - y0) * j / axial;
+        for (let i = 0; i <= radial; i++) {
+          const a = tau * (i % radial) / radial, c = Math.cos(a), z = Math.sin(a);
+          const rr = radius(y, a), d = 0.0005;
+          const da = (radius(y, a + d) - radius(y, a - d)) / (2*d);
+          const dy = (radius(y + d, a) - radius(y - d, a)) / (2*d);
+          const nx = c + da / rr * z, ny = -dy, nz = z - da / rr * c;
+          const k = (inward ? -1 : 1) / Math.hypot(nx,ny,nz);
+          pos.push(rr*c,y,rr*z); normals.push(nx*k,ny*k,nz*k); uv.push(i/radial,j/axial);
+        }
+      }
+      for (let j = 0; j < axial; j++) for (let i = 0; i < radial; i++) {
+        const a = start + j*(radial+1)+i, b=a+1, c=a+radial+1, d=c+1;
+        if (inward) indices.push(a,b,c,b,d,c); else indices.push(a,c,b,b,c,d);
+      }
+    }
+    function rim(y, top) {
+      const start = pos.length/3;
+      for(let i=0;i<=radial;i++){
+        const a=tau*(i%radial)/radial,c=Math.cos(a),z=Math.sin(a);
+        for(const f of [inner,outer]){
+          const rr=f(y,a); pos.push(rr*c,y,rr*z); normals.push(0,top?1:-1,0);uv.push(i/radial,f===inner?0:1);
+        }
+      }
+      for(let i=0;i<radial;i++){
+        const a=start+i*2,b=a+1,c=a+2,d=a+3;
+        if(top)indices.push(a,c,b,b,c,d);else indices.push(a,b,c,b,d,c);
+      }
+    }
+    surface(outer,false);surface(inner,true);rim(y0,false);
+    if(closeTop)rim(y1,true);
+    const geo=new THREE.BufferGeometry();
+    geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+    geo.setAttribute('normal',new THREE.Float32BufferAttribute(normals,3));
+    geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));geo.setIndex(indices);
+    geo.computeBoundingSphere(); return geo;
+  }
 
   /* --- 标签（Sprite） --- */
   function makeLabel(text, color, h) {
@@ -556,36 +621,21 @@
 
   // 外表面从底部向上，再进入内壁，法线向外；圆角保留原始外径。
   const caseMesh = put(gCase, lathe([
-    [0.00, SOCK_BOT], [1.90, SOCK_BOT], [1.97, -0.59], [2.02, -0.56],
-    [2.05, -0.50], [2.05, 2.36], [2.06, 2.41], [2.10, 2.45],
+    [0.00, SOCK_BOT], [1.90, SOCK_BOT], [1.97, -0.93], [2.02, -0.90],
+    [2.05, -0.84], [2.05, 2.36], [2.06, 2.41], [2.10, 2.45],
     [2.16, 2.53], [2.18, 2.59], [2.18, 2.92], [2.16, 2.97],
     [2.12, 3.00], [1.70, 3.00], [1.65, 2.98], [1.62, 2.93],
-    [1.62, -0.29], [1.59, -0.34], [0.00, -0.34]
+    [1.62, -0.63], [1.59, -0.70], [0.00, -0.70]
   ], 64), caseMat, null, null, true);
   caseMesh.castShadow = false;
 
-  // 黄铜螺纹套
-  put(gSock, lathe([
-    [SLEEVE_I, SLEEVE_Y0], [SLEEVE_I, SLEEVE_Y1], [SLEEVE_O, SLEEVE_Y1],
-    [SLEEVE_O, SLEEVE_Y0], [SLEEVE_I, SLEEVE_Y0]
-  ], 64), sleeveMat);
-
-  // 套内螺纹（螺旋管）
+  // 黄铜内螺纹为连续有厚度的金属套，牙型与灯泡外螺纹互补。
   let SOCK_THREAD_MESH = null, BULB_THREAD_MESH = null;
-  (function sockThread() {
-    const y0 = 0.28, y1 = 2.78;
-    const turns = (y1 - y0) / PITCH;
-    const N = Math.round(turns * 16);
-    const pts = [];
-    for (let i = 0; i <= N; i++) {
-      const t = i / N, a = t * turns * Math.PI * 2;
-      pts.push(V(SOCK_TH_R * Math.cos(a), y0 + (y1 - y0) * t, SOCK_TH_R * Math.sin(a)));
-    }
-    SOCK_THREAD_MESH = put(gSock, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), N, 0.055, 6, false), sockThreadMat);
-  })();
+  SOCK_THREAD_MESH = put(gSock, threadWall(SLEEVE_Y0, SLEEVE_Y1,
+    matingRadius, () => SLEEVE_O, true), sleeveMat);
 
   // 中心触点：接触圆片和导电立柱，火线直接连接立柱（顶面 = CT_TOP = 0.44）
-  put(gSock, new THREE.CylinderGeometry(0.24, 0.26, 0.76, 24), M.brassSoft, [0, 0.02, 0]);
+  put(gSock, new THREE.CylinderGeometry(0.24, 0.26, 0.96, 24), M.brassSoft, [0, -0.08, 0]);
   put(gSock, new THREE.CylinderGeometry(0.36, 0.36, 0.09, 28), M.brass, [0, 0.395, 0]);
 
   // 端子（螺柱 + 六角螺帽 + 彩色绝缘座）
@@ -610,20 +660,20 @@
   const SECTION_THETA = 2.52;
   const contactAt = (radius, height) => [radius * Math.cos(CONTACT_ANGLE), height, radius * Math.sin(CONTACT_ANGLE)];
   const NEUTRAL_Y = 0.32;
-  const NEUTRAL_CONTACT = contactAt(SLEEVE_I, NEUTRAL_Y);
+  const NEUTRAL_CONTACT = contactAt(matingRadius(NEUTRAL_Y, CONTACT_ANGLE), NEUTRAL_Y);
   const neutralContactPoint = V(...NEUTRAL_CONTACT);
   const neutralContactMat = M.screw.clone();
   const neutralJointMat = M.brassSoft.clone();
   // 铆杆跨过套壁内表面，延伸到金属壁内，避免球面与套壁相切或重合。
-  const rivetInner = SLEEVE_I - 0.14, rivetOuter = SLEEVE_O - 0.015;
+  const rivetInner = THREAD_ROOT - 0.10, rivetOuter = SLEEVE_O - 0.015;
   const neutralRivet = put(gSock, new THREE.CylinderGeometry(0.075, 0.075, rivetOuter - rivetInner, 16),
     neutralContactMat, contactAt((rivetOuter + rivetInner) / 2, NEUTRAL_Y));
   neutralRivet.quaternion.setFromUnitVectors(V(0, 1, 0), V(Math.cos(CONTACT_ANGLE), 0, Math.sin(CONTACT_ANGLE)));
   put(gSock, new THREE.SphereGeometry(0.09, 16, 12), neutralContactMat,
-    contactAt(SLEEVE_I - 0.11, NEUTRAL_Y));
+    contactAt(rivetInner + 0.035, NEUTRAL_Y));
   // 接头附近的铜条参与剖切；主体走线保留，便于观察到端子的完整线路。
   const NEUTRAL_LINK = [
-    NEUTRAL_CONTACT, contactAt(SLEEVE_I - 0.14, NEUTRAL_Y), contactAt(SLEEVE_I - 0.15, 0.05),
+    NEUTRAL_CONTACT, contactAt(rivetInner + 0.035, NEUTRAL_Y), contactAt(1.22, 0.05),
     [-1.26, WIRE_Y, -0.55], [-0.55, WIRE_Y, -1.26], [0.65, WIRE_Y, -1.65], TERM_N.toArray()
   ];
   // 使用同一完整曲线分段生成网格，避免分段接头出现折角或缝隙。
@@ -637,11 +687,14 @@
   put(gSock, neutralGeometry, [neutralJointMat, M.brassSoft]);
 
   // 灯座内部铜条：中心触点底 → 火线端子 L；与零线分居两侧
+  const LIVE_UNDER_Y = -0.49;
   const LIVE_LINK = [
-    [0, -0.16, 0], [0.38, WIRE_Y, 0.38], [0.85, WIRE_Y, 0.85],
-    [1.25, WIRE_Y, 1.30], TERM_L.toArray()
+    [0, LIVE_UNDER_Y, 0], [0.40, LIVE_UNDER_Y, 0.40],
+    [0.90, LIVE_UNDER_Y, 0.90], [1.35, LIVE_UNDER_Y, 1.35],
+    [1.48, -0.43, 1.48], [1.57, -0.24, 1.57], TERM_L.toArray()
   ];
-  put(gSock, tube(LIVE_LINK, 0.062, 48, 7), M.brassSoft);
+  // 火线在螺纹套下方走线，离开金属套外径后才向上接外部端子。
+  put(gSock, tube(LIVE_LINK, 0.062, 64, 8), M.brassSoft);
 
   /* =========================================================
      二、灯泡（整组可平移 / 旋转）
@@ -671,24 +724,14 @@
     [0.83, 3.72], [0.76, 3.45], [0.67, 3.10], [0.67, 2.82]
   ], 40), stemMat, null, null, true).castShadow = false;
 
-  // 螺纹壳（薄壁杯）
+  // 连续压制式外螺纹，内外壁和螺纹统一建模，避免叠加管线造成锯齿。
+  BULB_THREAD_MESH = put(gBulbCore, threadWall(SCR_Y0, SCR_Y1,
+    () => SHELL_I, bulbOuterRadius, false), M.shell);
+  // 顶部圆滑过渡至玻璃泡颈；与螺纹曲面的收尾半径一致。
   put(gBulbCore, lathe([
-    [SHELL_I, SCR_Y0], [SHELL_R, SCR_Y0], [SHELL_R, SCR_Y1], [1.14, 2.92],
-    [0.86, 2.98], [0.86, 2.88], [SHELL_I, 2.84], [SHELL_I, SCR_Y0]
-  ], 56), M.shell);
-
-  // 外螺纹
-  (function bulbThread() {
-    const y0 = 0.86, y1 = 2.80;
-    const turns = (y1 - y0) / PITCH;
-    const N = Math.round(turns * 16);
-    const pts = [];
-    for (let i = 0; i <= N; i++) {
-      const t = i / N, a = Math.PI + t * turns * Math.PI * 2;
-      pts.push(V(BULB_TH_R * Math.cos(a), y0 + (y1 - y0) * t, BULB_TH_R * Math.sin(a)));
-    }
-    BULB_THREAD_MESH = put(gBulbCore, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), N, 0.05, 6, false), M.shell);
-  })();
+    [SHELL_END_R, SCR_Y1], [1.26, 2.90], [1.14, 2.94],
+    [0.86, 2.98], [0.86, 2.88], [SHELL_I, 2.84], [SHELL_I, SCR_Y1]
+  ], 72), M.shell);
 
   // 底部绝缘（黑色胶木）—— 底面中央做一圈浅凹（0.54），让中心锡点从下方露出来
   put(gBulbCore, lathe([
@@ -777,9 +820,11 @@
   put(gSwitch, new THREE.CylinderGeometry(0.11, 0.11, 0.44, 14), M.brassSoft, [SW_L.x, SW_L.y, SW_L.z]);
   put(gSwitch, new THREE.CylinderGeometry(0.11, 0.11, 0.44, 14), M.brassSoft, [SW_R.x, SW_R.y, SW_R.z]);
   const gBlade = new THREE.Group();
-  gBlade.position.set(SW_L.x, SW_L.y + 0.24, SW_L.z);
+  gBlade.position.set(SW_L.x, SW_L.y + 0.22, SW_L.z);
+  const BLADE_OPEN = 65 * DEG;
+  gBlade.rotation.z = BLADE_OPEN;
   gSwitch.add(gBlade);
-  put(gBlade, new THREE.BoxGeometry(0.62, 0.09, 0.16), M.brass, [0.31, 0.03, 0]);
+  put(gBlade, new THREE.BoxGeometry(0.62, 0.09, 0.16), M.brass, [0.31, 0.015, 0]);
   put(gBlade, new THREE.CylinderGeometry(0.075, 0.075, 0.20, 12), M.insul, [0.62, 0.10, 0]);
 
   // 导线
@@ -818,8 +863,8 @@
     // 火线源端子 → 开关 → 火线 → 灯座 L 端子
     const addPoints = function (points) { points.forEach(function (p) { P(p[0], p[1], p[2]); }); };
     addPoints(LIVE_WIRE_IN);
-    P(SW_R.x, SW_R.y + 0.24, SW_R.z);
-    P(SW_L.x, SW_L.y + 0.24, SW_L.z);
+    P(SW_R.x, SW_R.y + 0.22, SW_R.z);
+    P(SW_L.x, SW_L.y + 0.22, SW_L.z);
     addPoints(LIVE_WIRE_OUT);
     addPoints(LIVE_LINK.slice().reverse());
     // 中心触点
@@ -833,7 +878,7 @@
     }
     // 使用实际导丝和接点路径，剖切后不走旧的虚假接线。
     addPoints(SHELL_LEAD_POINTS.slice(1));
-    addPoints([contactAt(SHELL_R, BULB_CONTACT_Y), contactAt(SLEEVE_I, BULB_CONTACT_Y), NEUTRAL_CONTACT]);
+    addPoints([contactAt(bulbOuterRadius(BULB_CONTACT_Y, CONTACT_ANGLE), BULB_CONTACT_Y), contactAt(matingRadius(BULB_CONTACT_Y, CONTACT_ANGLE), BULB_CONTACT_Y), NEUTRAL_CONTACT]);
     // N 铜条与几何共用控制点，移动连接点时电流不会走旧路线。
     NEUTRAL_LINK.slice(1).forEach(function (p) { P(p[0], p[1], p[2]); });
     // 零线 → 零线源端子
@@ -907,6 +952,7 @@
     caseOpacity: 0.40,
     section: false,
     power: false,
+    switchClosed: false,
     wiring: 'ok',         // 'ok' | 'reversed'
     labels: true,
     marks: true,
@@ -936,7 +982,8 @@
     state.assemble = clamp(t01, 0, 1);
     const k = 1 - state.assemble;
     gBulb.position.y = k * OUT_TRAVEL;
-    gBulb.rotation.y = k * Math.PI * 4.0;
+    // 旋转相位与轴向位移匹配，啮合时螺纹不相互穿插。
+    gBulb.rotation.y = -Math.min(k * OUT_TRAVEL, SLEEVE_Y1 - SCR_Y0) * Math.PI * 2 / PITCH;
     bulbLabelG.position.y = gBulb.position.y;   // 灯泡的标签/标注跟着上移，但不跟着转
     bulbMarkG.position.y = gBulb.position.y;
     shellMarkG.rotation.y = gBulb.rotation.y;
@@ -945,23 +992,27 @@
     elFixRange.value = String(Math.round(state.assemble * 100));
     elFixLabel.textContent = Math.round(state.assemble * 100) + '%';
     const seated = state.assemble > 0.985;
-    if (!seated && state.power) { setPower(false); toast('触点没接触，已断开电源'); }
+    if (state.power !== (state.switchClosed && seated)) setPower(state.switchClosed, true);
     updateReadout();
   }
 
   /* ---- 供电 ---- */
-  function setPower(on) {
+  function setPower(on, quiet) {
     requestRender();
     const seated = state.assemble > 0.985;
-    state.power = !!on && seated;
-    if (on && !seated) { toast('先把灯泡拧到底，让锡点压住中心触点'); }
+    state.switchClosed = !!on;
+    // 开关状态独立于灯泡装配；断开时刀片抬起，闭合时压到两个金属触点。
+    gBlade.rotation.z = state.switchClosed ? 0 : BLADE_OPEN;
+    state.power = state.switchClosed && seated;
+    if (on && !seated && !quiet) { toast('开关已闭合，灯泡尚未接触中心触点，电路不通'); }
     gFlow.visible = state.power && state.flow;
     filamentMat.emissiveIntensity = state.power ? 3.2 : 0.0;
     filamentMat.color.set(state.power ? 0xffe9b0 : 0xd8a83c);
     filLight.intensity = state.power ? 2.2 : 0;
     const b = document.getElementById('btnPower');
-    b.textContent = state.power ? '闭 合' : '断 开';
-    b.classList.toggle('active', state.power);
+    b.textContent = state.switchClosed ? '闭 合' : '断 开';
+    b.classList.toggle('active', state.switchClosed);
+    b.setAttribute('aria-pressed', String(state.switchClosed));
     updateReadout();
   }
 
@@ -1114,9 +1165,19 @@
     return ray.intersectObject(gBulb, true).length > 0;
   }
 
+  function hitSwitch(e) {
+    ray.setFromCamera(pointerNDC(e), camera);
+    return ray.intersectObject(gSwitch, true).length > 0;
+  }
   let drag0 = null;
   canvas.addEventListener('pointerdown', function (e) {
     canvas.setPointerCapture(e.pointerId);
+    if (e.button === 0 && !Navigation3D.isPan(e) && hitSwitch(e)) {
+      state.drag = 'switch';
+      drag0 = { x:e.clientX, y:e.clientY, theta:view.theta, phi:view.phi };
+      canvas.style.cursor = 'pointer';
+      return;
+    }
     if (e.button === 0 && !Navigation3D.isPan(e) && hitBulb(e)) {
       state.drag = 'bulb';
       drag0 = { y: e.clientY, fix: state.assemble };
@@ -1131,6 +1192,10 @@
     if (state.drag === 'none') {
       canvas.style.cursor = 'move'; // 避免每次鼠标移动都对复杂螺纹网格做射线检测
       return;
+    }
+    if (state.drag === 'switch') {
+      if (Math.hypot(e.clientX-drag0.x, e.clientY-drag0.y) < 8) return;
+      state.drag = 'orbit';
     }
     if (state.drag === 'bulb') {
       const d = (e.clientY - drag0.y) / 150;
@@ -1150,7 +1215,8 @@
     }
   });
 
-  function endDrag() {
+  function endDrag(e) {
+    if (e.type === 'pointerup' && state.drag === 'switch' && Math.hypot(e.clientX-drag0.x,e.clientY-drag0.y) < 8) setPower(!state.switchClosed);
     state.drag = 'none';
     canvas.style.cursor = 'move';
   }
@@ -1177,7 +1243,7 @@
   document.getElementById('btnClearAll').addEventListener('click', function () { applyGlass(0.50); applyCase(0.40); });
   document.getElementById('btnSection').addEventListener('click', function () { applySection(!state.section); });
 
-  document.getElementById('btnPower').addEventListener('click', function () { setPower(!state.power); });
+  document.getElementById('btnPower').addEventListener('click', function () { setPower(!state.switchClosed); });
   document.getElementById('btnWireOk').addEventListener('click', function () { setWiring('ok'); toast('火线 → 中心触点，零线 → 螺纹套'); });
   document.getElementById('btnWireRev').addEventListener('click', function () { setWiring('reversed'); toast('危险：螺纹壳带电！'); });
 
@@ -1305,6 +1371,8 @@
         clippedMats: clipMats.filter(function (m) { return (m.clippingPlanes || []).length > 0; }).length,
         clipMatsTotal: clipMats.length,
         power: state.power,
+        switchClosed: state.switchClosed,
+        bladeAngle: gBlade.rotation.z,
         wiring: state.wiring,
         wireTopColor: wireSegs.red2.material.color.getHexString(),
         wireBotColor: wireSegs.blue.material.color.getHexString(),
@@ -1351,15 +1419,17 @@
     flowAt: function (x, y, z) { return this.flowTangentIdx(this.flowIndexNear(x, y, z)); },
     /* 几何关系自检（教学正确性） */
     dims: function () {
-      const bulbTooth = BULB_TH_R + 0.05;
-      const sockTooth = SOCK_TH_R - 0.055;
-      const sleeveInner = SLEEVE_I;
+      const bulbTooth = SHELL_R;
+      const sockTooth = THREAD_ROOT;
+      const sleeveInner = THREAD_ROOT + THREAD_DEPTH;
       return {
         bulbTooth: +bulbTooth.toFixed(3),
         sleeveInner: sleeveInner,
         sockTooth: +sockTooth.toFixed(3),
         toothClearance: +(sleeveInner - bulbTooth).toFixed(3),
-        meshGap: +(sockTooth - bulbTooth).toFixed(3),
+        meshGap: THREAD_GAP,
+        threadPitch: PITCH,
+        liveSleeveClearance: +(SLEEVE_Y0 - LIVE_UNDER_Y - 0.062).toFixed(3),
         tinBottom: +(SN_BOT + gBulb.position.y).toFixed(3),
         contactTop: CT_TOP,
         tinR: SN_R,
