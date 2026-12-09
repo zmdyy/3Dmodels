@@ -421,10 +421,33 @@
     color: 0xdfeaf3, roughness: 0.08, metalness: 0.0, envMapIntensity: 1.1,
     transparent: true, opacity: 0.42, depthWrite: true, side: THREE.DoubleSide
   });
+  // 注塑绝缘外壳：暖灰白、细密磨砂。静态小纹理同时作为微凹凸和粗糙度图。
+  function makePlasticGrain() {
+    const c = document.createElement('canvas');
+    c.width = c.height = 128;
+    const ctx = c.getContext('2d');
+    const data = ctx.createImageData(128, 128);
+    let seed = 49217;
+    for (let i = 0; i < data.data.length; i += 4) {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      const v = 210 + Math.floor((seed / 4294967296) * 36);
+      data.data[i] = data.data[i + 1] = data.data[i + 2] = v;
+      data.data[i + 3] = 255;
+    }
+    ctx.putImageData(data, 0, 0);
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(6, 3);
+    tex.anisotropy = 2;
+    return tex;
+  }
+  const plasticGrain = makePlasticGrain();
   const caseMat = new THREE.MeshStandardMaterial({
-    color: 0xe3e9f1, roughness: 0.46, metalness: 0.02, envMapIntensity: 0.55,
-    transparent: true, opacity: 0.40, depthWrite: true, side: THREE.DoubleSide
+    color: 0xc8c3b9, roughness: 0.78, metalness: 0.0, envMapIntensity: 0.32,
+    roughnessMap: plasticGrain, bumpMap: plasticGrain, bumpScale: 0.012,
+    transparent: true, opacity: 0.40, depthWrite: false, side: THREE.FrontSide
   });
+  caseMat.userData.noMaterialFinish = true;
   const M = {
     shell: new THREE.MeshStandardMaterial({ color: 0xd3d9df, roughness: 0.66, metalness: 1.0, envMapIntensity: 1.15, side: THREE.DoubleSide }),
     tin: new THREE.MeshStandardMaterial({ color: 0xe4e9ef, roughness: 0.62, metalness: 1.0, envMapIntensity: 1.35, side: THREE.DoubleSide }),
@@ -531,11 +554,15 @@
   const gSock = new THREE.Group();          // 灯座内部件
   scene.add(gCase); scene.add(gSock);
 
-  // 外壳（杯状 + 外翻边）
-  put(gCase, lathe([
-    [0.00, -0.34], [1.62, -0.34], [1.62, 2.98], [2.05, 3.00],
-    [2.18, 2.98], [2.18, 2.58], [2.05, 2.40], [2.05, SOCK_BOT], [0.00, SOCK_BOT]
-  ], 64), caseMat, null, null, true).castShadow = false;
+  // 外表面从底部向上，再进入内壁，法线向外；圆角保留原始外径。
+  const caseMesh = put(gCase, lathe([
+    [0.00, SOCK_BOT], [1.90, SOCK_BOT], [1.97, -0.59], [2.02, -0.56],
+    [2.05, -0.50], [2.05, 2.36], [2.06, 2.41], [2.10, 2.45],
+    [2.16, 2.53], [2.18, 2.59], [2.18, 2.92], [2.16, 2.97],
+    [2.12, 3.00], [1.70, 3.00], [1.65, 2.98], [1.62, 2.93],
+    [1.62, -0.29], [1.59, -0.34], [0.00, -0.34]
+  ], 64), caseMat, null, null, true);
+  caseMesh.castShadow = false;
 
   // 黄铜螺纹套
   put(gSock, lathe([
@@ -951,8 +978,13 @@
     const hidden = op <= 0.02;
     gCase.visible = !hidden;
     caseMat.opacity = hidden ? 0 : op;
-    caseMat.transparent = !(op >= 0.995);
-    caseMat.depthWrite = true;
+    const solid = op >= 0.995;
+    if (caseMat.transparent === solid) {
+      caseMat.transparent = !solid;
+      caseMat.needsUpdate = true;
+    }
+    // 半透明外壳不写深度，避免不必要的深度遮挡。
+    caseMat.depthWrite = solid;
     elCaseRange.value = String(Math.round(op * 100));
     elCaseLabel.textContent = hidden ? '已隐藏' : (op >= 0.995 ? '实体 100%' : '半透明 ' + Math.round(op * 100) + '%');
   }
@@ -1226,6 +1258,9 @@
         caseOpacity: caseMat.opacity,
         caseTransparent: caseMat.transparent,
         caseDepthWrite: caseMat.depthWrite,
+        caseRoughness: caseMat.roughness,
+        caseBumpScale: caseMat.bumpScale,
+        caseMaterialColor: caseMat.color.getHexString(),
         caseVisible: gCase.visible,
         section: state.section,
         clipped: (clipMats[0].clippingPlanes || []).length,
