@@ -134,7 +134,13 @@
   .phet-bar select{height:32px;border:1px solid var(--input-border);border-radius:8px;background:var(--input-bg);padding:0 10px;font-size:13px;color:var(--input-text)}
   #c3d{position:absolute;inset:0}
   #c3d canvas{display:block}
-  #c2d{position:absolute;inset:0;width:100%;height:100%;display:block}
+  #c2d{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;user-select:none}
+  #c2d.dragging{cursor:grabbing}
+  #zoom2dTools{position:absolute;right:12px;top:10px;z-index:6;display:flex;align-items:center;gap:5px;padding:4px;background:var(--panel);border:1px solid var(--stroke);border-radius:7px;box-shadow:var(--shadow)}
+  #zoom2dTools button{flex:none;min-width:0;height:32px;padding:0 11px;border-radius:5px;font-size:14px;font-weight:700;touch-action:manipulation}
+  #zoom2dTools #zoom2dOut,#zoom2dTools #zoom2dIn{font-size:21px;width:36px;padding:0;line-height:1}
+  #zoom2dValue{min-width:49px;text-align:center;font-size:13px;font-variant-numeric:tabular-nums;color:var(--text);font-weight:700}
+  @media(max-width:500px){#zoom2dTools{right:5px;gap:3px}#zoom2dTools button{padding:0 7px}#zoom2dValue{min-width:38px}}
   #side{width:360px;flex-shrink:0;border-left:1px solid var(--stroke);background:var(--bg);padding:12px;overflow-y:auto;display:flex;flex-direction:column;gap:12px;transition:background .25s}
   .glass{background:var(--panel);border:1px solid var(--stroke);border-radius:12px;padding:12px 12px 11px;box-shadow:var(--shadow);transition:background .25s,border-color .25s}
   .glass h2{margin:0 0 10px;font-size:14px;letter-spacing:.4px;color:var(--h2-color);display:flex;align-items:center;gap:8px}
@@ -218,6 +224,18 @@
   #visionControls label.check{display:flex;align-items:center;gap:7px;font-size:13px;margin-top:10px}
   #visionControls details{font-size:13px;line-height:1.7;margin-top:12px}
   button:disabled,input:disabled{opacity:.45;cursor:not-allowed}
+  #cameraTools{position:absolute;top:12px;left:12px;z-index:6;display:flex;gap:6px;flex-wrap:wrap;max-width:calc(100% - 175px)}
+  #cameraTools button{flex:none;min-width:0;font-weight:700;padding:7px 12px;border-radius:5px;font-size:13px;background:var(--panel);color:var(--text);border:1px solid var(--stroke)}
+  #cameraTools button[aria-pressed="true"]{background:#3d5ba9;color:white;border-color:#3d5ba9}
+  #cameraTools button[hidden],#screenRow[hidden],#eyeHint[hidden],#bTrack[hidden]{display:none!important}
+  #distanceHUD{position:absolute;left:12px;bottom:12px;z-index:5;display:flex;gap:8px;pointer-events:none;flex-wrap:wrap}
+  #distanceHUD span{background:var(--panel);border:1px solid var(--stroke);border-radius:5px;padding:6px 10px;font-size:14px;font-weight:700;color:var(--text);white-space:nowrap}
+  #distanceHUD b{font-size:17px;color:var(--accent)}
+  #eyeHint{position:absolute;bottom:52px;left:12px;z-index:5;padding:5px 9px;background:var(--panel);border:1px solid var(--stroke);border-radius:5px;font-size:12px;color:var(--text);pointer-events:none}
+  #stage3d:has(#visionSceneNote:not([hidden])) #distanceHUD{bottom:49px}
+  #virtualSwitch{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--text);padding:5px 0}
+  .scene-label--distance{font-size:15px;font-weight:800;color:#1d4ed8;background:rgba(255,255,255,.94);border:1px solid #a5b4fc;border-radius:4px;padding:3px 6px;text-shadow:none;-webkit-text-stroke:0}
+  html[data-theme="dark"] .scene-label--distance{color:#dbeafe;background:#25365c}
 </style>
 <script type="importmap">
 {"imports":{"three":"../shared/vendor/three-r160/build/three.module.js","three/addons/":"../shared/vendor/three-r160/examples/jsm/"}}
@@ -241,6 +259,9 @@
   <div id="main">
     <div id="stages" data-view="both">
       <div class="stage" id="stage3d">
+        <div id="cameraTools" role="group" aria-label="观察视角"><button id="bFront" type="button" aria-pressed="false">正视</button><button id="bEye" type="button" aria-pressed="false" hidden>透镜观察</button><button id="bPerspective" type="button" aria-pressed="true">立体视图</button></div>
+        <div id="distanceHUD"><span>物距 u = <b id="hudU">25.0 cm</b></span><span>像距 v = <b id="hudV">16.7 cm</b></span></div>
+        <div id="eyeHint" hidden>从光屏一侧观察 · 仅透镜通光区域呈现放大图案</div>
         <div class="phet-bar">
           <select id="objType" title="选择物体类型">
             <option value="pencil">✏️ 铅笔</option>
@@ -254,7 +275,10 @@
       </div>
       <div class="stage" id="stage2d">
         <div class="stage-label"><span>2D 光路图</span></div>
-        <canvas id="c2d"></canvas>
+        <canvas id="c2d" aria-label="光路图，滚轮或双指缩放，拖动平移"></canvas>
+        <div id="zoom2dTools" role="group" aria-label="2D 光路图缩放">
+          <button type="button" id="zoom2dOut" aria-label="缩小" title="缩小">−</button><output id="zoom2dValue">100%</output><button type="button" id="zoom2dIn" aria-label="放大" title="放大">＋</button><button type="button" id="zoom2dReset" title="恢复完整光路图">复位</button>
+        </div>
       </div>
     </div>
     <aside id="side">
@@ -283,10 +307,10 @@
       <section class="glass" id="sharedParams">
         <h2>共享物理参数 · 实时联动</h2>
         <div class="row"><label>物距 u（物体→透镜）<output id="oU">25.0 cm</output></label>
-          <input id="sU" type="range" min="5" max="40" step="0.1" value="25"></div>
+          <input id="sU" type="range" min="2" max="40" step="0.1" value="25"></div>
         <div class="row"><label>焦距 f（由厚度决定）<output id="oF">10.0 cm</output></label>
           <input id="sF" type="range" min="5" max="18" step="0.1" value="10" title="直接微调焦距会反推等效厚度"></div>
-        <div class="row"><label>光屏位置 v₀（透镜→光屏）<output id="oS">16.7 cm</output></label>
+        <div class="row" id="screenRow"><label>光屏位置 v₀（透镜→光屏）<output id="oS">16.7 cm</output></label>
           <input id="sS" type="range" min="4" max="80" step="0.1" value="16.7"></div>
         <div id="moreParams" hidden>
           <div class="row"><label>离轴高度 h（相对主光轴）<output id="oH">3.0 cm</output></label>
@@ -303,6 +327,7 @@
         <h2>成像性质 · 实时判定</h2>
         <div id="imgNature">倒立 · 缩小 · 实像</div>
         <div id="imgDetail">—</div>
+        <label id="virtualSwitch" hidden style="display:none"><input type="checkbox" id="cVirtual">显示虚像位置与反向延长线</label>
         <div class="meter"><div id="sharpBar" style="width:100%"></div></div>
         <div class="hint" id="blurHint" style="margin-top:6px">光屏清晰度 100% · 对准了，像很锐利 ✓</div>
         <div class="measure-light"><span>相对成像亮度（通光面积）</span><b id="lightPct">100%</b></div>
@@ -355,7 +380,7 @@
           <button class="primary" id="bPlay">▶ 自动靠近 / 远离</button>
           <button class="warn" id="bReset">重置视角</button>
         </div>
-        <div class="hint" style="margin-top:8px">播放后物体在 <kbd>6</kbd>～<kbd>38cm</kbd> 往返运动，经过焦点 ±2cm 时速度降至约 15%，方便观察“焦点是成像性质分界点”。打开“光屏追像”可始终看到最清晰的像。</div>
+        <div class="hint" style="margin-top:8px">播放后物体在 <kbd>2</kbd>～<kbd>38cm</kbd> 往返运动，经过焦点 ±2cm 时速度降至约 15%，方便观察“焦点是成像性质分界点”。打开“光屏追像”可始终看到最清晰的像。</div>
       </section>
     </aside>
   </div>
@@ -377,6 +402,7 @@ const P = {
   rays: [true,true,true,false],
   auto: false, autoDir: -1, track: true, bundle: true,
   cover: 0, // 0~1，不透明纸片从上沿往下挡透镜
+  showVirtual:false,
   dark: localStorage.getItem('lensDark')==='1',
 };
 const V = { active:false, type:'none', strength:35, maxPower:.08, distance:5,
@@ -514,6 +540,7 @@ function syncLabels(){
   $('oS').textContent=P.screen.toFixed(1)+' cm';
   $('oCover').textContent=Math.round(P.cover*100)+'%';
 }
+$('cVirtual').onchange=e=>{P.showVirtual=e.target.checked;};
 $('sCover').addEventListener('input',e=>{P.cover=+e.target.value/100;});
 $('bMoreParams').onclick=()=>{
   const box=$('moreParams'), open=box.hidden;
@@ -594,11 +621,27 @@ const DEFAULT_VIEW={camera:[2,18.5,45.5],target:[0,9.2,0]};
 camera.position.set(...DEFAULT_VIEW.camera);
 const controls=Navigation3D.configureOrbit(new OrbitControls(camera,renderer.domElement));
 controls.target.set(...DEFAULT_VIEW.target);
-controls.enableDamping=true; controls.maxPolarAngle=Math.PI*0.52; controls.minDistance=12; controls.maxDistance=110;
-$('bReset').onclick=()=>{
-  camera.position.set(...DEFAULT_VIEW.camera); controls.target.set(...DEFAULT_VIEW.target);
-  controls.update();
-};
+controls.enableDamping=false; controls.maxPolarAngle=Math.PI*0.52; controls.minDistance=12; controls.maxDistance=110;
+let cameraMode='perspective';
+function setCameraMode(mode){
+  cameraMode=mode;
+  if(mode==='front'){
+    const img=lensImage(), left=-Math.max(25,P.objDist+5),right=Math.max(25,img.kind==='real'?Math.min(80,P.screen)+6:25);
+    const center=(left+right)/2;
+    const dist=Math.min(110,Math.max(40,(right-left)/(2*Math.tan(camera.fov*Math.PI/360)*Math.max(.3,camera.aspect)))*1.07);
+    camera.position.set(center,AX-2,dist);controls.target.set(center,AX-2,0);
+  }else if(mode==='eye'){
+    camera.position.set(14,AX+.35,0);controls.target.set(0,AX+1.2,0);
+  }else{camera.position.set(...DEFAULT_VIEW.camera);controls.target.set(...DEFAULT_VIEW.target);}
+  controls.update();updateCameraButtons();
+}
+function updateCameraButtons(){
+  for(const [id,mode] of [['bFront','front'],['bEye','eye'],['bPerspective','perspective']])$(id).setAttribute('aria-pressed',String(cameraMode===mode));
+}
+$('bFront').onclick=()=>setCameraMode('front');
+$('bEye').onclick=()=>{if(!V.active&&lensImage().kind==='virtual')setCameraMode('eye');};
+$('bPerspective').onclick=$('bReset').onclick=()=>setCameraMode('perspective');
+controls.addEventListener('start',()=>{cameraMode='custom';updateCameraButtons();});
 
 const ambLight=new THREE.AmbientLight(0xffffff,.9);
 scene.add(ambLight);
@@ -751,8 +794,8 @@ function layoutPointers(){
 
 /* 透镜组：滑块 → 镀铬立杆 → 夹座 → 玻璃圆面（无镜框黑环，支架在下方） */
 const lensGroup=new THREE.Group(); scene.add(lensGroup);
-const LENS_R=6.0;
-const lensHalfThick=()=>0.35+P.thick*1.55; // x 半厚度，随厚度滑杆变化
+const LENS_R=6.0, OBJ_CLEARANCE=.48;
+const lensHalfThick=()=>Math.min(0.35+P.thick*1.55,Math.max(.28,P.objDist-OBJ_CLEARANCE)); // x 半厚度，随厚度滑杆变化
 let lensMesh, lensGlint;
 function buildLens(){
   // 单位球压扁 → 双凸透镜：迎光看是标准圆形，侧面是凸面
@@ -1076,7 +1119,7 @@ function buildVirtualImage(){
 }
 function layoutVirtualImage(){
   const img=lensImage();
-  const show=img.kind==='virtual' && isFinite(img.v) && isFinite(img.m);
+  const show=P.showVirtual && img.kind==='virtual' && isFinite(img.v) && isFinite(img.m);
   virtGroup.visible=show;
   const virtualCaption=virtGroup.getObjectByName('virtLbl');
   if(virtualCaption?.isCSS2DObject){virtualCaption.visible=show;virtualCaption.element.style.display=show?'':'none';}
@@ -1326,7 +1369,7 @@ function updateHeightMarkers(){
     return;
   }
   const key=[P.objDist.toFixed(2),P.objH.toFixed(2),P.focal.toFixed(2),
-    P.screen.toFixed(2),correctionKey(),P.cover.toFixed(3),P.objType].join('|');
+    P.screen.toFixed(2),correctionKey(),P.cover.toFixed(3),P.objType,P.showVirtual].join('|');
   if(updateHeightMarkers._key===key)return;
   updateHeightMarkers._key=key;
   const top=AX+obj.objectTop,bottom=AX+obj.objectBottom;
@@ -1342,6 +1385,7 @@ function updateHeightMarkers(){
   if(img.kind==='none'||!Number.isFinite(img.m))return;
   const size=Math.abs(img.m)*obj.objectHeight;
   if(img.kind==='virtual'){
+    if(!P.showVirtual)return;
     const lower=Math.min(img.m*obj.objectBottom,img.m*obj.objectTop);
     const upper=Math.max(img.m*obj.objectBottom,img.m*obj.objectTop);
     if(Math.abs(img.v)>68||size>19||!Number.isFinite(lower)||!Number.isFinite(upper)){
@@ -1599,7 +1643,7 @@ function buildRayLines(){
     const culled=cullRayByCover(r.fwd, r.back, LENS_R);
     const onFwd=P.rays[i] && !P.bundle;
     rayArrMiddle[i].visible=false;
-    const onBack=P.rays[i] && img.kind==='virtual' && culled.back.length>1;
+    const onBack=P.showVirtual && P.rays[i] && img.kind==='virtual' && culled.back.length>1;
     rayFwd[i].visible=onFwd && culled.fwd.length>1;
     rayBack[i].visible=onBack;
     rayDots[i].visible=onFwd;
@@ -1631,6 +1675,8 @@ function update3D(dt,t){
   objGroup.position.set(X(-P.objDist),AX,0);
   layoutObject();
   scrGroup.position.x=P.screen*s;
+  const showScreen=V.active||lensImage().kind!=='virtual';
+  scrGroup.visible=ptrScr.visible=showScreen;
   layoutPointers();
   warm.position.set(X(-P.objDist)+2,12,8);
   buildMarksPos(s);
@@ -1670,6 +1716,51 @@ addEventListener('resize',resizeVisibleViews);
 
 /* ============ 2D Canvas 光路图 ============ */
 const cv=$('c2d'), ctx2=cv.getContext('2d');
+// 独立的 2D 视图变换，不影响物距、焦距、像距或 3D 相机。
+const zoom2d={scale:1,x:0,y:0};
+const MIN_2D_ZOOM=.5,MAX_2D_ZOOM=6;
+function update2dZoomUI(){
+  $('zoom2dValue').textContent=Math.round(zoom2d.scale*100)+'%';
+  $('zoom2dOut').disabled=zoom2d.scale<=MIN_2D_ZOOM+1e-6;
+  $('zoom2dIn').disabled=zoom2d.scale>=MAX_2D_ZOOM-1e-6;
+}
+function zoom2dAt(factor,x=cv.clientWidth/2,y=cv.clientHeight/2){
+  const next=Math.max(MIN_2D_ZOOM,Math.min(MAX_2D_ZOOM,zoom2d.scale*factor));
+  const r=next/zoom2d.scale,dx=x-cv.clientWidth/2,dy=y-cv.clientHeight/2;
+  zoom2d.x=dx-(dx-zoom2d.x)*r;zoom2d.y=dy-(dy-zoom2d.y)*r;
+  zoom2d.scale=next;update2dZoomUI();
+}
+function reset2dView(){Object.assign(zoom2d,{scale:1,x:0,y:0});update2dZoomUI();}
+$('zoom2dIn').onclick=()=>zoom2dAt(1.25);
+$('zoom2dOut').onclick=()=>zoom2dAt(1/1.25);
+$('zoom2dReset').onclick=reset2dView;
+cv.addEventListener('wheel',e=>{
+  e.preventDefault();const b=cv.getBoundingClientRect();
+  const delta=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?cv.clientHeight:1);
+  zoom2dAt(Math.exp(-Math.max(-300,Math.min(300,delta))*.0025),e.clientX-b.left,e.clientY-b.top);
+},{passive:false});
+const zoom2dPointers=new Map();
+const point2d=e=>{const b=cv.getBoundingClientRect();return {x:e.clientX-b.left,y:e.clientY-b.top};};
+cv.addEventListener('pointerdown',e=>{
+  if(e.pointerType==='mouse'&&e.button!==0)return;
+  if(zoom2dPointers.size>=2)return;
+  e.preventDefault();zoom2dPointers.set(e.pointerId,point2d(e));cv.setPointerCapture(e.pointerId);cv.classList.add('dragging');
+});
+cv.addEventListener('pointermove',e=>{
+  if(!zoom2dPointers.has(e.pointerId))return;
+  const before=[...zoom2dPointers.values()];zoom2dPointers.set(e.pointerId,point2d(e));const after=[...zoom2dPointers.values()];
+  if(after.length===1){zoom2d.x+=after[0].x-before[0].x;zoom2d.y+=after[0].y-before[0].y;}
+  else {
+    const center=a=>({x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2});
+    const dist=a=>Math.hypot(a[1].x-a[0].x,a[1].y-a[0].y);
+    const c0=center(before),c1=center(after);zoom2dAt(dist(after)/Math.max(1,dist(before)),c0.x,c0.y);
+    zoom2d.x+=c1.x-c0.x;zoom2d.y+=c1.y-c0.y;
+  }
+});
+function end2dPointer(e){zoom2dPointers.delete(e.pointerId);if(!zoom2dPointers.size)cv.classList.remove('dragging');}
+for(const name of ['pointerup','pointercancel','lostpointercapture'])cv.addEventListener(name,end2dPointer);
+cv.addEventListener('dblclick',reset2dView);
+update2dZoomUI();
 function resize2D(){
   const r=cv.parentElement.getBoundingClientRect(), dpr=Math.min(devicePixelRatio,2);
   cv.width=r.width*dpr;cv.height=r.height*dpr;ctx2.setTransform(dpr,0,0,dpr,0,0);
@@ -1690,9 +1781,9 @@ function draw2D(){
   const hVis=V.active?h:h*2.05; // 2D 物体/像箭头加高，便于看清，3D 仍用真实 h
   const lensR2=V.active?LENS_R:LENS_R*1.5;
   const padX=26, padY=42;
-  const lensX=W/2;
-  const pxPerCm=Math.min(Math.max(1,lensX-padX)/horizontalCm, (H-padY)/(2*verticalCm));
-  const ax=H*0.50;
+  const lensX=W/2+zoom2d.x;
+  const pxPerCm=Math.min(Math.max(1,W/2-padX)/horizontalCm, (H-padY)/(2*verticalCm))*zoom2d.scale;
+  const ax=H*0.50+zoom2d.y;
   const X2=cm=>lensX+cm*pxPerCm;
   const Y2=hh=>ax-hh*pxPerCm;
   const cx=X2(0);
@@ -1813,7 +1904,7 @@ function draw2D(){
     if(!P.rays[i])return;
     const culled=cullRayByCover(scaleY(r.fwd), scaleY(r.back), lensR2);
     strokePts(culled.fwd,C2c[i],false,true);
-    strokePts(culled.back,C2c[i],true,true);
+    if(P.showVirtual)strokePts(culled.back,C2c[i],true,false);
     const last=culled.fwd[culled.fwd.length-1];
     if(P.cover>0 && last && Math.abs(last[0])<1e-6 && culled.fwd.length>1){
       const [bx,by]=toPx(...last);
@@ -1872,20 +1963,22 @@ function draw2D(){
   if(kind==='none'){
     ctx2.fillStyle='#b54708';ctx2.font='bold 14px sans-serif';ctx2.textAlign='center';
     ctx2.fillText('u = f · 出射平行光 · 不成像',W/2,H-38);
-  }else if(kind==='virtual'||uncoverFrac()>0){
+  }else if((kind==='virtual'&&P.showVirtual)||(kind==='real'&&uncoverFrac()>0)){
     const isVirtual=kind==='virtual';
     const title=isVirtual?'虚像':'实像';
     const imageX=X2(v),imageY=Y2(m*hVis);
-    if(imageX>=padX&&imageX<=W-padX&&imageY>=30&&imageY<=H-48){
+    if(imageX>=-30&&imageX<=W+30&&Math.max(imageY,ax)>=0&&Math.min(imageY,ax)<=H){
       const heightText=`h'=${(m*h).toFixed(1)}`;
       drawObjArrow(v,m*hVis,'#7c3aed',title,isVirtual?heightText:`v=${v.toFixed(1)}  ${heightText}`,isVirtual);
-    }else{
+    }
+    if(imageX<padX||imageX>W-padX||imageY<30||imageY>H-48){
       ctx2.fillStyle=c2dText();ctx2.font='bold 13px sans-serif';ctx2.textAlign='center';
       ctx2.fillText(`${title}超出视野 · v = ${v.toFixed(1)} cm`,W/2,H-38);
     }
   }
 
-  // 光屏框
+  // 光屏框：虚像状态不出现光屏
+  if(kind!=='virtual'||V.active){
   const xs=X2(P.screen);
   ctx2.save();
   ctx2.strokeStyle=s>.6?'#067647':(s>.25?'#b54708':'#b42318');
@@ -1900,9 +1993,16 @@ function draw2D(){
   ctx2.fillStyle=c2dText(); ctx2.font='12px sans-serif';ctx2.textAlign='center';
   const screenLabel=kind==='real'?((V.active?d<=.20:s>.6)?`✓ 清晰  v₀=${P.screen.toFixed(1)}`:`模糊 Δ=${d.toFixed(1)}  v₀=${P.screen.toFixed(1)}`):`光屏 v₀=${P.screen.toFixed(1)} · 虚像无法承接`;
   const labelInset=Math.min(W/2,ctx2.measureText(screenLabel).width/2+8);
-  ctx2.fillText(screenLabel,Math.max(labelInset,Math.min(W-labelInset,xs)),ax+ry+22);
+  if(xs>=0&&xs<=W)ctx2.fillText(screenLabel,Math.max(labelInset,Math.min(W-labelInset,xs)),ax+ry+22);
+  }
+
+  // 物距与像距自动标注（虚像位置仅在辅助开关开启时画出）
+  const dimension=(a,b,y,label,color)=>{const x1=X2(a),x2=X2(b);if(Math.min(x1,x2)<8||Math.max(x1,x2)>W-8)return;ctx2.save();ctx2.strokeStyle=color;ctx2.fillStyle=color;ctx2.lineWidth=1.6;ctx2.setLineDash([]);ctx2.beginPath();ctx2.moveTo(x1,y-5);ctx2.lineTo(x1,y+5);ctx2.moveTo(x1,y);ctx2.lineTo(x2,y);ctx2.moveTo(x2,y-5);ctx2.lineTo(x2,y+5);ctx2.stroke();ctx2.font="bold 12px sans-serif";ctx2.textAlign="center";ctx2.fillText(label,(x1+x2)/2,y-5);ctx2.restore();};
+  dimension(-u,0,ax+ry+42,`u=${u.toFixed(1)} cm`,c2dText());
+  if(kind==="real"||(kind==="virtual"&&P.showVirtual))dimension(0,v,ax+ry+60,`v=${Math.abs(v).toFixed(1)} cm`,c2dText());
 
   const legends=V.active?[['① 上部采样',C2.平行,0],['② 中部采样',C2.光心,1],['③ 下部采样',C2.焦点,2],['④ 边缘采样',C2['2F'],3]]:[['① 平行→焦点',C2.平行,0],['② 过光心',C2.光心,1],['③ 过焦点→平行',C2.焦点,2],['④ 过2F',C2['2F'],3]];
+  ctx2.fillStyle=canvas2dBg();ctx2.fillRect(0,H-26,W,26);
   ctx2.textAlign='left';let lx=12;
   ctx2.font='11px sans-serif';
   legends.forEach(([t,c,i])=>{
@@ -2029,6 +2129,56 @@ $('bVisionBaseline').onclick=()=>{P.focal=V.baseline.f;P.screen=V.baseline.scree
 $('cUncorrected').onchange=e=>{V.compare=e.target.checked;invalidateVision();};
 updateVisionScene();
 
+/* 观察者侧：近轴薄透镜反向光线追迹，仅在圆形孔径内取样。 */
+const opticalTarget=new THREE.WebGLRenderTarget(1,1,{depthBuffer:true});
+const opticalSize=new THREE.Vector2();
+const opticalUniforms={source:{value:objTex},backdrop:{value:opticalTarget.texture},size:{value:new THREE.Vector2(1,1)},
+  focal:{value:10},distance:{value:8},height:{value:3},axis:{value:AX},radius:{value:LENS_R},cut:{value:LENS_R},blocked:{value:0}};
+const opticalMaterial=new THREE.ShaderMaterial({uniforms:opticalUniforms,toneMapped:false,
+  vertexShader:`varying vec3 worldP;void main(){vec4 p=modelMatrix*vec4(position,1.);worldP=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}`,
+  fragmentShader:`varying vec3 worldP;uniform sampler2D source,backdrop;uniform vec2 size;uniform float focal,distance,height,axis,radius,cut,blocked;
+    void main(){
+      vec3 e=cameraPosition; vec3 dir=worldP-e;
+      if(dir.x>=-0.0001)discard;
+      vec3 q=e+dir*(-e.x/dir.x);
+      float radial=length(vec2(q.y-axis,q.z))/radius;
+      if(radial>1.0)discard;
+      vec2 suv=gl_FragCoord.xy/size;
+      vec3 bg=texture2D(backdrop,suv).rgb;
+      float mag=focal/(focal-distance);
+      float vx=-distance*mag;
+      vec3 imagePoint=e+dir*((vx-e.x)/dir.x);
+      vec2 uv=vec2(.5-imagePoint.z/(mag*5.2),.5+((imagePoint.y-axis)/mag-height)/6.6);
+      vec3 c=bg;
+      if(q.y-axis>cut||blocked>0.999){c=mix(bg,vec3(.43,.27,.12),.83);}
+      else if(uv.x>=0.0&&uv.x<=1.0&&uv.y>=0.0&&uv.y<=1.0)c=texture2D(source,uv).rgb;
+      float edge=smoothstep(.88,1.,radial);
+      c=mix(c,vec3(.66,.78,.80),edge*.20);
+      c=mix(c,vec3(.93,.98,1.),.025);
+      gl_FragColor=vec4(c,1.);
+      #include <colorspace_fragment>
+    }`});
+const opticalMesh=new THREE.Mesh(lensMesh.geometry,opticalMaterial);opticalMesh.visible=false;lensGroup.add(opticalMesh);
+function renderOpticalView(){
+  const img=lensImage();const active=!V.active&&img.kind==='virtual'&&camera.position.x>lensHalfThick()+.3;
+  opticalMesh.visible=false;lensMesh.visible=true;for(const ob of marks)ob.visible=true;
+  $('eyeHint').hidden=!active;
+  if(!active)return;
+  const axial=Math.abs(camera.position.x)>Math.hypot(camera.position.z,camera.position.y-AX)*1.3;
+  if(axial){for(const ob of [bundle,...rayFwd,...rayBack,...rayDots,...rayArrIn,...rayArrOut,...rayArrMiddle,...marks])ob.visible=false;}
+  else{for(const ob of marks)ob.visible=true;}
+  renderer.getDrawingBufferSize(opticalSize);
+  if(opticalTarget.width!==opticalSize.x||opticalTarget.height!==opticalSize.y)opticalTarget.setSize(opticalSize.x,opticalSize.y);
+  opticalUniforms.size.value.copy(opticalSize);
+  opticalUniforms.focal.value=P.focal;opticalUniforms.distance.value=P.objDist;opticalUniforms.height.value=P.objH;
+  opticalUniforms.cut.value=yCutCm(LENS_R);opticalUniforms.blocked.value=P.cover;
+  const saved=[objCard,lensMesh,lensGlint,virtGroup,coverCard,coverOutline,coverEdge].map(o=>[o,o.visible]);
+  saved.forEach(([o])=>o.visible=false);
+  const previous=renderer.getRenderTarget();renderer.setRenderTarget(opticalTarget);renderer.render(scene,camera);renderer.setRenderTarget(previous);
+  saved.forEach(([o,visible])=>o.visible=visible);
+  opticalMesh.scale.copy(lensMesh.scale).multiplyScalar(1.002);opticalMesh.visible=true;
+  lensMesh.visible=false;
+}
 /* ============ 主循环 + 自动动画（过焦点减速） ============ */
 const clock=new THREE.Clock();
 function tick(){
@@ -2046,12 +2196,12 @@ function tick(){
     }
   }else flameAccumulator=0;
   if(P.auto&&!V.active){
-    // 往返 6~38，经过焦点减速到 ~15%
+    // 往返 2~38，经过焦点减速到 ~15%
     const distF=Math.abs(P.objDist-P.focal);
     const slow=0.15+0.85*Math.min(1,distF/7); // 焦点附近减速带
     const speed=7*slow;                        // cm/s
     P.objDist+=P.autoDir*speed*dt;
-    if(P.objDist<=6){P.objDist=6;P.autoDir=1;}
+    if(P.objDist<=2){P.objDist=2;P.autoDir=1;}
     if(P.objDist>=38){P.objDist=38;P.autoDir=-1;}
     $('sU').value=P.objDist;
     if(Math.abs(P.objDist-P.focal)<0.12&&!tick._told){toast('成像性质即将反转');tick._told=true;setTimeout(()=>tick._told=false,3000);}
@@ -2068,11 +2218,19 @@ function tick(){
   if(viewMode!=='3d')draw2D();
   if(viewMode!=='2d'){
     update3D(dt,clock.elapsedTime);
-    controls.update();renderer.render(scene,camera);labelRenderer.render(scene,camera);
+    controls.update();renderOpticalView();renderer.render(scene,camera);labelRenderer.render(scene,camera);
   }
 }
 function updateInfo(){
   const {v,m,kind}=lensImage();const {s,d}=sharpness();const n=natureText();
+  const isVirtual=kind==='virtual'&&!V.active;
+  if(!isVirtual)P.showVirtual=false;
+  $('hudU').textContent=P.objDist.toFixed(1)+' cm';
+  $('hudV').textContent=kind==='none'?'∞':Math.abs(v).toFixed(1)+' cm'+(kind==='virtual'?'（虚）':'');
+  $('screenRow').hidden=isVirtual;$('bTrack').hidden=isVirtual;
+  $('bEye').hidden=!isVirtual;
+  $('virtualSwitch').hidden=!isVirtual;$('virtualSwitch').style.display=isVirtual?'flex':'none';$('cVirtual').checked=P.showVirtual;
+  if(!isVirtual&&cameraMode==='eye')setCameraMode('perspective');
   $('imgNature').textContent=n.t;
   const lit=Math.round(uncoverFrac()*100);
   $('lightPct').textContent=lit+'%';
@@ -2084,14 +2242,14 @@ function updateInfo(){
   if(P.cover>=1) coverNote=' 透镜被完全挡住，光屏上无像。';
   else if(P.cover>0) coverNote=' 挡住部分透镜：像的位置、大小不变，只是变暗。';
   if(kind==='none')detail=`u = <b>${P.objDist.toFixed(1)}</b> = f = <b>${P.focal.toFixed(1)}cm</b>，折射光平行射出，像距 <b>∞</b>。${coverNote}`;
-  else if(kind==='virtual')detail=`u=<b>${P.objDist.toFixed(1)}</b> ＜ f=<b>${P.focal.toFixed(1)}</b>，v=<b>${v.toFixed(1)}cm</b>（虚）。眼睛在右侧透过透镜看可观察到正立放大虚像。${coverNote}`;
+  else if(kind==='virtual')detail=`u=<b>${P.objDist.toFixed(1)}</b> ＜ f=<b>${P.focal.toFixed(1)}</b>，v=<b>${Math.abs(v).toFixed(1)}cm</b>（虚像在物侧）。眼睛在右侧透过透镜看可观察到正立放大虚像。${coverNote}`;
   else detail=`u=<b>${P.objDist.toFixed(1)}</b>，f=<b>${P.focal.toFixed(1)}</b>，v=<b>${v.toFixed(1)}cm</b>，光屏偏差 <b>${d.toFixed(1)}cm</b>。${coverNote}`;
   if(V.active)detail=`光屏固定 ${P.screen.toFixed(2)} cm；${kind==='none'?'出射光近似平行':`实际像距 ${v.toFixed(2)} cm，${kind==='real'?`偏差 ${d.toFixed(2)} cm`:'不能由光屏承接'}`}。`;
   $('imgDetail').innerHTML=detail;
   const pct=Math.round(s*100);
   if(V.active)updateVisionUI();
   $('sharpBar').style.width=(P.cover>=1?0:pct)+'%';
-  $('hSharp').textContent=P.cover>=1?'完全遮挡 · 无像':(kind==='real'?((V.active?d<=.20:s>.6)?'清晰 ':'模糊 '):'虚像 ')+pct+'%';
+  $('hSharp').textContent=P.cover>=1?'完全遮挡 · 无像':kind==='virtual'?'透镜观察 · 虚像':kind==='none'?'平行出射光':((V.active?d<=.20:s>.6)?'清晰 ':'模糊 ')+pct+'%';
   if(P.cover>=1) $('blurHint').textContent='透镜完全遮挡：清晰度与亮度是不同概念，光屏上无像';
   else if(P.cover>0 && kind==='real') $('blurHint').textContent=`通光面积 ${lit}% · 像保持完整，清晰度与亮度分别变化`;
   else $('blurHint').textContent=kind!=='real'?'虚像无法用光屏承接，把眼睛放在光屏一侧透过透镜观察':((V.active?d<=.20:s>.6)?`光屏清晰度 ${pct}% · 对准了，像很锐利 ✓`:(V.active?`光屏已固定，选择并调节矫正透镜（Δ=${d.toFixed(2)} cm）`:`光屏清晰度 ${pct}% · 前后移动光屏寻找清晰像（Δ=${d.toFixed(1)}cm）`));
