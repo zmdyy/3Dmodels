@@ -374,8 +374,10 @@
           <button id="bAll">全开</button>
           <button id="bNone">全关</button>
           <button id="bTrack">📍 光屏追像：开</button>
+          <button id="bSwap" type="button" title="对调物体与光屏的实际位置，观察反向成像">⇄ 对调物与光屏</button>
           <button id="bBundle">☀ 密集会聚光：开</button>
         </div>
+        <div class="hint" id="swapHint" aria-live="polite" style="margin-top:7px">先让像落在光屏上，再对调物与光屏，观察光路反向和像的大小变化。</div>
       </section>
 
       <section class="glass" id="autoCard">
@@ -403,6 +405,7 @@ const P = {
   objDist: 25, objH: 3.0, objType:'pencil',
   thick: 1.0, focal: 10.0,
   screen: 16.7,
+  reversed: false,
   rays: [true,true,true,false],
   auto: false, autoDir: -1, track: true, bundle: true,
   cover: 0, // 0~1，不透明纸片从上沿往下挡透镜
@@ -582,6 +585,23 @@ document.querySelectorAll('.ray-toggle').forEach(el=>{
 $('bAll').onclick=()=>{P.rays=[true,true,true,true];syncRayToggles();};
 $('bNone').onclick=()=>{P.rays=[false,false,false,false];syncRayToggles();};
 $('bTrack').onclick=()=>{if(V.active)return;P.track=!P.track;$('bTrack').textContent='📍 光屏追像：'+(P.track?'开':'关');toast(P.track?'光屏将自动对准像距 v':'已解除追像，可手动移动光屏找清晰像');};
+$('bSwap').onclick=()=>{
+  if(V.active)return;
+  stopAutoIfUser();
+  [P.objDist,P.screen]=[P.screen,P.objDist];
+  P.reversed=!P.reversed;
+  P.track=false;
+  $('bTrack').textContent='📍 光屏追像：关';
+  $('sU').max=Math.max(40,Math.ceil(P.objDist));
+  $('sS').min=Math.min(4,Math.floor(P.screen));
+  $('sU').value=P.objDist;
+  $('sS').value=P.screen;
+  scene.scale.x=P.reversed?-1:1;
+  $('bSwap').textContent=P.reversed?'⇄ 换回原位置':'⇄ 对调物与光屏';
+  $('swapHint').textContent=P.reversed?'物体现在位于透镜右侧，光从右向左传播；像距和放大率已按新的物距重新计算。':'物体已回到透镜左侧；可再次让像落在光屏上进行对照。';
+  if(cameraMode==='eye'||cameraMode==='front')setCameraMode(cameraMode);
+  toast(P.reversed?'已对调：物在右、屏在左':'已换回：物在左、屏在右');
+};
 $('bBundle').onclick=()=>{
   P.bundle=!P.bundle;
   $('bBundle').textContent='☀ 密集会聚光：'+(P.bundle?'开':'关');
@@ -633,9 +653,9 @@ function setCameraMode(mode){
     const img=lensImage(), left=-Math.max(25,P.objDist+5),right=Math.max(25,img.kind==='real'?Math.min(80,P.screen)+6:25);
     const center=(left+right)/2;
     const dist=Math.min(110,Math.max(40,(right-left)/(2*Math.tan(camera.fov*Math.PI/360)*Math.max(.3,camera.aspect)))*1.07);
-    camera.position.set(center,AX-2,dist);controls.target.set(center,AX-2,0);
+    camera.position.set(center*(P.reversed?-1:1),AX-2,dist);controls.target.set(center*(P.reversed?-1:1),AX-2,0);
   }else if(mode==='eye'){
-    camera.position.set(14,AX+.35,0);controls.target.set(0,AX+1.2,0);
+    camera.position.set(P.reversed?-14:14,AX+.35,0);controls.target.set(0,AX+1.2,0);
   }else{camera.position.set(...DEFAULT_VIEW.camera);controls.target.set(...DEFAULT_VIEW.target);}
   controls.update();updateCameraButtons();
 }
@@ -1851,7 +1871,7 @@ function draw2D(){
   const lensX=W/2+zoom2d.x;
   const pxPerCm=Math.min(Math.max(1,W/2-padX)/horizontalCm, (H-padY)/(2*verticalCm))*zoom2d.scale;
   const ax=H*0.50+zoom2d.y;
-  const X2=cm=>lensX+cm*pxPerCm;
+  const X2=cm=>lensX+cm*pxPerCm*(P.reversed?-1:1);
   const Y2=hh=>ax-hh*pxPerCm;
   const cx=X2(0);
   // 主光轴（PhET 蓝虚线）
@@ -2135,7 +2155,8 @@ function refreshVisionControls(){
   $('bVision').textContent=active?'退出拓展 · 恢复原实验':'进入视力矫正拓展';
   $('bVision').setAttribute('aria-expanded',String(active));
   $('sharedParams').hidden=active;$('autoCard').hidden=active;$('ruleTable').hidden=active;
-  for(const id of ['sU','sS','sT','sCover','bTrack','bPlay'])$(id).disabled=active;
+  $('swapHint').hidden=active;
+  for(const id of ['sU','sS','sT','sCover','bTrack','bPlay','bSwap'])$(id).disabled=active;
   $('sF').disabled=active;
   $('bTrack').textContent='📍 光屏追像：'+(P.track?'开':'关');
   $('bPlay').textContent=P.auto?'⏸ 暂停自动演示':'▶ 自动靠近 / 远离';
@@ -2150,6 +2171,8 @@ function enterVision(){
   V.saved=JSON.parse(JSON.stringify(P));
   let img=lensImage();
   if(P.objDist<12||img.kind!=='real'||img.v<4||img.v>80){P.objDist=25;P.focal=10;P.thick=1;img=lensImage();}
+  P.reversed=false;scene.scale.x=1;
+  if(cameraMode==='eye'||cameraMode==='front')setCameraMode('perspective');
   P.screen=img.v;P.track=false;P.auto=false;P.cover=0;
   V.distance=Math.min(5,P.objDist*.25);V.type='none';V.compare=false;V.strength=35;
   V.baseline={u:P.objDist,f:P.focal,screen:P.screen};
@@ -2162,8 +2185,11 @@ function enterVision(){
 function exitVision(){
   const saved=V.saved;V.active=false;V.type='none';V.compare=false;
   Object.assign(P,saved);V.saved=null;
+  scene.scale.x=P.reversed?-1:1;
   for(const [id,key]of [['sU','objDist'],['sS','screen'],['sF','focal'],['sT','thick'],['sH','objH']])$(id).value=P[key];
   $('sCover').value=P.cover*100;$('objType').value=P.objType;
+  $('bSwap').textContent=P.reversed?'⇄ 换回原位置':'⇄ 对调物与光屏';
+  $('swapHint').textContent=P.reversed?'物体现在位于透镜右侧，光从右向左传播；像距和放大率已按新的物距重新计算。':'物体已回到透镜左侧；可再次让像落在光屏上进行对照。';
   buildObject();buildVirtualImage();applyTheme();
   refreshVisionControls();invalidateVision();
 }
@@ -2199,21 +2225,21 @@ updateVisionScene();
 /* 观察者侧：近轴薄透镜反向光线追迹，仅在圆形孔径内取样。 */
 const opticalTarget=new THREE.WebGLRenderTarget(1,1,{depthBuffer:true});
 const opticalSize=new THREE.Vector2();
-const opticalUniforms={source:{value:objTex},backdrop:{value:opticalTarget.texture},size:{value:new THREE.Vector2(1,1)},
+const opticalUniforms={source:{value:objTex},backdrop:{value:opticalTarget.texture},size:{value:new THREE.Vector2(1,1)},direction:{value:1},
   focal:{value:10},distance:{value:8},height:{value:3},axis:{value:AX},radius:{value:LENS_R},cut:{value:LENS_R},blocked:{value:0}};
 const opticalMaterial=new THREE.ShaderMaterial({uniforms:opticalUniforms,toneMapped:false,
   vertexShader:`varying vec3 worldP;void main(){vec4 p=modelMatrix*vec4(position,1.);worldP=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}`,
-  fragmentShader:`varying vec3 worldP;uniform sampler2D source,backdrop;uniform vec2 size;uniform float focal,distance,height,axis,radius,cut,blocked;
+  fragmentShader:`varying vec3 worldP;uniform sampler2D source,backdrop;uniform vec2 size;uniform float focal,distance,height,axis,radius,cut,blocked,direction;
     void main(){
       vec3 e=cameraPosition; vec3 dir=worldP-e;
-      if(dir.x>=-0.0001)discard;
+      if(dir.x*direction>=-0.0001)discard;
       vec3 q=e+dir*(-e.x/dir.x);
       float radial=length(vec2(q.y-axis,q.z))/radius;
       if(radial>1.0)discard;
       vec2 suv=gl_FragCoord.xy/size;
       vec3 bg=texture2D(backdrop,suv).rgb;
       float mag=focal/(focal-distance);
-      float vx=-distance*mag;
+      float vx=-distance*mag*direction;
       vec3 imagePoint=e+dir*((vx-e.x)/dir.x);
       vec2 uv=vec2(.5-imagePoint.z/(mag*5.2),.5+((imagePoint.y-axis)/mag-height)/6.6);
       vec3 c=bg;
@@ -2227,7 +2253,7 @@ const opticalMaterial=new THREE.ShaderMaterial({uniforms:opticalUniforms,toneMap
     }`});
 const opticalMesh=new THREE.Mesh(lensMesh.geometry,opticalMaterial);opticalMesh.visible=false;lensGroup.add(opticalMesh);
 function renderOpticalView(){
-  const img=lensImage();const active=!V.active&&img.kind==='virtual'&&camera.position.x>lensHalfThick()+.3;
+  const img=lensImage();const active=!V.active&&img.kind==='virtual'&&camera.position.x*(P.reversed?-1:1)>lensHalfThick()+.3;
   opticalMesh.visible=false;lensMesh.visible=true;
   $('eyeHint').hidden=!active;
   if(!active)return;
@@ -2237,7 +2263,7 @@ function renderOpticalView(){
   renderer.getDrawingBufferSize(opticalSize);
   if(opticalTarget.width!==opticalSize.x||opticalTarget.height!==opticalSize.y)opticalTarget.setSize(opticalSize.x,opticalSize.y);
   opticalUniforms.size.value.copy(opticalSize);
-  opticalUniforms.focal.value=P.focal;opticalUniforms.distance.value=P.objDist;opticalUniforms.height.value=P.objH;
+  opticalUniforms.focal.value=P.focal;opticalUniforms.distance.value=P.objDist;opticalUniforms.height.value=P.objH;opticalUniforms.direction.value=P.reversed?-1:1;
   opticalUniforms.cut.value=yCutCm(LENS_R);opticalUniforms.blocked.value=P.cover;
   const saved=[objCard,lensMesh,lensGlint,virtGroup,coverCard,coverOutline,coverEdge].map(o=>[o,o.visible]);
   saved.forEach(([o])=>o.visible=false);
@@ -2299,7 +2325,7 @@ function tick(){
   }
   // 厚度变化重建透镜（节流）
   const wantF=fFromThick(P.thick);
-  const state=[P.objDist.toFixed(3),P.objH,P.objType,P.thick,P.focal,P.screen.toFixed(3),P.cover,P.dark,P.showVirtual,P.rays.join(''),P.bundle,correctionKey(),V.compare,showMeasurement].join('|');
+  const state=[P.objDist.toFixed(3),P.objH,P.objType,P.thick,P.focal,P.screen.toFixed(3),P.reversed,P.cover,P.dark,P.showVirtual,P.rays.join(''),P.bundle,correctionKey(),V.compare,showMeasurement].join('|');
   if(infoKey!==state){syncLabels();updateInfo();infoKey=state;}
   if(viewMode!=='3d'){
     const key=[state,viewMode,cv.width,cv.height,zoom2d.scale,zoom2d.x,zoom2d.y].join('|');
@@ -2334,7 +2360,7 @@ function updateInfo(){
   if(P.cover>=1) coverNote=' 透镜被完全挡住，光屏上无像。';
   else if(P.cover>0) coverNote=' 挡住部分透镜：像的位置、大小不变，只是变暗。';
   if(kind==='none')detail=`u = <b>${P.objDist.toFixed(1)}</b> = f = <b>${P.focal.toFixed(1)}cm</b>，折射光平行射出，像距 <b>∞</b>。${coverNote}`;
-  else if(kind==='virtual')detail=`u=<b>${P.objDist.toFixed(1)}</b> ＜ f=<b>${P.focal.toFixed(1)}</b>，v=<b>${Math.abs(v).toFixed(1)}cm</b>（虚像在物侧）。眼睛在右侧透过透镜看可观察到正立放大虚像。${coverNote}`;
+  else if(kind==='virtual')detail=`u=<b>${P.objDist.toFixed(1)}</b> ＜ f=<b>${P.focal.toFixed(1)}</b>，v=<b>${Math.abs(v).toFixed(1)}cm</b>（虚像在物侧）。眼睛在${P.reversed?'左':'右'}侧透过透镜看可观察到正立放大虚像。${coverNote}`;
   else detail=`u=<b>${P.objDist.toFixed(1)}</b>，f=<b>${P.focal.toFixed(1)}</b>，v=<b>${v.toFixed(1)}cm</b>，光屏偏差 <b>${d.toFixed(1)}cm</b>。${coverNote}`;
   if(V.active)detail=`光屏固定 ${P.screen.toFixed(2)} cm；${kind==='none'?'出射光近似平行':`实际像距 ${v.toFixed(2)} cm，${kind==='real'?`偏差 ${d.toFixed(2)} cm`:'不能由光屏承接'}`}。`;
   $('imgDetail').innerHTML=detail;
