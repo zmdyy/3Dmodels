@@ -1202,6 +1202,12 @@ function drawScreenTexture(){
   rear.clearRect(0,0,W,H);
   x.fillStyle=P.dark?'#eeeef0':'#faf9f5';x.fillRect(0,0,W,H);
   rear.fillStyle=P.dark?'#e1e3e8':'#f1f1ef';rear.fillRect(0,0,W,H);
+  // 挡住透镜会减少光屏所受的光，而非把像淡化成浅色。
+  const dim=coverDimAlpha();
+  if(dim>0){
+    x.fillStyle=`rgba(12,18,28,${dim.toFixed(3)})`;x.fillRect(0,0,W,H);
+    rear.fillStyle=`rgba(12,18,28,${dim.toFixed(3)})`;rear.fillRect(0,0,W,H);
+  }
   if(P.cover<1 && kind==='real' && Number.isFinite(m)){
     const cm2px=H/SCREEN_H;
     const blur=Math.min(28,V.active?(sharpness().blurRadius||0)*cm2px:d*2.4);
@@ -1209,13 +1215,14 @@ function drawScreenTexture(){
     const figH=FIGURE_BASE_CM*Math.abs(screenM)*cm2px;
     const yC=H/2-(screenM*P.objH)*cm2px;
     const light=Math.pow(uncoverFrac(),.70);
+    const brightness=(.15+.85*light).toFixed(3);
     x.save();
-    if(blur>0)x.filter=`blur(${blur.toFixed(1)}px)`;
+    x.filter=`blur(${blur.toFixed(1)}px) brightness(${brightness})`;
     x.globalAlpha=light;
     drawFigure(x,W/2,yC,figH,true);
     x.restore();
     rear.save();
-    rear.filter=`blur(${Math.hypot(blur,3.4).toFixed(1)}px)`;
+    rear.filter=`blur(${Math.hypot(blur,3.4).toFixed(1)}px) brightness(${brightness})`;
     rear.globalAlpha=.48*light;
     drawFigure(rear,W/2,yC,figH,true);
     rear.restore();
