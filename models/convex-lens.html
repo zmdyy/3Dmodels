@@ -170,14 +170,7 @@
   #ruleTable th{color:var(--table-head-text);font-weight:600;background:var(--table-head-bg)}
   #ruleTable tr.active td{background:var(--table-active-bg);color:var(--table-active-text);font-weight:700;box-shadow:inset 0 0 0 1px #f0c419}
   .hint{font-size:13px;color:var(--muted);line-height:1.7}
-  .measure-head{display:flex;align-items:center;gap:9px}
-  .measure-heading{flex:1 1 auto;width:auto;padding:3px 0 5px;margin:0;min-width:0;border:0;background:none!important;display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--h2-color);font-size:14px;font-weight:700;text-align:left;cursor:pointer}
-  .measure-3d-switch{flex:0 0 auto;min-width:0;margin:0;padding:6px 8px;border-radius:8px;border:1px solid var(--btn-border);background:var(--btn-bg);font-size:12px;line-height:1.25;font-weight:700;color:var(--muted);white-space:nowrap}
-  .measure-3d-switch[aria-checked="true"]{color:var(--output-text);border-color:var(--accent);background:var(--output-bg)}
-  .measure-3d-switch:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-  .measure-heading:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-  .measure-heading .chevron{font-size:14px;color:var(--muted)}
-  #measurementOutput[hidden]{display:none}
+  #measureCard[hidden]{display:none}
   .measure-values{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:9px 0}
   .measure-value{background:var(--output-bg);border:1px solid var(--output-border);border-radius:8px;padding:10px 7px;min-width:0}
   .measure-value span{display:block;font-size:12px;color:var(--muted)}
@@ -195,7 +188,9 @@
   .scene-label--virtual{font-size:17px;font-weight:800;color:#ead7ff;background:rgba(49,25,85,.86);border-radius:6px;padding:3px 7px;text-shadow:0 1px 3px #110d18}
   .scene-label--ruler{font-size:14px;line-height:1;color:#fff;font-weight:800;background:rgba(10,13,17,.92);border-radius:3px;padding:1px 2px;font-variant-numeric:tabular-nums;text-shadow:0 1px 1px black}
   .scene-label--measure{font-size:24px;font-weight:900;color:#bc1c35;background:rgba(255,255,255,.97);border:2px solid #ed5368;border-radius:8px;padding:7px 11px;box-shadow:0 2px 10px #0007;font-variant-numeric:tabular-nums}
+  .scene-label--measure-object{color:#1d4ed8;border-color:#3b82f6}
   html[data-theme="dark"] .scene-label--measure{background:rgba(21,32,48,.97);color:#ff949f;border-color:#ff687b}
+  html[data-theme="dark"] .scene-label--measure-object{color:#93c5fd;border-color:#60a5fa}
   .scene-label--theory{border-style:dashed}
   /* 文字锚点精确锁定在尺寸线上，内部标签向旁侧偏移 10px，不能再离开元件。 */
   .scene-label--measure:empty{display:none!important}
@@ -263,7 +258,7 @@
   <div id="main">
     <div id="stages" data-view="both">
       <div class="stage" id="stage3d">
-        <div id="cameraTools" role="group" aria-label="观察视角"><button id="bFront" type="button" aria-pressed="false">正视</button><button id="bEye" type="button" aria-pressed="false" hidden>透镜观察</button><button id="bPerspective" type="button" aria-pressed="true">立体视图</button></div>
+        <div id="cameraTools" role="group" aria-label="观察与测量"><button id="bFront" type="button" aria-pressed="false">正视</button><button id="bEye" type="button" aria-pressed="false" hidden>透镜观察</button><button id="bPerspective" type="button" aria-pressed="true">立体视图</button><button id="bMeasure" type="button" aria-label="测量物高与像高" aria-pressed="false" aria-controls="measureCard">测量</button></div>
         <div id="distanceHUD"><span>物距 u = <b id="hudU">25.0 cm</b></span><span>像距 v = <b id="hudV">16.7 cm</b></span></div>
         <div id="eyeHint" hidden>从光屏一侧观察 · 仅透镜通光区域呈现放大图案</div>
         <div class="phet-bar">
@@ -316,6 +311,8 @@
           <input id="sF" type="range" min="5" max="18" step="0.1" value="10" title="直接微调焦距会反推等效厚度"></div>
         <div class="row" id="screenRow"><label>光屏位置 v₀（透镜→光屏）<output id="oS">16.7 cm</output></label>
           <input id="sS" type="range" min="4" max="80" step="0.1" value="16.7"></div>
+        <div class="btns"><button id="bSwap" type="button" title="对调物体与光屏的实际位置，观察反向成像">⇄ 对调物与光屏</button></div>
+        <div class="hint" id="swapHint" aria-live="polite" style="margin-top:7px">先让像落在光屏上，再对调物与光屏，观察光路反向和像的大小变化。</div>
         <div id="moreParams" hidden>
           <div class="row"><label>离轴高度 h（相对主光轴）<output id="oH">3.0 cm</output></label>
             <input id="sH" type="range" min="-6" max="8" step="0.1" value="3"></div>
@@ -346,14 +343,9 @@
         </table>
       </section>
 
-      <section class="glass" id="measureCard">
-        <div class="measure-head">
-          <button class="measure-heading" id="bMeasureToggle" type="button" aria-expanded="false" aria-controls="measurementOutput">
-            <span>物高与像高 · 实验测量</span><span id="measureChevron" class="chevron">展开 ▾</span>
-          </button>
-          <button id="bMeasure3D" class="measure-3d-switch" type="button" role="switch" aria-checked="false" aria-label="3D高度尺寸标注">3D标注：关</button>
-        </div>
-        <div id="measurementOutput" hidden>
+      <section class="glass" id="measureCard" hidden>
+        <h2>物高与像高 · 实验测量</h2>
+        <div id="measurementOutput" aria-live="polite">
           <div class="measure-values">
             <div class="measure-value"><span>物体图案高度 H</span><strong id="measuredObj">—</strong></div>
             <div class="measure-value"><span id="measuredImgLabel">像的高度 H′</span><strong id="measuredImg">—</strong></div>
@@ -374,10 +366,8 @@
           <button id="bAll">全开</button>
           <button id="bNone">全关</button>
           <button id="bTrack">📍 光屏追像：开</button>
-          <button id="bSwap" type="button" title="对调物体与光屏的实际位置，观察反向成像">⇄ 对调物与光屏</button>
           <button id="bBundle">☀ 密集会聚光：开</button>
         </div>
-        <div class="hint" id="swapHint" aria-live="polite" style="margin-top:7px">先让像落在光屏上，再对调物与光屏，观察光路反向和像的大小变化。</div>
       </section>
 
       <section class="glass" id="autoCard">
@@ -1253,23 +1243,15 @@ function drawScreenTexture(){
   scrTex.needsUpdate=true;scrRearMap.needsUpdate=true;
 }
 /* 一键物像高度计算。图案高度由绘制边界决定，像高按透镜横向放大率等比计算。 */
-let showMeasurement=false; // 右侧计算结果的展开状态
-let show3DMeasurement=false; // 3D 高度标注默认关闭，和右侧展开互相独立
-$('bMeasure3D').onclick=()=>{
-  show3DMeasurement=!show3DMeasurement;
-  $('bMeasure3D').setAttribute('aria-checked',String(show3DMeasurement));
-  $('bMeasure3D').textContent=show3DMeasurement?'3D标注：开':'3D标注：关';
-  updateHeightMarkers._key=null;
-  updateHeightMarkers();
-};
-$('bMeasureToggle').onclick=()=>{
+let showMeasurement=false;
+$('bMeasure').onclick=()=>{
   showMeasurement=!showMeasurement;
-  $('measurementOutput').hidden=!showMeasurement;
-  $('bMeasureToggle').setAttribute('aria-expanded',String(showMeasurement));
-  $('measureChevron').textContent=showMeasurement?'收起 ▴':'展开 ▾';
+  if(showMeasurement&&lensImage().kind==='virtual')P.showVirtual=true;
+  $('measureCard').hidden=!showMeasurement;
+  $('bMeasure').setAttribute('aria-pressed',String(showMeasurement));
   if(showMeasurement)updateMeasurementUI();
   updateHeightMarkers._key=null;
-  if(typeof updateHeightMarkers==='function')updateHeightMarkers();
+  updateHeightMarkers();
 };
 function updateMeasurementUI(){
   if(!showMeasurement)return;
@@ -1309,7 +1291,7 @@ function updateMeasurementUI(){
    两根尺寸界线沿 z 从图案的左右边缘延伸；竖直尺寸线沿 y。
    绝不再沿 x 向光具座右端挪动 3~4 cm，防止用户截图中的标注漂移。
 */
-const DIM_RED=0xe34256;
+const DIM_RED=0xe34256,DIM_BLUE=0x2563eb;
 /* 自动距离标注：端点与物面、光心、像面的实际 x 坐标一致。 */
 function createDistanceMarker(color,cls){
   const root=new THREE.Group();scene.add(root);
@@ -1354,13 +1336,13 @@ function updateDistanceMarkers(){
   setDistanceMarker(vMarker,0,Math.max(-45,Math.min(45,img.v)),virtual?3.6:5.1,value+(overflow?'（超出光具座）':''),overflow);
 }
 
-function makeHeightMarker(){
+function makeHeightMarker(color,captionClass=''){
   const root=new THREE.Group();scene.add(root);
-  const mat=new THREE.MeshBasicMaterial({color:DIM_RED,depthTest:false});
+  const mat=new THREE.MeshBasicMaterial({color,depthTest:false});
   const bar=new THREE.Mesh(new THREE.CylinderGeometry(.115,.115,1,16),mat);
   bar.renderOrder=17;root.add(bar);
   const dash=new THREE.Line(new THREE.BufferGeometry(),new THREE.LineDashedMaterial({
-    color:DIM_RED,dashSize:.55,gapSize:.20,linewidth:3,depthTest:false
+    color,dashSize:.55,gapSize:.20,linewidth:3,depthTest:false
   }));
   dash.renderOrder=17;root.add(dash);
   const tipTop=new THREE.Mesh(new THREE.ConeGeometry(.34,.74,18),mat);
@@ -1379,13 +1361,13 @@ function makeHeightMarker(){
   root.add(endTop,endBottom);
   const text=sharpLabel('','scene-label--measure-anchor');
   const caption=document.createElement('span');
-  caption.className='scene-label--measure';
+  caption.className='scene-label--measure '+captionClass;
   text.element.appendChild(caption);
   text.visible=false;root.visible=false;root.add(text);
   return {root,bar,dash,tipTop,tipBottom,leadTop,leadBottom,endTop,endBottom,text,caption};
 }
-const objectHeightMarker=makeHeightMarker();
-const imageHeightMarker=makeHeightMarker();
+const objectHeightMarker=makeHeightMarker(DIM_BLUE,'scene-label--measure-object');
+const imageHeightMarker=makeHeightMarker(DIM_RED);
 const overflowHeightText=sharpLabel('','scene-label--measure scene-label--theory');
 overflowHeightText.visible=false;scene.add(overflowHeightText);
 /** 同一 y-z 平面中的真正尺寸线：
@@ -1427,7 +1409,7 @@ function positionHeightMarker(m,xPlane,yBottom,yTop,zTop,zBottom,zDimension,labe
   m.text.position.set(0,height/2,0);
 }
 function updateHeightMarkers(){
-  if(!show3DMeasurement){
+  if(!showMeasurement){
     objectHeightMarker.root.visible=imageHeightMarker.root.visible=overflowHeightText.visible=false;
     objectHeightMarker.text.visible=imageHeightMarker.text.visible=false;
     objectHeightMarker.text.element.style.display='none';
@@ -1566,7 +1548,29 @@ function toWorld(pts){
   const s=WORLD/44;
   return pts.map(([xcm,ycm])=>new THREE.Vector3(xcm*s, AX+ycm, 0));
 }
-const rayFwd=[], rayBack=[], rayDots=[], rayArrIn=[], rayArrOut=[], rayArrMiddle=[];
+const rayFwd=[], rayInside=[], rayBack=[], rayDots=[], rayArrIn=[], rayArrOut=[], rayArrMiddle=[];
+// 只把镜片内的短光程绘在玻璃表面之上；镜片外的光线仍由真实深度关系遮挡。
+function interiorPath2D(pts){
+  const atCenter=pts.findIndex(([x])=>Math.abs(x)<1e-4);
+  let before,after,y0;
+  if(atCenter>0){
+    before=pts[atCenter-1];after=pts[atCenter+1];y0=pts[atCenter][1];
+  }else{
+    before=pts.find(([x])=>x<0);
+    after=pts.find(([x])=>x>0);
+    if(before&&after)y0=before[1]+(after[1]-before[1])*(-before[0])/(after[0]-before[0]);
+  }
+  if(!before||!after||Math.abs(y0)>LENS_R-.05)return null;
+  const slopeIn=(y0-before[1])/-before[0];
+  const slopeOut=(after[1]-y0)/after[0];
+  const half=lensHalfThick();
+  let xf=-half,xb=half;
+  for(let j=0;j<3;j++){
+    xf=-half*Math.sqrt(Math.max(0,1-((y0+slopeIn*xf)/LENS_R)**2));
+    xb=half*Math.sqrt(Math.max(0,1-((y0+slopeOut*xb)/LENS_R)**2));
+  }
+  return [[xf,y0+slopeIn*xf],[xb,y0+slopeOut*xb]];
+}
 const _arrX=new THREE.Vector3(1,0,0), _arrD=new THREE.Vector3();
 function makeRayArrow(col){
   // 落在光路平面上的扁平箭头，侧视/正视都像课本上的方向三角
@@ -1604,6 +1608,8 @@ function lensSplit(pts){
 }
 for(let i=0;i<4;i++){
   const fwd=new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({color:rayColors[i],transparent:true,opacity:.95}));
+  const inside=new THREE.Line(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:rayColors[i],transparent:true,opacity:1,depthTest:false,depthWrite:false}));
+  inside.renderOrder=12;inside.frustumCulled=false;scene.add(inside);rayInside.push(inside);
   const back=new THREE.Line(new THREE.BufferGeometry(), new THREE.LineDashedMaterial({color:rayColors[i],dashSize:.9,gapSize:.55,transparent:true,opacity:.88,depthWrite:false}));
   back.renderOrder=7;
   const dot=new THREE.Mesh(new THREE.SphereGeometry(.28,10,10), new THREE.MeshBasicMaterial({color:rayColors[i]}));
@@ -1644,9 +1650,19 @@ const bundle=new THREE.LineSegments(bundleGeo, new THREE.LineBasicMaterial({
 }));
 scene.add(bundle);
 bundle.frustumCulled=false;
+const bundleInsidePos=new Float32Array(BUNDLE_MAX*2*3);
+const bundleInsideGeo=new THREE.BufferGeometry();
+bundleInsideGeo.setAttribute('position',new THREE.BufferAttribute(bundleInsidePos,3).setUsage(THREE.DynamicDrawUsage));
+bundleInsideGeo.setDrawRange(0,0);
+const bundleInside=new THREE.LineSegments(bundleInsideGeo,new THREE.LineBasicMaterial({
+  color:0xf5b942,transparent:true,opacity:.42,depthTest:false,depthWrite:false
+}));
+bundleInside.renderOrder=12;bundleInside.frustumCulled=false;scene.add(bundleInside);
 function updateVisionBundle(){
   const u=P.objDist,f=P.focal,d=V.distance,q=correctionPower(),end=rayEndX();
-  let n=0;const put=(x,y,z)=>{bundlePos[n++]=X(x);bundlePos[n++]=AX+y;bundlePos[n++]=z;};
+  let n=0,ni=0;
+  const put=(x,y,z)=>{bundlePos[n++]=X(x);bundlePos[n++]=AX+y;bundlePos[n++]=z;};
+  const putInside=(x,y,z)=>{bundleInsidePos[ni++]=X(x);bundleInsidePos[ni++]=AX+y;bundleInsidePos[ni++]=z;};
   for(let k=0;k<72;k++){
     const angle=k*2.39996323,r=Math.sqrt((k+.5)/72)*LENS_R*.9;
     const y=r*Math.sin(angle),z=r*Math.cos(angle);
@@ -1654,12 +1670,16 @@ function updateVisionBundle(){
     const yy=apertureRay(u,f,d,q,yo,y,end),zz=apertureRay(u,f,d,q,zo,z,end);
     const passes=V.type==='none'||Math.hypot(yy[1][1],zz[1][1])<=LENS_R+.15;
     for(let j=0;j<(passes?3:1);j++){put(yy[j][0],yy[j][1],zz[j][1]);put(yy[j+1][0],yy[j+1][1],zz[j+1][1]);}
+    const yi=passes?interiorPath2D(yy):null,zi=passes?interiorPath2D(zz):null;
+    if(yi&&zi){putInside((yi[0][0]+zi[0][0])/2,yi[0][1],zi[0][1]);putInside((yi[1][0]+zi[1][0])/2,yi[1][1],zi[1][1]);}
   }
   bundleGeo.attributes.position.needsUpdate=true;bundleGeo.setDrawRange(0,n/3);
+  bundleInsideGeo.attributes.position.needsUpdate=true;bundleInsideGeo.setDrawRange(0,ni/3);
+  bundleInside.visible=P.bundle&&ni>0;
   bundle.visible=P.bundle;bundle.material.opacity=.24;
 }
 function updateBundle(){
-  if(!P.bundle){bundle.visible=false;return;}
+  if(!P.bundle){bundle.visible=bundleInside.visible=false;return;}
   if(V.active){updateVisionBundle();return;}
   const img=lensImage();
   const s=WORLD/44, xO=X(-P.objDist);
@@ -1697,13 +1717,15 @@ function updateBundle(){
     });
     ownerOf[fi]=bi;
   });
-  let v=0;
+  let v=0,vi=0;
   const put=(x,y,z)=>{ if(v<bundlePos.length/3){ bundlePos[v*3]=x; bundlePos[v*3+1]=y; bundlePos[v*3+2]=z; v++; } };
+  const putInside=(x,y,z)=>{if(vi<bundleInsidePos.length/3){bundleInsidePos[vi*3]=x;bundleInsidePos[vi*3+1]=y;bundleInsidePos[vi*3+2]=z;vi++;}};
   for(let fi=0;fi<front.length;fi++){
     if(v/6>=BUNDLE_MAX) break;
     const f=front[fi], p=objPts[ownerOf[fi]];
     put(xO, p.y, p.z); put(f.xf, f.y, f.z);          // 物点 → 前表面（发散）
     put(f.xf, f.y, f.z); put(f.xb, f.y, f.z);          // 穿过透镜
+    putInside(f.xf,f.y,f.z);putInside(f.xb,f.y,f.z);
     put(f.xb, f.y, f.z);
     if(img.kind==='real' && isFinite(img.v)){
       const xEnd=xImg;
@@ -1718,6 +1740,9 @@ function updateBundle(){
   }
   bundleGeo.attributes.position.needsUpdate=true;
   bundleGeo.setDrawRange(0,v);
+  bundleInsideGeo.attributes.position.needsUpdate=true;
+  bundleInsideGeo.setDrawRange(0,vi);
+  bundleInside.visible=vi>0;
   bundle.visible=!!P.bundle;
   bundle.material.opacity=0.22*Math.max(0.06, uncoverFrac());
 }
@@ -1728,6 +1753,9 @@ function buildRayLines(){
     const culled=cullRayByCover(r.fwd, r.back, LENS_R);
     const onFwd=P.rays[i] && !P.bundle;
     rayArrMiddle[i].visible=false;
+    const inside=interiorPath2D(culled.fwd);
+    rayInside[i].visible=onFwd&&!!inside;
+    if(rayInside[i].visible)setPts(rayInside[i],toWorld(inside),false);
     const onBack=P.showVirtual && P.rays[i] && img.kind==='virtual' && culled.back.length>1;
     rayFwd[i].visible=onFwd && culled.fwd.length>1;
     rayBack[i].visible=onBack;
@@ -2258,7 +2286,7 @@ function renderOpticalView(){
   $('eyeHint').hidden=!active;
   if(!active)return;
   const axial=Math.abs(camera.position.x)>Math.hypot(camera.position.z,camera.position.y-AX)*1.3;
-  const suppressed=axial?[bundle,...rayFwd,...rayBack,...rayDots,...rayArrIn,...rayArrOut,...rayArrMiddle,...marks,uMarker.root,vMarker.root].map(o=>[o,o.visible]):[];
+  const suppressed=axial?[bundle,bundleInside,...rayFwd,...rayInside,...rayBack,...rayDots,...rayArrIn,...rayArrOut,...rayArrMiddle,...marks,uMarker.root,vMarker.root].map(o=>[o,o.visible]):[];
   suppressed.forEach(([o])=>o.visible=false);
   renderer.getDrawingBufferSize(opticalSize);
   if(opticalTarget.width!==opticalSize.x||opticalTarget.height!==opticalSize.y)opticalTarget.setSize(opticalSize.x,opticalSize.y);
