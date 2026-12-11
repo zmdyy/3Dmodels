@@ -170,13 +170,6 @@
   #ruleTable th{color:var(--table-head-text);font-weight:600;background:var(--table-head-bg)}
   #ruleTable tr.active td{background:var(--table-active-bg);color:var(--table-active-text);font-weight:700;box-shadow:inset 0 0 0 1px #f0c419}
   .hint{font-size:13px;color:var(--muted);line-height:1.7}
-  #measureCard[hidden]{display:none}
-  .measure-values{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:9px 0}
-  .measure-value{background:var(--output-bg);border:1px solid var(--output-border);border-radius:8px;padding:10px 7px;min-width:0}
-  .measure-value span{display:block;font-size:12px;color:var(--muted)}
-  .measure-value strong{display:block;color:var(--output-text);font-size:19px;font-variant-numeric:tabular-nums;margin-top:3px}
-  .measure-result{font-size:14px;font-weight:600;line-height:1.75;color:var(--text)}
-  .measure-status{font-size:12px;color:var(--muted);line-height:1.65}
   .measure-light{display:flex;justify-content:space-between;align-items:center;margin-top:7px;font-size:13px;color:var(--text)}
   #lightBar{background:linear-gradient(90deg,#a16207,#facc15);height:100%;border-radius:99px;width:100%}
   .hint b{color:var(--accent)}
@@ -258,7 +251,7 @@
   <div id="main">
     <div id="stages" data-view="both">
       <div class="stage" id="stage3d">
-        <div id="cameraTools" role="group" aria-label="观察与测量"><button id="bFront" type="button" aria-pressed="false">正视</button><button id="bEye" type="button" aria-pressed="false" hidden>透镜观察</button><button id="bPerspective" type="button" aria-pressed="true">立体视图</button><button id="bMeasure" type="button" aria-label="测量物高与像高" aria-pressed="false" aria-controls="measureCard">测量</button><button id="bSwap" type="button" title="对调物体与光屏的实际位置，观察反向成像">⇄ 对调物与光屏</button></div>
+        <div id="cameraTools" role="group" aria-label="观察与测量"><button id="bFront" type="button" aria-pressed="false">正视</button><button id="bEye" type="button" aria-pressed="false" hidden>透镜观察</button><button id="bPerspective" type="button" aria-pressed="true">立体视图</button><button id="bMeasure" type="button" aria-label="测量物高与像高" aria-pressed="false">测量</button><button id="bSwap" type="button" title="对调物体与光屏的实际位置，观察反向成像">⇄ 对调物与光屏</button></div>
         <div id="distanceHUD"><span>物距 u = <b id="hudU">25.0 cm</b></span><span>像距 v = <b id="hudV">16.7 cm</b></span></div>
         <div id="eyeHint" hidden>从光屏一侧观察 · 仅透镜通光区域呈现放大图案</div>
         <div class="phet-bar">
@@ -341,17 +334,6 @@
         </table>
       </section>
 
-      <section class="glass" id="measureCard" hidden>
-        <h2>物高与像高 · 实验测量</h2>
-        <div id="measurementOutput" aria-live="polite">
-          <div class="measure-values">
-            <div class="measure-value"><span>物体图案高度 H</span><strong id="measuredObj">—</strong></div>
-            <div class="measure-value"><span id="measuredImgLabel">像的高度 H′</span><strong id="measuredImg">—</strong></div>
-          </div>
-          <div class="measure-result" id="measureResult" aria-live="polite"></div>
-          <div class="measure-status" id="measureState" style="margin-top:6px"></div>
-        </div>
-      </section>
       <section class="glass">
         <h2>四条特殊光线 · 独立开关</h2>
         <div class="rays">
@@ -1240,50 +1222,15 @@ function drawScreenTexture(){
   }
   scrTex.needsUpdate=true;scrRearMap.needsUpdate=true;
 }
-/* 一键物像高度计算。图案高度由绘制边界决定，像高按透镜横向放大率等比计算。 */
+/* 3D 高度标注：图案端点与像高共用同一测量状态。 */
 let showMeasurement=false;
 $('bMeasure').onclick=()=>{
   showMeasurement=!showMeasurement;
   if(showMeasurement&&lensImage().kind==='virtual')P.showVirtual=true;
-  $('measureCard').hidden=!showMeasurement;
   $('bMeasure').setAttribute('aria-pressed',String(showMeasurement));
-  if(showMeasurement)updateMeasurementUI();
   updateHeightMarkers._key=null;
   updateHeightMarkers();
 };
-function updateMeasurementUI(){
-  if(!showMeasurement)return;
-  const a=measuredHeights(), img=lensImage(),bright=uncoverFrac();
-  $('measuredObj').textContent=a.objectHeight.toFixed(2)+' cm';
-  const label=$('measuredImgLabel');
-  const out=$('measuredImg'), result=$('measureResult'), note=$('measureState');
-  if(img.kind==='none'||!Number.isFinite(img.m)){
-    label.textContent='像高 H′';
-    out.textContent='—';
-    result.textContent='物距等于焦距，出射光近似平行，有限距离没有像高可比较。';
-    note.textContent='可将物体移离焦点，比较放大、缩小或等大的情形。';
-    return;
-  }
-  const hi=Math.abs(img.m)*a.objectHeight;
-  const actuallyOnScreen=img.kind==='real' && bright>0 && sharpness().s>=.78 &&
-    a.imageHeight<=SCREEN_H && a.imageBottom>=-SCREEN_H/2 && a.imageTop<=SCREEN_H/2;
-  label.textContent=img.kind==='virtual'?'虚像理论高度 H′':(actuallyOnScreen?'光屏上像高 H′':'理论像高 H′');
-  out.textContent=hi.toFixed(2)+' cm';
-  const ratio=hi/a.objectHeight;
-  const equal=Math.abs(ratio-1)<.001;
-  result.textContent=`H′ / H = ${ratio.toFixed(2)}，${equal?'等大':ratio>1?'放大':'缩小'} · ${img.kind==='real'?'倒立实像':'正立虚像'}`;
-  const info=[];
-  if(img.kind==='virtual')info.push('虚像不能在光屏上测量，此处显示理论像高。');
-  else{
-    const {s}=sharpness();
-    if(bright===0)info.push('透镜完全遮挡，光屏无像；显示的是未遮挡情况下的理论像高。');
-    else if(s<.78)info.push('光屏未对焦，当前为理论像高；移动光屏至清晰位置可观察。');
-    else if(a.imageHeight>12||a.imageBottom< -6.2||a.imageTop>6.2)info.push('实像超出光屏边界，显示的是完整像的理论高度。');
-    else info.push('光屏上的清晰实像高度与理论像高对应。');
-  }
-  info.push('H 为物体图案的真实高度，不等于“离轴高度 h”。');
-  note.textContent=info.join(' ');
-}
 /* 物像高度标注必须与物/像平面共面：
    光具座长度方向为 x，图案所在平面为 y-z。
    两根尺寸界线沿 z 从图案的左右边缘延伸；竖直尺寸线沿 y。
@@ -2387,7 +2334,6 @@ function updateInfo(){
   const lit=Math.round(uncoverFrac()*100);
   $('lightPct').textContent=lit+'%';
   $('lightBar').style.width=lit+'%';
-  updateMeasurementUI();
   document.querySelectorAll('#ruleTable tr[data-k]').forEach(tr=>tr.classList.toggle('active',+tr.dataset.k===n.k));
   let detail;
   let coverNote='';
