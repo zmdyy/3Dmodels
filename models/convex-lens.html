@@ -1510,10 +1510,10 @@ function visionRays(power=correctionPower(),height=P.objH,end=rayEndX(),limitCor
     return {fwd,back};
   });
 }
-function specialRaysCm(){
-  if(V.active)return visionRays();
-  // 物点取卡片中心离轴高度 h；像点 y' = m·h
-  const u=P.objDist, f=P.focal, h=P.objH;
+function specialRaysCm(sourceHeight=P.objH){
+  if(V.active)return visionRays(correctionPower(),sourceHeight);
+  // 3D 默认取图案中心；2D 可传入图案端点，物点和像点保持对应。
+  const u=P.objDist, f=P.focal, h=sourceHeight;
   const img=lensImage();
   const xo=-u, yo=h, xFar=rayEndX();
   const yHit2F=()=>{const sl=(yo-0)/(xo-(-2*f)); return sl*(0-(-2*f));};
@@ -1521,24 +1521,24 @@ function specialRaysCm(){
   const rays=[];
   // ① 平行→像方焦点
   {const fwd=[[xo,yo],[0,yo],[xFar, yo*(1-xFar/Math.max(f,1e-3))]];
-   const back=(img.kind==='virtual')?[[0,yo],[img.v,img.h]]:[];
+   const back=(img.kind==='virtual')?[[0,yo],[img.v,img.m*h]]:[];
    rays.push({fwd,back});}
   // ② 过光心
   {const sl=(0-yo)/(0-xo);
    const fwd=[[xo,yo],[xFar, yo+sl*(xFar-xo)]];
-   const back=(img.kind==='virtual')?[[0,0],[img.v,img.h]]:[];
+   const back=(img.kind==='virtual')?[[0,0],[img.v,img.m*h]]:[];
    rays.push({fwd,back});}
   // ③ 过物方焦点→平行
   {const yL=yHitF();
    const fwd=[[xo,yo],[0,yL],[xFar,yL]];
-   const back=(img.kind==='virtual')?[[0,yL],[img.v,img.h]]:[];
+   const back=(img.kind==='virtual')?[[0,yL],[img.v,img.m*h]]:[];
    rays.push({fwd,back});}
   // ④ 过物方 2F，薄透镜偏折
   {const yL=yHit2F();
    const slIn=(yo-0)/(xo-(-2*f));
    const thI=Math.atan(slIn), thO=thI-Math.atan(yL/Math.max(f,1e-3)), slO=Math.tan(thO);
    const fwd=[[xo,yo],[0,yL],[xFar, yL+slO*xFar]];
-   const back=(img.kind==='virtual')?[[0,yL],[img.v,img.h]]:[];
+   const back=(img.kind==='virtual')?[[0,yL],[img.v,img.m*h]]:[];
    rays.push({fwd,back});}
   return rays;
 }
@@ -1891,7 +1891,10 @@ function draw2D(){
   const singleView=viewMode==='2d';
   const horizontalCm=singleView?80:90;
   const verticalCm=singleView?17.5:20;
-  const hVis=V.active?h:h*2.05; // 2D 物体/像箭头加高，便于看清，3D 仍用真实 h
+  // h 是图案中心离轴位置，不是物高。用图案的真实端点绘制物和像。
+  const figure=measuredHeights();
+  const rayTip=Math.abs(figure.objectTop)>=Math.abs(figure.objectBottom)?figure.objectTop:figure.objectBottom;
+  const otherTip=rayTip===figure.objectTop?figure.objectBottom:figure.objectTop;
   const lensR2=V.active?LENS_R:LENS_R*1.5;
   const padX=26, padY=42;
   const lensX=W/2+zoom2d.x;
@@ -2011,11 +2014,10 @@ function draw2D(){
     });
   }
   const C2c=['#e11d48','#ca8a04','#0ea5e9','#7c3aed'];
-  if(V.active&&V.compare)visionRays(0,P.objH,rayEndX(),false).forEach(r=>strokePts(r.fwd,'#8b929d',true,false));
-  const scaleY=pts=>V.active?pts:pts.map(([wx,wy])=>[wx, wy===0?0:wy*(hVis/(h||1e-6))]);
-  specialRaysCm().forEach((r,i)=>{
+  if(V.active&&V.compare)visionRays(0,rayTip,rayEndX(),false).forEach(r=>strokePts(r.fwd,'#8b929d',true,false));
+  specialRaysCm(rayTip).forEach((r,i)=>{
     if(!P.rays[i])return;
-    const culled=cullRayByCover(scaleY(r.fwd), scaleY(r.back), lensR2);
+    const culled=cullRayByCover(r.fwd,r.back,lensR2);
     strokePts(culled.fwd,C2c[i],false,true);
     if(P.showVirtual)strokePts(culled.back,C2c[i],true,false);
     const last=culled.fwd[culled.fwd.length-1];
@@ -2028,7 +2030,7 @@ function draw2D(){
   });
   if(P.cover>0 && P.cover<1){
     // 只展示少量仍能通过遮光板的物点光线，不用旧的密集灰线干扰特殊光线。
-    const pass=apertureRaysCm(lensR2,hVis);
+    const pass=apertureRaysCm(lensR2,rayTip);
     [0,Math.floor(pass.length/2),pass.length-1]
       .filter((i,j,a)=>i>=0&&a.indexOf(i)===j)
       .forEach(i=>{
@@ -2038,9 +2040,9 @@ function draw2D(){
       });
   }
 
-  // 课本式物体：一根从主光轴指向物高 h 的箭头（与 3D 共享 u、h；3D 仍用画框实物）
-  function drawObjArrow(xCm, yTip, color, title, sub, virtual){
-    const x=X2(xCm), y0=Y2(0), y1=Y2(yTip);
+  // 简化的物像箭头：真实高度固定，中心随离轴高度移动；箭头尖端与示意光线的起点对应。
+  function drawObjArrow(xCm, yBase, yTip, color, title, sub, virtual){
+    const x=X2(xCm), y0=Y2(yBase), y1=Y2(yTip);
     const len=Math.abs(y1-y0);
     ctx2.save();
     if(virtual) ctx2.globalAlpha=.78;
@@ -2067,24 +2069,24 @@ function draw2D(){
     }
     ctx2.restore();
     ctx2.fillStyle=c2dText(); ctx2.font='12px sans-serif'; ctx2.textAlign='center';
-    const above=yTip>=0;
+    const above=(yBase+yTip)>=0;
     ctx2.fillText(title, x, above? Math.min(y0,y1)-16 : Math.max(y0,y1)+16);
     ctx2.fillStyle=c2dMuted(); ctx2.font='11px sans-serif';
     ctx2.fillText(sub, x, above? Math.min(y0,y1)-3 : Math.max(y0,y1)+30);
   }
-  drawObjArrow(-u, hVis, '#6d28d9', '物体', `u=${u.toFixed(1)}  h=${h.toFixed(1)}`, false);
+  drawObjArrow(-u, otherTip,rayTip,'#6d28d9','物体',`h=${h.toFixed(1)}  H=${figure.objectHeight.toFixed(1)}`,false);
   if(kind==='none'){
     ctx2.fillStyle='#b54708';ctx2.font='bold 14px sans-serif';ctx2.textAlign='center';
     ctx2.fillText('u = f · 出射平行光 · 不成像',W/2,H-38);
   }else if((kind==='virtual'&&P.showVirtual)||(kind==='real'&&uncoverFrac()>0)){
     const isVirtual=kind==='virtual';
     const title=isVirtual?'虚像':'实像';
-    const imageX=X2(v),imageY=Y2(m*hVis);
-    if(imageX>=-30&&imageX<=W+30&&Math.max(imageY,ax)>=0&&Math.min(imageY,ax)<=H){
-      const heightText=`h'=${(m*h).toFixed(1)}`;
-      drawObjArrow(v,m*hVis,'#7c3aed',title,isVirtual?heightText:`v=${v.toFixed(1)}  ${heightText}`,isVirtual);
+    const imageX=X2(v),imageTop=Y2(m*rayTip),imageBottom=Y2(m*otherTip);
+    if(imageX>=-30&&imageX<=W+30&&Math.max(imageTop,imageBottom)>=0&&Math.min(imageTop,imageBottom)<=H){
+      const heightText=`H'=${(Math.abs(m)*figure.objectHeight).toFixed(1)}`;
+      drawObjArrow(v,m*otherTip,m*rayTip,'#7c3aed',title,isVirtual?heightText:`v=${v.toFixed(1)}  ${heightText}`,isVirtual);
     }
-    if(imageX<padX||imageX>W-padX||imageY<30||imageY>H-48){
+    if(imageX<padX||imageX>W-padX||Math.min(imageTop,imageBottom)<30||Math.max(imageTop,imageBottom)>H-48){
       ctx2.fillStyle=c2dText();ctx2.font='bold 13px sans-serif';ctx2.textAlign='center';
       ctx2.fillText(`${title}超出视野 · v = ${v.toFixed(1)} cm`,W/2,H-38);
     }
