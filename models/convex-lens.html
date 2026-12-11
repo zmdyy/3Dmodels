@@ -258,7 +258,7 @@
   <div id="main">
     <div id="stages" data-view="both">
       <div class="stage" id="stage3d">
-        <div id="cameraTools" role="group" aria-label="观察与测量"><button id="bFront" type="button" aria-pressed="false">正视</button><button id="bEye" type="button" aria-pressed="false" hidden>透镜观察</button><button id="bPerspective" type="button" aria-pressed="true">立体视图</button><button id="bMeasure" type="button" aria-label="测量物高与像高" aria-pressed="false" aria-controls="measureCard">测量</button></div>
+        <div id="cameraTools" role="group" aria-label="观察与测量"><button id="bFront" type="button" aria-pressed="false">正视</button><button id="bEye" type="button" aria-pressed="false" hidden>透镜观察</button><button id="bPerspective" type="button" aria-pressed="true">立体视图</button><button id="bMeasure" type="button" aria-label="测量物高与像高" aria-pressed="false" aria-controls="measureCard">测量</button><button id="bSwap" type="button" title="对调物体与光屏的实际位置，观察反向成像">⇄ 对调物与光屏</button></div>
         <div id="distanceHUD"><span>物距 u = <b id="hudU">25.0 cm</b></span><span>像距 v = <b id="hudV">16.7 cm</b></span></div>
         <div id="eyeHint" hidden>从光屏一侧观察 · 仅透镜通光区域呈现放大图案</div>
         <div class="phet-bar">
@@ -311,8 +311,6 @@
           <input id="sF" type="range" min="5" max="18" step="0.1" value="10" title="直接微调焦距会反推等效厚度"></div>
         <div class="row" id="screenRow"><label>光屏位置 v₀（透镜→光屏）<output id="oS">16.7 cm</output></label>
           <input id="sS" type="range" min="4" max="80" step="0.1" value="16.7"></div>
-        <div class="btns"><button id="bSwap" type="button" title="对调物体与光屏的实际位置，观察反向成像">⇄ 对调物与光屏</button></div>
-        <div class="hint" id="swapHint" aria-live="polite" style="margin-top:7px">先让像落在光屏上，再对调物与光屏，观察光路反向和像的大小变化。</div>
         <div id="moreParams" hidden>
           <div class="row"><label>离轴高度 h（相对主光轴）<output id="oH">3.0 cm</output></label>
             <input id="sH" type="range" min="-6" max="8" step="0.1" value="3"></div>
@@ -586,9 +584,8 @@ $('bSwap').onclick=()=>{
   $('sS').min=Math.min(4,Math.floor(P.screen));
   $('sU').value=P.objDist;
   $('sS').value=P.screen;
-  scene.scale.x=P.reversed?-1:1;
+  scene.scale.x=rayOverlayScene.scale.x=P.reversed?-1:1;
   $('bSwap').textContent=P.reversed?'⇄ 换回原位置':'⇄ 对调物与光屏';
-  $('swapHint').textContent=P.reversed?'物体现在位于透镜右侧，光从右向左传播；像距和放大率已按新的物距重新计算。':'物体已回到透镜左侧；可再次让像落在光屏上进行对照。';
   if(cameraMode==='eye'||cameraMode==='front')setCameraMode(cameraMode);
   toast(P.reversed?'已对调：物在右、屏在左':'已换回：物在左、屏在右');
 };
@@ -620,6 +617,7 @@ const labelRenderer=new CSS2DRenderer();
 labelRenderer.domElement.className='label-renderer';
 holder.appendChild(labelRenderer.domElement);
 const scene=new THREE.Scene();
+const rayOverlayScene=new THREE.Scene();
 function sharpLabel(textValue,styleClass){
   const div=document.createElement('div');div.className='scene-label '+styleClass;
   div.textContent=textValue;
@@ -1609,7 +1607,7 @@ function lensSplit(pts){
 for(let i=0;i<4;i++){
   const fwd=new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({color:rayColors[i],transparent:true,opacity:.95}));
   const inside=new THREE.Line(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:rayColors[i],transparent:true,opacity:1,depthTest:false,depthWrite:false}));
-  inside.renderOrder=12;inside.frustumCulled=false;scene.add(inside);rayInside.push(inside);
+  inside.renderOrder=12;inside.frustumCulled=false;rayOverlayScene.add(inside);rayInside.push(inside);
   const back=new THREE.Line(new THREE.BufferGeometry(), new THREE.LineDashedMaterial({color:rayColors[i],dashSize:.9,gapSize:.55,transparent:true,opacity:.88,depthWrite:false}));
   back.renderOrder=7;
   const dot=new THREE.Mesh(new THREE.SphereGeometry(.28,10,10), new THREE.MeshBasicMaterial({color:rayColors[i]}));
@@ -1657,7 +1655,7 @@ bundleInsideGeo.setDrawRange(0,0);
 const bundleInside=new THREE.LineSegments(bundleInsideGeo,new THREE.LineBasicMaterial({
   color:0xf5b942,transparent:true,opacity:.42,depthTest:false,depthWrite:false
 }));
-bundleInside.renderOrder=12;bundleInside.frustumCulled=false;scene.add(bundleInside);
+bundleInside.renderOrder=12;bundleInside.frustumCulled=false;rayOverlayScene.add(bundleInside);
 function updateVisionBundle(){
   const u=P.objDist,f=P.focal,d=V.distance,q=correctionPower(),end=rayEndX();
   let n=0,ni=0;
@@ -2183,7 +2181,6 @@ function refreshVisionControls(){
   $('bVision').textContent=active?'退出拓展 · 恢复原实验':'进入视力矫正拓展';
   $('bVision').setAttribute('aria-expanded',String(active));
   $('sharedParams').hidden=active;$('autoCard').hidden=active;$('ruleTable').hidden=active;
-  $('swapHint').hidden=active;
   for(const id of ['sU','sS','sT','sCover','bTrack','bPlay','bSwap'])$(id).disabled=active;
   $('sF').disabled=active;
   $('bTrack').textContent='📍 光屏追像：'+(P.track?'开':'关');
@@ -2199,7 +2196,7 @@ function enterVision(){
   V.saved=JSON.parse(JSON.stringify(P));
   let img=lensImage();
   if(P.objDist<12||img.kind!=='real'||img.v<4||img.v>80){P.objDist=25;P.focal=10;P.thick=1;img=lensImage();}
-  P.reversed=false;scene.scale.x=1;
+  P.reversed=false;scene.scale.x=rayOverlayScene.scale.x=1;
   if(cameraMode==='eye'||cameraMode==='front')setCameraMode('perspective');
   P.screen=img.v;P.track=false;P.auto=false;P.cover=0;
   V.distance=Math.min(5,P.objDist*.25);V.type='none';V.compare=false;V.strength=35;
@@ -2213,11 +2210,10 @@ function enterVision(){
 function exitVision(){
   const saved=V.saved;V.active=false;V.type='none';V.compare=false;
   Object.assign(P,saved);V.saved=null;
-  scene.scale.x=P.reversed?-1:1;
+  scene.scale.x=rayOverlayScene.scale.x=P.reversed?-1:1;
   for(const [id,key]of [['sU','objDist'],['sS','screen'],['sF','focal'],['sT','thick'],['sH','objH']])$(id).value=P[key];
   $('sCover').value=P.cover*100;$('objType').value=P.objType;
   $('bSwap').textContent=P.reversed?'⇄ 换回原位置':'⇄ 对调物与光屏';
-  $('swapHint').textContent=P.reversed?'物体现在位于透镜右侧，光从右向左传播；像距和放大率已按新的物距重新计算。':'物体已回到透镜左侧；可再次让像落在光屏上进行对照。';
   buildObject();buildVirtualImage();applyTheme();
   refreshVisionControls();invalidateVision();
 }
@@ -2362,7 +2358,15 @@ function tick(){
   if(viewMode!=='2d'){
     update3D(dt,clock.elapsedTime);
     controls.update();const restore=renderOpticalView();
-    renderer.render(scene,camera);recordPass();labelRenderer.render(scene,camera);
+    renderer.render(scene,camera);recordPass();
+    // 透射玻璃在独立渲染阶段仍会盖住同一场景的线；最后单独绘制镜片内光程。
+    if(rayOverlayScene.children.some(line=>line.visible)){
+      const autoClear=renderer.autoClear;
+      renderer.autoClear=false;renderer.clearDepth();
+      renderer.render(rayOverlayScene,camera);recordPass();
+      renderer.autoClear=autoClear;
+    }
+    labelRenderer.render(scene,camera);
     if(restore)restore();
   }
   reportPerf(perfStart);
