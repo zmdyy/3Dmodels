@@ -904,7 +904,7 @@ window.MODEL_CATALOG = [
       "砝码",
       "相对误差"
     ],
-    "path": "models/tray-balance.html?v=20261212-weight-labels",
+    "path": "models/tray-balance.html?v=20261212-clean-weights",
     "cover": "assets/covers/tray-balance-scene.jpg?v=20261025-1",
     "symbol": "衡",
     "accent": "green"
