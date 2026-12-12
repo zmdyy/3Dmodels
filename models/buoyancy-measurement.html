@@ -81,6 +81,8 @@ header nav button{white-space:nowrap}
  .direction .hint,#tiltPanel p{display:none}
  .direction .bottom-tools button,.presets button{font-size:15px;padding:3px;min-height:32px}
 }
+.front-only #angle,.front-only #auto,.front-only #cut,.front-only #home{display:none}
+.front-only #front{font-size:16px}
 </style></head><body class="lab-kit"><header><div><h1>浮力的测量</h1><p class="lab-note measure">先在空气中测重力，再浸入液体比较测力计的示数</p><p class="lab-note only-direction">将乒乓球系在杯底，观察水静止时细线的方向</p></div>
 <nav aria-label="选择实验"><button data-mode="weigh" aria-pressed="true">空气中称量</button><button data-mode="immerse" aria-pressed="false">浸入液体</button><button data-mode="direction" aria-pressed="false">浮力的方向</button></nav></header>
 <main><div class="stage" id="stage"><canvas id="view" aria-label="可旋转的实验装置"></canvas><div class="top-tag measure" id="sceneTitle">空气中称量</div><div class="hint only-direction">左右拖动杯身倾斜 · 拖动空白处转动视角</div><div class="hint measure">左拖旋转 · 右拖 / Shift 平移<br>滚轮缩放 · 双指平移与缩放</div><div class="bottom-tools only-direction"><button id="front">正视</button><button id="angle">斜视</button></div><div class="bottom-tools measure"><button id="home">默认视角</button><button id="auto" aria-pressed="false">自动观察</button><button id="cut" aria-pressed="false">打开测力计</button><button id="closeup" aria-pressed="true">读数放大</button></div><div class="warning" id="error" hidden></div></div><aside class="controls"><section class="only-direction" id="tiltPanel">
@@ -122,7 +124,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   const a=shots[i],b=shots[Math.min(i+1,shots.length-1)],resolve=s=>check(typeof s.pose==='function'?s.pose(state):s.pose);
   let t=b.at===a.at?0:clamp((progress-a.at)/(b.at-a.at),0,1);t=t*t*(3-2*t);return lerpPose(resolve(a),resolve(b),t);
  }
- function createNavigation({element,pose,apply,fov=34,minDistance=.03,maxDistance=1000,onManual=()=>{},onChange=()=>{},grab=()=>null}){
+ function createNavigation({element,pose,apply,fov=34,minDistance=.03,maxDistance=1000,onManual=()=>{},onChange=()=>{},grab=()=>null,frontOnly=false}){
   let current=check(pose),goal=null,automatic=false,transition=null;const pointers=new Map(),listeners=[],oldTouch=element.style.touchAction;element.style.touchAction='none';
   const emit=()=>{apply(copy(current),cameraEye(current));onChange(copy(current));};
   const manual=()=>{automatic=false;goal=transition=null;onManual();};
@@ -132,7 +134,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   listen('pointerdown',e=>{if(e.button!==0&&e.button!==2)return;manual();if(pointers.size)for(const p of pointers.values())p.drag=null;const drag=!pointers.size&&!e.shiftKey&&e.button===0?grab(e):null;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY,drag,pan:e.button===2||e.shiftKey});element.setPointerCapture(e.pointerId);});
   listen('pointermove',e=>{const prev=pointers.get(e.pointerId);if(!prev)return;const a=metrics();pointers.set(e.pointerId,{...prev,x:e.clientX,y:e.clientY});const b=metrics();
    if(pointers.size>1){if(a.distance>2&&b.distance>2)current.dist=clamp(current.dist*a.distance/b.distance,minDistance,maxDistance);pan(b.x-a.x,b.y-a.y);}
-   else if(prev.drag)prev.drag(b.x-a.x);else if(prev.pan||e.shiftKey)pan(b.x-a.x,b.y-a.y);else{current.yaw-=(b.x-a.x)*.006;current.pitch=clamp(current.pitch+(b.y-a.y)*.006,-1.5,1.5);}emit();});
+   else if(prev.drag)prev.drag(b.x-a.x);else if(frontOnly||prev.pan||e.shiftKey)pan(b.x-a.x,b.y-a.y);else{current.yaw-=(b.x-a.x)*.006;current.pitch=clamp(current.pitch+(b.y-a.y)*.006,-1.5,1.5);}emit();});
   for(const t of ['pointerup','pointercancel','lostpointercapture'])listen(t,e=>pointers.delete(e.pointerId));
   listen('contextmenu',e=>e.preventDefault());listen('wheel',e=>{e.preventDefault();manual();current.dist=clamp(current.dist*Math.exp(e.deltaY*.001),minDistance,maxDistance);emit();},{passive:false});emit();
   return {get pose(){return copy(current);},get automatic(){return automatic;},setPose(p){manual();current=check(p);emit();},follow(p,{jump=false}={}){goal=check(p);if(jump||!automatic)transition={from:copy(current),elapsed:0};automatic=true;},update(dt){if(!automatic||!goal)return;dt=clamp(dt,0,.1);if(transition){transition.elapsed+=dt;let t=clamp(transition.elapsed/.95,0,1);t=t*t*(3-2*t);current=lerpPose(transition.from,goal,t);if(t>=1)transition=null;}else current=lerpPose(current,goal,1-Math.exp(-dt/.115));emit();},stop:manual,dispose(){for(const [t,h,o]of listeners)element.removeEventListener(t,h,o);pointers.clear();element.style.touchAction=oldTouch;}};
@@ -342,7 +344,104 @@ K.createSpringMeter=createSpringMeter;
 </script>
 <script>
 (async function(){'use strict';const $=id=>document.getElementById(id),T=THREE,K=LabKit;try{
- const renderer=new T.WebGLRenderer({canvas:$('view'),antialias:true,preserveDrawingBuffer:true});const scene=new T.Scene(),camera=new T.PerspectiveCamera(34,1,.012,30),environment=K.createGlassLab(T,{renderer,scene});
+ // Classrooms without WebGL get a front elevation of the same simulation.
+ function makeFrontRenderer(canvas){
+  const c=canvas.getContext('2d');
+  let ratio=1,width=0,height=0,previous='';
+  document.body.classList.add('front-only');
+  document.querySelector('.hint.only-direction').textContent='正视图 · 左右拖动杯身，改变倾角';
+  document.querySelector('.hint.measure').textContent='正视图 · 拖动滑块调节高度';
+  const stroke=(color,w)=>{c.strokeStyle=color;c.lineWidth=w;c.stroke()};
+  function path(points,color,w,fill){
+   c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));
+   if(fill){c.closePath();c.fillStyle=fill;c.fill()}
+   if(color)stroke(color,w);
+  }
+  function round(x,y,r,fill){c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle=fill;c.fill()}
+  function gradient(x1,y1,x2,y2,stops){
+   const f=c.createLinearGradient(x1,y1,x2,y2);for(const [t,color] of stops)f.addColorStop(t,color);return f;
+  }
+  function glass(cup,angle,level,back){
+   const {radius:r,height:h,wall:w}=cup.bounds,b=r-w,top=w+level,delta=b*Math.tan(angle);
+   c.save();c.rotate(-angle);c.translate(0,-h/2);
+   if(back){
+    c.fillStyle='#ffffff66';c.fillRect(-r,0,2*r,h);
+    const waterColor=gradient(-b,w,b,top,[[0,'#46a7d5'],[.6,'#82d4ef'],[1,'#c1f2fa']]);
+    path([[-b,w],[b,w],[b,top+delta],[-b,top-delta]],null,0,waterColor);
+    path([[-b,top-delta],[b,top+delta]],'#168aaf',.0015);
+    path([[-b,top-delta-.001],[b,top+delta-.001]],'#efffff',.00065);
+   }else{
+    const shine=gradient(-r,0,r,0,[[0,'#244f6966'],[.045,'#fff9'],[.08,'#fff1'],[.125,'#fffa'],[.16,'#fff0'],[.82,'#fff0'],[.87,'#fff5'],[.93,'#fff0'],[1,'#28618766']]);
+    c.fillStyle=shine;c.fillRect(-r,0,2*r,h);
+    path([[-r,h],[-r,0],[r,0],[r,h]],'#406479',.0012);
+    path([[-b,h],[-b,w],[b,w],[b,h]],'#709aab',.00068);
+    for(const y of [h,w*.45]){
+     path([[-r,y],[r,y]],'#44687b',w);
+     path([[-r,y+w*.16],[r,y+w*.16]],'#ecffff',w*.42);
+    }
+   }
+   c.restore();
+  }
+  function directionView(){
+   const {angle,radius:r}=physics,{cup,ball,eye}=lab;
+   const v=eye.getWorldPosition(new T.Vector3()),p=ball.getWorldPosition(new T.Vector3());
+   const x=p.x,y=p.y;
+   glass(cup,angle,cup.level,true);
+   c.save();c.translate(v.x,v.y);c.rotate(-angle);
+   path([[-.01,-.004],[.01,-.004]],'#385360',.0027);
+   c.beginPath();c.arc(0,-.0018,.002,0,2*Math.PI);stroke('#243d49',.00135);c.restore();
+   path([[v.x,v.y],[x,y-r]],'#112e40',.00155);round(x,y-r,.0017,'#203849');
+   const skin=c.createRadialGradient(x-r*.38,y+r*.48,0,x,y,r);
+   for(const [at,col] of [[0,'#fff1bb'],[.24,'#ffc454'],[.66,'#ff921d'],[.92,'#db5b0c'],[1,'#f88325']])skin.addColorStop(at,col);
+   round(x,y,r,skin);
+   c.save();c.clip();c.beginPath();c.ellipse(x,y,r,r*.25,-.24,Math.PI,2*Math.PI);stroke('#b950164d',.0005);c.restore();
+   glass(cup,angle,cup.level,false);
+   if(lab.arrow.visible){
+    round(x,y,.0023,'#b52323');
+    path([[x,y],[x,y+.048]],'#b52323',.0023);
+    path([[x-.005,y+.045],[x+.005,y+.045],[x,y+.057]],null,0,'#b52323');
+   }
+  }
+  function measureView(){
+   const {bottom,force,level}=physics,cy=meter.group.position.y,cx=beaker.group.position.x;
+   c.lineCap='round';
+   path([[-.08,0],[.49,0]],'#8a9e9c',.003);
+   path([[0,.004],[0,.62]],'#637b7c',.012);
+   path([[-.05,.005],[.09,.005]],'#345556',.012);
+   path([[0,cy+.123],[.2,cy+.123]],'#607878',.008);
+   path([[.2,cy+.123],[.2,bottom+.06]],'#263f46',.002);
+   c.fillStyle='#22665f';c.fillRect(.18,cy-.098,.04,.196);
+   c.fillStyle='white';c.fillRect(.183,cy-.093,.034,.186);
+   for(let i=0;i<=50;i++){
+    const y=cy+.055-.0027*i;
+    path([[.186,y],[i%5?.191:.195,y]],'#293a3e',.00075);
+    path([[.214,y],[i%5?.209:.205,y]],'#293a3e',.00075);
+   }
+   const sy=cy+.055-.0135*force;
+   path([[.192,sy],[.208,sy]],'#c93023',.0024);
+   c.save();c.translate(cx,.07);glass(beaker,0,level,true);c.restore();
+   c.fillStyle=gradient(.175,0,.225,0,[[0,'#79602e'],[.35,'#f8db92'],[1,'#886634']]);
+   c.fillRect(.175,bottom,.05,.06);
+   c.save();c.translate(cx,.07);glass(beaker,0,level,false);c.restore();
+  }
+  return {shadowMap:{},getPixelRatio:()=>ratio,setPixelRatio(v){ratio=v},
+   setSize(w,h){width=w;height=h;canvas.width=w*ratio;canvas.height=h*ratio;previous=''},
+   render(){
+    const d=mode==='direction',key=[mode,tilt,lab.arrow.visible,flat.top,flat.position.x,flat.position.y,lift,lowering,detail.visible].join('/');
+    if(previous===key)return;previous=key;
+    c.setTransform(ratio,0,0,ratio,0,0);c.clearRect(0,0,width,height);
+    c.save();c.translate(width*(d||!detail.visible?.5:width>640?.34:.23),height/2);
+    const k=d?height/(2*flat.top):Math.min((height-100)/.66,width/.64);
+    c.scale(k,-k);
+    if(d){c.translate(-flat.position.x,-flat.position.y);directionView()}
+    else{c.translate(-.16,-.31);measureView()}
+    c.restore();
+   },dispose(){}};
+ }
+
+ const canvas=$('view'),options={antialias:true,preserveDrawingBuffer:true};
+ const context=canvas.getContext('webgl2',options)||canvas.getContext('webgl',options);
+ const renderer=context?new T.WebGLRenderer({canvas,context,...options}):makeFrontRenderer(canvas);const scene=new T.Scene(),camera=new T.PerspectiveCamera(34,1,.012,30),environment=K.createGlassLab(T,{renderer,scene});
  const beaker=K.createBeaker(T,{radius:.055,height:.14,wall:.0018,level:.1}),stand=K.createStand(T,{height:.62,armLength:.2,clampHeight:.53}),meter=K.createSpringMeter(T);scene.add(beaker.group,stand.group,meter.group);beaker.group.position.x=.35;
  const floor=new T.Mesh(new T.PlaneGeometry(4,4),new T.MeshStandardMaterial({color:'#c5d1cd',roughness:.88}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
  const massHeight=.06,massRadius=.025,mass=.2,g=9.8,rho=1000,object=new T.Mesh(new T.CylinderGeometry(massRadius,massRadius,massHeight,64),new T.MeshStandardMaterial({color:'#b49b65',roughness:.55,metalness:.65}));object.castShadow=true;scene.add(object);
@@ -461,6 +560,7 @@ K.createSpringMeter=createSpringMeter;
   const h=$('view').clientHeight, aspect=camera.aspect;
   const span=Math.max(.31/Math.max(.6,1-130/h),.31/aspect);
   const pose={target:[0,0,0],dist:span/(2*Math.tan(camera.fov*Math.PI/360)),yaw:0,pitch:0};
+  if(!context){$('front').textContent='重置视图';view='front';}
   if(view==='initial')pose.pitch=.075;
   if(view==='angle'){pose.yaw=.48;pose.pitch=.27;}
   nav.setPose(pose);viewFit=view;
@@ -527,7 +627,7 @@ K.createSpringMeter=createSpringMeter;
  function overview(){const pose=K.fitPose({target:[.16,.31,0],size:[.57,.65,.2],yaw:.42,pitch:.16,fov:camera.fov,aspect:camera.aspect});pose.dist/=1.2;return pose;}
  function meterPose(){return K.fitPose({target:[.2,meter.group.position.y+.01,0],size:[.075,.23,.04],yaw:.05,pitch:.015,fov:camera.fov,aspect:camera.aspect,fill:.85});}
  function cupPose(){return K.fitPose({target:[.2,.095,0],size:[.16,.2,.16],yaw:.6,pitch:.32,fov:camera.fov,aspect:camera.aspect});}
- const nav=K.createNavigation({element:$('view'),pose:overview(),fov:camera.fov,minDistance:.04,maxDistance:4,apply:project,grab:grabCup,onManual(){viewFit=null;tour=false;$('auto').setAttribute('aria-pressed','false');}});
+ const nav=K.createNavigation({element:$('view'),pose:overview(),fov:camera.fov,minDistance:.04,maxDistance:4,apply:project,frontOnly:!context,grab:grabCup,onManual(){viewFit=null;tour=false;$('auto').setAttribute('aria-pressed','false');}});
  const shots=[{at:0,pose:overview},{at:.2,pose:meterPose},{at:.38,pose:meterPose},{at:.52,pose:cupPose},{at:.65,pose:cupPose},{at:.83,pose:()=>({...overview(),yaw:-.65})},{at:1,pose:overview}];
  function resize(){const c=$('view');const ratio=Math.min(window.devicePixelRatio,2);if(renderer.getPixelRatio()!==ratio)renderer.setPixelRatio(ratio);renderer.setSize(c.clientWidth,c.clientHeight,false);camera.aspect=c.clientWidth/Math.max(1,c.clientHeight);camera.updateProjectionMatrix();if(mode==="direction")fitDirection(viewFit||"front");}const observer=new ResizeObserver(resize);observer.observe($('stage'));resize();sync();nav.setPose(overview());
  $('home').onclick=()=>nav.setPose(overview());$('closeup').onclick=()=>detail.toggle();$('auto').onclick=()=>{tour=!tour;tourTime=0;$('auto').setAttribute('aria-pressed',String(tour));if(tour)nav.follow(overview(),{jump:true});else nav.stop();};$('cut').onclick=()=>{cut=!cut;meter.setCutaway(cut);$('cut').setAttribute('aria-pressed',String(cut));};document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));$('lower').oninput=e=>{lowering=Number(e.target.value);sync();};$('lift').oninput=e=>{lift=Number(e.target.value);sync();};
