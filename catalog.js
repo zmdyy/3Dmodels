@@ -845,12 +845,14 @@ window.MODEL_CATALOG = [
   {
     "id": "buoyancy-measurement",
     "title": "浮力的测量",
-    "subtitle": "空气中称重 · 浸入液体 · 弹簧测力计精细读数",
+    "subtitle": "空气中称重 · 浸入液体 · 浮力的方向",
     "category": "力学实验",
-    "summary": "同一套铁架台、弹簧测力计与玻璃容器完成空气中称重和浸入液体两种实验。重物初始放在地面，拖动滑块提升重物；浸入液体时连续观察示数变化与浮力。包含精细SVG读数窗、可缩放视角与一屏布局，完整单文件离线运行。",
+    "summary": "用弹簧测力计比较重物在空气中和浸入液体时的示数。将浸没的乒乓球用细线系在杯底，左右倾斜容器，观察细线与水面的方向。可切换正视、斜视，按需显示浮力箭头。",
     "tags": [
       "浮力",
       "浮力的测量",
+      "浮力的方向",
+      "乒乓球",
       "弹簧测力计",
       "空气中称重",
       "称重法",
@@ -863,7 +865,7 @@ window.MODEL_CATALOG = [
       "SVG",
       "离线"
     ],
-    "path": "models/buoyancy-measurement.html?v=20261128-v4-vector",
+    "path": "models/buoyancy-measurement.html?v=20261212-direction",
     "cover": "assets/covers/buoyancy-measurement-scene.jpg?v=20261128-vector-v4",
     "symbol": "浮",
     "accent": "blue"
