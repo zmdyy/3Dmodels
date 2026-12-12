@@ -29,7 +29,55 @@ const rider=new THREE.Group();beam.add(rider);box(rider,9,23,5,4.5,-6,35.5,'gold
 const lower=new THREE.Group();lower.position.set(0,65,-8);scene.add(lower);box(lower,256,6,10,0,0,0,'blue');cyl(fixed,6,8,0,65,-8,'steel').rotation.x=Math.PI/2;
 const pans=[],weights=[],moving=[];for(let s of [-1,1]){let p=new THREE.Group();scene.add(p);pans.push(p);box(p,8,57,10,0,-28.5,0,'blue');for(let y of [0,-57]){let axle=cyl(p,5,22,0,y,0,'steel');axle.rotation.x=Math.PI/2}bar(p,[-24,32,0],[0,0,0],6,10,'blue');bar(p,[24,32,0],[0,0,0],6,10,'blue');box(p,54,5,15,0,32,0,'blue');cyl(p,5,16,0,42,0,'steel');let profile=[new THREE.Vector2(0,0),new THREE.Vector2(64,0),new THREE.Vector2(68,3),new THREE.Vector2(69,11),new THREE.Vector2(67,11),new THREE.Vector2(66,4),new THREE.Vector2(0,4)];mesh(new THREE.LatheGeometry(profile,80),'dark',p,0,50,0);let rim=mesh(new THREE.TorusGeometry(68,1.1,10,80),'steel',p,0,61,0);rim.rotation.x=Math.PI/2;moving.push(p)}
 const object=new THREE.Group();pans[0].add(object);box(object,42,18,38,-10,63,0,'cream');box(object,28,18,38,25,63,0,'paint');
-const values=[100,50,20,20,10,5,2,1];function weight(p,v,x,y,z){let g=new THREE.Group();g.position.set(x,y,z);p.add(g);let r=5+Math.sqrt(v)*.7,h=6+Math.sqrt(v);cyl(g,r,h,0,h/2,0,'steel');cyl(g,r*.45,3,0,h+1.5,0,'steel');cyl(g,r*.85,3,0,h+4.5,0,'steel');label(g,String(v),r*1.5,5,0,h/2,r+.2,'transparent','#354341');return g}values.forEach((v,i)=>weights.push(weight(pans[1],v,-25+(i%3)*24,54,-24+Math.floor(i/3)*24)));
+const values=[100,50,20,20,10,5,2,1];
+const weightMarkings=new Map();
+function weightMarking(value){
+ if(weightMarkings.has(value))return weightMarkings.get(value);
+ const canvas=document.createElement('canvas');
+ canvas.width=384;
+ canvas.height=224;
+ const ctx=canvas.getContext('2d');
+ ctx.fillStyle='#fff8e4';
+ ctx.fillRect(0,0,canvas.width,canvas.height);
+ ctx.fillStyle='#17262b';
+ ctx.textBaseline='alphabetic';
+ const font='900 158px Arial, sans-serif';
+ ctx.font=font;
+ const digits=String(value),numberWidth=ctx.measureText(digits).width;
+ ctx.font='700 82px Arial, sans-serif';
+ const gap=7,total=numberWidth+gap+ctx.measureText('g').width;
+ ctx.translate(canvas.width/2,162);
+ ctx.scale(Math.min(1,310/total),1);
+ ctx.font=font;
+ ctx.fillText(digits,-total/2,0);
+ ctx.font='700 82px Arial, sans-serif';
+ ctx.fillText('g',-total/2+numberWidth+gap,0);
+ const texture=new THREE.CanvasTexture(canvas);
+ texture.colorSpace=THREE.SRGBColorSpace;
+ texture.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+ const material=new THREE.MeshBasicMaterial({map:texture,toneMapped:false});
+ weightMarkings.set(value,material);
+ return material;
+}
+function weight(parent,value,x,y,z){
+ const group=new THREE.Group();
+ group.position.set(x,y,z);
+ parent.add(group);
+ const radius=5+Math.sqrt(value)*.7,height=6+Math.sqrt(value);
+ cyl(group,radius,height,0,height/2,0,'steel');
+ cyl(group,radius*.45,3,0,height+1.5,0,'steel');
+ cyl(group,radius*.85,3,0,height+4.5,0,'steel');
+ const marking=weightMarking(value);
+ const side=mesh(new THREE.CylinderGeometry(radius+.16,radius+.16,height*.79,40,1,true,-1.04,2.08),marking,group,0,height/2,0);
+ const top=mesh(new THREE.CircleGeometry(radius*.77,48),marking,group,0,height+6.04,0);
+ top.rotation.x=-Math.PI/2;
+ for(const label of [side,top]){
+  label.castShadow=false;
+  label.receiveShadow=false;
+ }
+ return group;
+}
+values.forEach((v,i)=>weights.push(weight(pans[1],v,-25+(i%3)*24,54,-24+Math.floor(i/3)*24)));
 const chest=new THREE.Group();chest.position.set(300,0,0);scene.add(chest);box(chest,132,7,90,0,4,0,'wood');for(let z of [-42,42])box(chest,132,27,6,0,21,z,'wood');for(let x of [-63,63])box(chest,6,27,78,x,21,0,'wood');box(chest,120,4,76,0,31,0,'dark');let lid=new THREE.Group();lid.position.set(0,35,-43);lid.rotation.x=-.17;chest.add(lid);box(lid,132,83,6,0,40,0,'wood');box(lid,116,67,2,0,40,4,'gold');const storedWeights=values.map((value,index)=>{
  const x=-44+(index%4)*29,z=index<4?-17:15;
  cyl(chest,5.7+Math.sqrt(value)*.7,.8,x,33.4,z,'black');
@@ -37,7 +85,7 @@ const chest=new THREE.Group();chest.position.set(300,0,0);scene.add(chest);box(c
 });for(let x of [-40,40]){let h=cyl(chest,3,22,x,35,-41,'steel');h.rotation.z=Math.PI/2}for(let z of [29,34])bar(chest,[-48,35,z],[46,35,z+2],2,2,'steel');box(chest,6,12,3,0,20,47,'steel');
 // Broad studio windows create real reflections on the polished weights.
 const ec=document.createElement('canvas');ec.width=1024;ec.height=512;const ex=ec.getContext('2d');let eg=ex.createLinearGradient(0,0,0,512);eg.addColorStop(0,'#cbd7e2');eg.addColorStop(.45,'#ffffff');eg.addColorStop(.55,'#606f7d');eg.addColorStop(1,'#ccd3d5');ex.fillStyle=eg;ex.fillRect(0,0,1024,512);for(let i=0;i<8;i++){ex.fillStyle=i%2?'#f7fbff':'#28323e';ex.fillRect(i*128+16,100,25,270)}const et=new THREE.CanvasTexture(ec);et.mapping=THREE.EquirectangularReflectionMapping;et.colorSpace=THREE.SRGBColorSpace;const pm=new THREE.PMREMGenerator(renderer);const weightEnv=pm.fromEquirectangular(et).texture;pm.dispose();et.dispose();
-const redPointer=new THREE.MeshStandardMaterial({color:0xc92320,roughness:.38,metalness:.15});const brightWeight=new THREE.MeshStandardMaterial({color:0xe3e9ef,roughness:.105,metalness:1,envMap:weightEnv,envMapIntensity:1.2});weights.forEach(g=>g.traverse(o=>{if(o.isMesh&&o.geometry.type==='CylinderGeometry')o.material=brightWeight}));chest.traverse(o=>{if(o.isMesh&&o.geometry.type==='CylinderGeometry'&&o.material===mats.steel)o.material=brightWeight});const pointer=new THREE.Group();beam.add(pointer);bar(pointer,[0,9,7],[0,125,7],1.4,1.7,'steel');let tip=mesh(new THREE.ConeGeometry(2,9,3),'dark',pointer,0,125,7);pointer.traverse(o=>{if(o.isMesh)o.material=redPointer});let dial=new THREE.Group();dial.position.set(0,246,-10);fixed.add(dial);box(dial,43,25,3,0,0,0,'gold');for(let i=-6;i<=6;i++)box(dial,.5,i===0?14:10,.6,i*2.8,0,2,'black');bar(fixed,[-14,108,-38],[-12,243,-20],5,8,'blue');bar(fixed,[-12,243,-20],[0,246,-13],5,6,'blue');
+const redPointer=new THREE.MeshStandardMaterial({color:0xc92320,roughness:.38,metalness:.15});const brightWeight=new THREE.MeshStandardMaterial({color:0xe3e9ef,roughness:.105,metalness:1,envMap:weightEnv,envMapIntensity:1.2});weights.forEach(g=>g.traverse(o=>{if(o.isMesh&&o.material===mats.steel&&o.geometry.type==='CylinderGeometry')o.material=brightWeight}));chest.traverse(o=>{if(o.isMesh&&o.geometry.type==='CylinderGeometry'&&o.material===mats.steel)o.material=brightWeight});const pointer=new THREE.Group();beam.add(pointer);bar(pointer,[0,9,7],[0,125,7],1.4,1.7,'steel');let tip=mesh(new THREE.ConeGeometry(2,9,3),'dark',pointer,0,125,7);pointer.traverse(o=>{if(o.isMesh)o.material=redPointer});let dial=new THREE.Group();dial.position.set(0,246,-10);fixed.add(dial);box(dial,43,25,3,0,0,0,'gold');for(let i=-6;i<=6;i++)box(dial,.5,i===0?14:10,.6,i*2.8,0,2,'black');bar(fixed,[-14,108,-38],[-12,243,-20],5,8,'blue');bar(fixed,[-12,243,-20],[0,246,-13],5,6,'blue');
 const ground=mesh(new THREE.PlaneGeometry(2400,2400),new THREE.MeshStandardMaterial({color:0xeaf0e9,roughness:1}),scene,0,-3,0);ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;
 const tongs=new THREE.Group();scene.add(tongs);tongs.visible=false;for(let side of [-1,1])bar(tongs,[side*2,0,0],[side*7,65,0],1.5,3,'steel');box(tongs,14,4,4,0,65,0,'steel');let sidebarRiderDrag=false,tongUntil=0,transfer=null;
 const transferTongs=new THREE.Group();
