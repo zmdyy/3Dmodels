@@ -98,6 +98,39 @@ input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:5px;
 .retina-observation .annotation{font-size:25px;font-weight:700;paint-order:stroke;stroke:white;stroke-width:5px;stroke-linejoin:round}
 .retina-observation .annotation-note{font-size:21px;font-weight:500}
 .retina-observation .annotation-line{fill:none;stroke-width:2.5;stroke-linejoin:round}
+/* Classroom control panel: readable touch targets, compact live feedback. */
+#controlPanel{padding:14px;width:328px;scrollbar-gutter:stable;color:#20354e}
+#controlPanel .grp{margin:0 0 12px;padding:0 0 12px;border-bottom:1px solid #e1e9f2}
+#controlPanel .lbl{font-size:16px;line-height:1.35;letter-spacing:0;color:#344b65;margin-bottom:7px;font-weight:750}
+#controlPanel .lbl b{font-size:16px;color:#185da9;font-variant-numeric:tabular-nums;text-align:right}
+#controlPanel .seg,#controlPanel .btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#controlPanel .three-cols{grid-template-columns:repeat(3,minmax(0,1fr))}
+#controlPanel .seg button,#controlPanel .btns button{min-height:44px;padding:7px 4px;font-size:16px;line-height:1.2;font-weight:750;white-space:normal;color:#253d59;border:1px solid #c7d5e5;background:#f7faff;border-radius:9px;touch-action:manipulation}
+#controlPanel .seg button.active,#controlPanel .btns button.active{color:#fff;background:#216bc8;border-color:#216bc8;box-shadow:0 2px 5px #216bc826}
+#controlPanel button:disabled{opacity:.42;cursor:not-allowed}
+#controlPanel .seg button:not(.active):not(:disabled):hover,#controlPanel .btns button:not(.active):not(:disabled):hover{background:#eaf2fc;border-color:#8bb2e1}
+#controlPanel input[type=range]{height:28px;margin:0;display:block;background:transparent;cursor:pointer}
+#controlPanel input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:4px;background:#d4e0ee}
+#controlPanel input[type=range]::-webkit-slider-thumb{width:22px;height:22px;margin-top:-8px;background:#216bc8}
+#controlPanel input[type=range]::-moz-range-track{height:6px;border-radius:4px;background:#d4e0ee}
+#controlPanel input[type=range]::-moz-range-thumb{width:22px;height:22px;border:0;border-radius:50%;background:#216bc8}
+#controlPanel .readout{gap:6px}
+#controlPanel .tile{padding:7px 9px;display:flex;align-items:center;justify-content:space-between;gap:4px}
+#controlPanel .tile small{font-size:14px;color:#415a73;margin:0;white-space:nowrap}
+#controlPanel .tile strong{font-size:16px;color:#20354e;white-space:nowrap}
+#controlPanel .status{font-size:16px;font-weight:750;line-height:1.4;padding:9px 10px}
+#controlPanel .lock-info,#controlPanel .live-note{font-size:14px;line-height:1.45;margin:7px 0 0;padding:6px 8px;border-radius:7px}
+#controlPanel .live-note{color:#315b83;background:#eef5fc}
+#controlPanel .live-note[hidden]{display:none}
+#controlPanel .panel-details{margin-top:8px;border:1px solid #d6e2ef;border-radius:9px;padding:0 10px;background:#f8fbff}
+#controlPanel .panel-details summary{font-size:15px;line-height:1.35;font-weight:700;color:#385775;cursor:pointer;padding:11px 0;touch-action:manipulation}
+#controlPanel .panel-details .note,#controlPanel .panel-details .legend span,#controlPanel .panel-details .sources{font-size:14px;line-height:1.55}
+#controlPanel .panel-details .legend{margin:5px 0 10px;padding:0;border:0}
+#controlPanel .panel-details canvas{margin:0 0 8px;display:block}
+#controlPanel .view-label{margin:10px 0 6px;font-size:15px;font-weight:750;color:#344b65}
+#controlPanel .view-grid button:last-child{grid-column:1/-1}
+#controlPanel .panel-close,#openPanel{font-size:16px;min-height:44px;font-weight:750}
+@media(max-width:820px){#controlPanel{width:min(328px,calc(100vw - 20px));right:10px}}
 </style>
 </head>
 <body>
@@ -133,8 +166,7 @@ input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:5px;
 <button id="openPanel">控制面板</button><aside class="panel" id="controlPanel"><button class="panel-close" id="closePanel">收起</button>
   <div class="grp eye-only">
     <div class="lbl">成像演示 <b id="scenarioText">正常调节</b></div>
-    <div class="seg"><button id="normalEyeBtn" class="active">正常调节</button><button id="myopiaBtn">像在前方 · 近视</button><button id="hyperopiaBtn">像在后方 · 远视</button></div>
-    <p class="note">近视、远视示例以固定等效屈光力偏差表示。绿色是理论清晰像，橙色是固定视网膜；主图的前后间距自适应放大，微小偏移也可分辨；面板保留实际毫米数值。</p>
+    <div class="seg three-cols"><button id="normalEyeBtn" class="active">正常调节</button><button id="myopiaBtn" title="像在视网膜前方">近视</button><button id="hyperopiaBtn" title="像在视网膜后方">远视</button></div>
   </div>
   <div class="grp">
     <div class="lbl">观察距离 <b id="distanceText">600 cm · 远处</b></div>
@@ -151,15 +183,32 @@ input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:5px;
       <button id="autoBtn" class="active">自动调焦</button>
       <button id="lockBtn">固定晶状体</button>
     </div>
-    <div class="note" style="margin-top:7px">在正常调节模式中，固定的是点击时的晶状体状态。先看远再固定并移近：像在视网膜后；先看近再固定并移远：像在视网膜前。</div><div id="lockInfo" class="lock-info"></div>
+    <div id="lockInfo" class="lock-info"></div>
   </div>
 
   <div class="grp eye-only">
     <div class="lbl">外加透镜矫正 <b id="correctionText">未加透镜</b></div>
-    <div class="seg"><button id="noCorrectionBtn" class="active">移除透镜</button><button id="concaveBtn">凹透镜</button><button id="convexBtn">凸透镜</button></div>
+    <div class="seg three-cols"><button id="noCorrectionBtn" class="active">移除透镜</button><button id="concaveBtn">凹透镜</button><button id="convexBtn">凸透镜</button></div>
     <div id="correctionControls" hidden><div class="lbl" style="margin-top:12px">透镜屈光度 <b id="powerText">0.00 D</b></div><input id="correctionRange" type="range" min="0" max="10" step="0.01" value="0"><div class="btns" style="margin-top:10px"><button id="matchCorrectionBtn">调至清晰</button><button id="compareCorrectionBtn">矫正前 / 后</button></div></div>
-    <p id="correctionNote" class="note">先选择前方或后方成像，再选透镜；也可手动调节，观察欠矫正、正确矫正与过矫正。</p>
+    <p id="correctionNote" class="live-note" hidden></p>
   </div>
+  <div class="grp eye-only">
+    <div class="lbl">成像结果</div>
+    <div id="focusStatus" class="status" aria-live="polite">像在视网膜上 · 清晰</div>
+  </div>
+
+  <div class="grp eye-only">
+    <div class="lbl">显示</div>
+    <div class="btns">
+      <button id="sectionBtn" class="active">半剖切</button>
+      <button id="rayBtn" class="active">光路</button>
+      <button id="labelBtn" class="active">结构标注</button>
+      <button id="imageBtn" class="active">理论成像</button>
+    </div><div class="view-label">观察视角</div><div class="btns view-grid">
+      <button id="resetViewBtn">默认视角</button><button id="sideViewBtn">成像侧视</button><button id="imageFocusBtn">近看成像位置</button><button id="irisViewBtn">虹膜正视</button><button id="structureFocusBtn">近看调节结构</button>
+    </div>
+  </div>
+
   <div class="grp eye-only">
     <div class="lbl">当前调节状态</div>
     <div class="readout">
@@ -170,22 +219,10 @@ input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:5px;
     </div>
   </div>
 
-  <div class="grp eye-only">
-    <div class="lbl">成像结果</div>
-    <div id="focusStatus" class="status">焦点落在视网膜上，成像清晰。</div><canvas id="focusDiagram" width="600" height="270" aria-label="理论清晰像平面与固定视网膜像面的对照"></canvas><p class="note">主图中的唯一绿色箭头表示理论清晰像；蓝紫色括号固定标出视网膜接收区。视网膜后方的虚线是光路延长，真实视网膜上接收的是散开的光斑。</p>
-  </div>
-
-  <div class="grp eye-only">
-    <div class="lbl">显示</div>
-    <div class="btns">
-      <button id="sectionBtn" class="active">半剖切</button>
-      <button id="rayBtn" class="active">光路</button>
-      <button id="labelBtn" class="active">结构标注</button>
-      <button id="imageBtn" class="active">理论成像</button>
-      <button id="resetViewBtn">默认视角</button><button id="sideViewBtn">成像侧视</button><button id="imageFocusBtn">近看成像位置</button><button id="irisViewBtn">虹膜正视</button><button id="structureFocusBtn">近看调节结构</button>
-    </div>
-  </div>
-
+  <details class="panel-details eye-only"><summary>2D 光路图</summary><canvas id="focusDiagram" width="600" height="270" aria-label="理论清晰像平面与固定视网膜像面的对照"></canvas></details>
+  <details class="panel-details eye-only"><summary>实验说明与图例</summary>
+  <p class="note">绿色箭头：理论清晰像；蓝紫色括号：视网膜接收区。视网膜后的虚线是光路延长线。</p>
+  <p class="note">固定晶状体后，移近物体可使像后移，移远可使像前移。近视、远视使用固定等效屈光力偏差模拟。</p>
   <div class="grp legend eye-only">
     <span><i class="dot ray"></i>玫红：入射与折射光线，箭头指向传播方向</span>
     <span><i class="dot lens"></i>浅蓝：晶状体</span>
@@ -195,7 +232,7 @@ input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:5px;
   </div>
 
 <div class="note">模型用于初中“眼睛的调节”教学，突出结构与因果关系；3D 距离与像的大小作显示压缩。光路采用角膜＋晶状体的等效透镜，视网膜像面取距等效透镜 17 mm；外加透镜距等效透镜 15 mm，使用两透镜近轴模型。前后位置差自适应放大（非等比例），透镜厚度与物距也作显示压缩；视角视图中物体与眼球的绘图尺寸也分别放大。</div>
-<div class="sources">参考：<a href="https://www.nei.nih.gov/learn-about-eye-health/healthy-vision/how-eyes-work" target="_blank" rel="noopener">NEI：眼睛如何工作</a> · <a href="https://www.ncbi.nlm.nih.gov/books/NBK11509/" target="_blank" rel="noopener">Webvision：视力与分辨率</a></div></aside>
+<div class="sources">参考：<a href="https://www.nei.nih.gov/learn-about-eye-health/healthy-vision/how-eyes-work" target="_blank" rel="noopener">NEI：眼睛如何工作</a> · <a href="https://www.ncbi.nlm.nih.gov/books/NBK11509/" target="_blank" rel="noopener">Webvision：视力与分辨率</a></div></details></aside>
 
 <div class="tip">拖拽旋转 · 滚轮缩放 · Shift + 拖拽平移 · 绿色箭头：理论清晰像 · 蓝紫色括号：视网膜接收区</div>
 
@@ -439,8 +476,8 @@ function drawFocusDiagram(o){const w=diagram.width,h=diagram.height;dc.clearRect
  dc.font='21px "Noto Sans CJK SC","Microsoft YaHei",sans-serif';dc.fillStyle='#54768c';dc.fillText('眼睛等效透镜',Math.max(15,lx-65),45);dc.fillStyle='#51469a';dc.fillText('视网膜',rx-40,45);if(state.correction!=='none'&&state.correctionEnabled){dc.fillStyle='#246d8d';dc.fillText(spectacleName(o.correctionPower),gx-35,Math.max(22,mapY(aperture)-8));}dc.fillStyle='#267858';dc.fillText('实际像距 '+o.vMM.toFixed(2)+' mm',24,245);dc.fillStyle='#86684c';dc.fillText('间距示意放大 · 视网膜 17 mm',298,245);}
 function applyEye(){
  dirty=true;const o=opticalState(),have=o.have,D=demandForDistance(state.distanceCm);
- distanceText.textContent=state.distanceCm+' cm · '+(state.distanceCm<=40?'近处':state.distanceCm>=550?'远处':'中距离');diopterText.textContent=D.toFixed(2)+' D';modeText.textContent=state.vision!=='normal'?'固定眼睛屈光状态':state.auto?'自动调焦':'固定晶状体';
- document.getElementById('lockInfo').style.display=state.auto?'none':'block';document.getElementById('lockInfo').textContent=state.vision!=='normal'?(state.vision==='myopia'?'近视示例：等效屈光力偏强，未矫正时像在前方。':'远视示例：等效屈光力偏弱，未矫正时像在后方。'):'固定在 '+state.lockDistance+' cm 时的晶状体状态。';
+ distanceText.textContent=state.distanceCm+' cm · '+(state.distanceCm<=40?'近处':state.distanceCm>=550?'远处':'中距离');diopterText.textContent=D.toFixed(2)+' D';modeText.textContent=state.vision!=='normal'?'固定屈光状态':state.auto?'自动调焦':'固定晶状体';
+ document.getElementById('lockInfo').style.display=state.auto||state.vision!=='normal'?'none':'block';document.getElementById('lockInfo').textContent='固定时距离：'+state.lockDistance+' cm';
  lens.scale.set(.37+.17*have,.93-.07*have,.93-.07*have);ciliaryRing.scale.set(1,1-.085*have,1-.085*have);rebuildZonules(have);updateStructureLeaders(have);lensText.textContent=have>.65?'较厚':have>.25?'中等':'较薄';ciliaryText.textContent=have>.65?'收缩':have>.25?'部分收缩':'放松';zonuleText.textContent=have>.65?'较松':have>.25?'中等':'较紧';
  const u=clamp((Math.log(state.distanceCm)-Math.log(25))/(Math.log(600)-Math.log(25)),0,1),objX=-4.4-3.25*u;objectArrow.position.set(objX,0,0);objectLabel.position.set(objX,OBJECT_HALF_HEIGHT+.45,.4);
  const focusX=o.focusX,topRay=traceDisplayRay(o,objX,OBJECT_HALF_HEIGHT,.18),imgY=topRay.targetY,imageScale=Math.abs(imgY)/IMAGE_HALF_HEIGHT;o.traceTopY=imgY;
@@ -451,7 +488,7 @@ function applyEye(){
  [-.25,.18].forEach(yy=>rayFrom(OBJECT_HALF_HEIGHT,yy,M.ray));[-.18,.25].forEach(yy=>rayFrom(-OBJECT_HALF_HEIGHT,yy,M.ray2));state.rayTrace=tracePoints;
  const gapPts=[new THREE.Vector3(focusX,1.06,.18),new THREE.Vector3(retinaX,1.06,.18)];for(const x of [focusX,retinaX])gapPts.push(new THREE.Vector3(x,.97,.18),new THREE.Vector3(x,1.15,.18));gapLine.geometry.dispose();gapLine.geometry=new THREE.BufferGeometry().setFromPoints(gapPts);gapLabel.position.set((focusX+retinaX)/2,1.32,.18);updateSpectacle();updateCorrectionUI(o);
  focusDot.position.set(focusX,imgY,.14);focusDot.material=Math.abs(o.deltaMM)<FOCUS_TOLERANCE_MM?M.focusGood:M.focusBad;focusDot.material.depthTest=false;focusDot.material.depthWrite=false;focusDot.visible=state.rays;drawFocusDiagram(o);
- if(Math.abs(o.deltaMM)<FOCUS_TOLERANCE_MM){focusStatus.className='status';focusStatus.textContent='理论清晰像与视网膜像面重合，正确聚焦。';}else if(o.deltaMM>0){focusStatus.className='status bad';focusStatus.textContent='理论清晰像在视网膜后 '+o.deltaMM.toFixed(2)+' mm；视网膜上的光斑散开。';}else{focusStatus.className='status warn';focusStatus.textContent='理论清晰像在视网膜前 '+(-o.deltaMM).toFixed(2)+' mm；光线会聚后又散开，落到视网膜。';}
+ if(Math.abs(o.deltaMM)<FOCUS_TOLERANCE_MM){focusStatus.className='status';focusStatus.textContent='像在视网膜上 · 清晰';}else if(o.deltaMM>0){focusStatus.className='status bad';focusStatus.textContent='像在视网膜后 '+o.deltaMM.toFixed(2)+' mm';}else{focusStatus.className='status warn';focusStatus.textContent='像在视网膜前 '+(-o.deltaMM).toFixed(2)+' mm';}
  rayG.visible=state.rays;imageG.visible=state.image;labelG.visible=state.labels;syncEyeVisibility();if(state.view==='angle')drawAngleView();
 }
 
@@ -469,7 +506,7 @@ document.getElementById('labelBtn').addEventListener('click',function(){state.la
 document.getElementById('imageBtn').addEventListener('click',function(){state.image=!state.image;this.classList.toggle('active',state.image);syncEyeVisibility();});
 
 function updateCorrectionUI(o){for(const [id,name] of [['normalEyeBtn','normal'],['myopiaBtn','myopia'],['hyperopiaBtn','hyperopia']])document.getElementById(id).classList.toggle('active',state.vision===name);document.getElementById('scenarioText').textContent=state.vision==='normal'?'正常调节':state.vision==='myopia'?'近视示例':'远视示例';for(const [id,name] of [['noCorrectionBtn','none'],['concaveBtn','concave'],['convexBtn','convex']])document.getElementById(id).classList.toggle('active',state.correction===name);document.getElementById('correctionControls').hidden=state.correction==='none';document.getElementById('correctionText').textContent=state.correction==='none'?'未加透镜':!state.correctionEnabled?'矫正前':Math.abs(o.correctionPower)<1e-9?'平光片 · 0.00 D':state.correction==='concave'?'凹透镜 · 发散':'凸透镜 · 会聚';document.getElementById('powerText').textContent=(o.correctionPower>0?'+':'')+o.correctionPower.toFixed(2)+' D';document.getElementById('correctionRange').value=state.correctionMagnitude;document.getElementById('compareCorrectionBtn').textContent=state.correctionEnabled?'看矫正前':'看矫正后';const req=o.requiredCorrectionPower;
- document.getElementById('correctionNote').textContent=(Math.abs(req)<.01?'目前已聚焦；外加透镜会改变成像位置。':('当前需'+(req<0?'凹透镜（发散）':'凸透镜（会聚）')+'，示例参考屈光度 '+(req>0?'+':'')+req.toFixed(2)+' D。')+(state.correction!=='none'&&Math.sign(req)!==(state.correction==='concave'?-1:1)?'所选透镜方向相反，会使偏差增大。':'拖动可比较欠矫正与过矫正。'))+(state.rayTrace?.some(r=>r.outsideAperture)?' 部分示意光线超出固定镜片口径，已省略；理论像距仍按光学模型计算。':'');document.getElementById('autoBtn').classList.toggle('active',state.auto);document.getElementById('autoBtn').textContent=state.vision==='normal'?'自动调焦':'返回正常调焦';document.getElementById('lockBtn').classList.toggle('active',!state.auto);document.getElementById('lockBtn').disabled=state.vision!=='normal';}
+ const note=document.getElementById('correctionNote'),messages=[];if(Math.abs(req)>=.01)messages.push('参考矫正：'+(req<0?'凹透镜 ':'凸透镜 +')+req.toFixed(2)+' D');if(state.correction!=='none'&&Math.abs(req)>=.01&&Math.sign(req)!==(state.correction==='concave'?-1:1))messages.push('透镜类型不匹配');if(state.rayTrace?.some(r=>r.outsideAperture))messages.push('超出口径的光线已省略');note.textContent=messages.join(' · ');note.hidden=!messages.length;document.getElementById('autoBtn').classList.toggle('active',state.auto);document.getElementById('autoBtn').textContent=state.vision==='normal'?'自动调焦':'返回正常调焦';document.getElementById('lockBtn').classList.toggle('active',!state.auto);document.getElementById('lockBtn').disabled=state.vision!=='normal';}
 function selectScenario(vision){leaveInspection();state.vision=vision;state.correction='none';state.correctionEnabled=true;state.correctionMagnitude=0;state.distanceCm=600;distanceRange.value=600;state.auto=vision==='normal';state.lockedAccom=0;state.lockDistance=600;state.section=true;document.getElementById('sectionBtn').classList.add('active');[M.sclera,M.choroid,M.retina,M.vitreous,M.cornea,M.iris,M.ciliary,M.zonule,pupilMaterial,receivingMaterial,receivingBorderMaterial].forEach(m=>applyClip(m,true));corneaSection.visible=true;state.image=true;state.rays=true;document.getElementById('imageBtn').classList.add('active');document.getElementById('rayBtn').classList.add('active');updatePresetState();view.theta=0;view.phi=Math.PI/2;view.dist=view.distTarget=16;view.target.set(-2,0,0);applyEye();}
 document.getElementById('normalEyeBtn').onclick=()=>selectScenario('normal');document.getElementById('myopiaBtn').onclick=()=>selectScenario('myopia');document.getElementById('hyperopiaBtn').onclick=()=>selectScenario('hyperopia');
 function selectCorrection(type){if(state.auto){state.lockedAccom=currentAccom();state.lockDistance=state.distanceCm;state.auto=false;}state.correction=type;state.correctionEnabled=true;state.correctionMagnitude=type==='none'?0:Math.abs(requiredCorrectionPower());applyEye();}
