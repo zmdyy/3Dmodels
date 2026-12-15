@@ -335,12 +335,14 @@ label('视网膜','#c45d28',.30,[1.66,1.74,.72]);
 label('玻璃体','#4b8ca4',.28,[.70,-1.72,.72]);
 label('视神经','#aa7c31',.28,[3.18,-1.83,.72]);
 
+// Object and image arrows are centred on the shared optical axis (y=0).
+const OBJECT_HALF_HEIGHT=1.085, IMAGE_HALF_HEIGHT=.49;
 // object arrow
 function makeArrowObject(){
   const g=new THREE.Group();objectG.add(g);
-  put(g,new THREE.BoxGeometry(.10,1.52,.10),M.object,[0,.32,0]);
-  put(g,new THREE.ConeGeometry(.34,.62,24),M.object,[0,1.36,0]);
-  put(g,new THREE.BoxGeometry(.66,.10,.34),M.object,[0,-.45,0]);
+  put(g,new THREE.BoxGeometry(.10,1.52,.10),M.object,[0,-.265,0]);
+  put(g,new THREE.ConeGeometry(.34,.62,24),M.object,[0,.775,0]);
+  put(g,new THREE.BoxGeometry(.66,.10,.34),M.object,[0,-1.035,0]);
   return g;
 }
 const objectArrow=makeArrowObject();
@@ -352,8 +354,8 @@ const objectLabel=label('物体','#335f87',.28,[-5.15,2.12,.65]);
 // inverted image arrow near retina
 function makeImageArrow(){
   const g=new THREE.Group();imageG.add(g);
-  put(g,new THREE.BoxGeometry(.045,.72,.045),M.image,[0,-.14,0]);
-  put(g,new THREE.ConeGeometry(.15,.28,20),M.image,[0,-.62,0],[0,0,Math.PI]);
+  put(g,new THREE.BoxGeometry(.045,.72,.045),M.image,[0,.13,0]);
+  put(g,new THREE.ConeGeometry(.15,.28,20),M.image,[0,-.35,0],[0,0,Math.PI]);
   return g;
 }
 const imageArrow=makeImageArrow();imageArrow.position.set(2.14,0,0);imageArrow.scale.set(.60,.60,.60);
@@ -431,22 +433,22 @@ function traceDisplayRay(o,objX,sourceY,eyeY){const ex=-.92,U=ex-objX,d=ex-spect
  const glassY=withLens?(eyeY+d*sourceY/(U-d))/(1+d/(U-d)-d*p):sourceY+(eyeY-sourceY)*(U-d)/U,slopeIn=withLens?(glassY-sourceY)/(U-d)-p*glassY:(eyeY-sourceY)/U,slopeOut=slopeIn-P*eyeY,targetY=eyeY+slopeOut*V,retinaY=eyeY+slopeOut*(retinaX-ex),points=[new THREE.Vector3(objX,sourceY,0)];if(withLens)points.push(new THREE.Vector3(spectacleX,glassY,0));points.push(new THREE.Vector3(ex,eyeY,0));if(o.focusX<=retinaX)points.push(new THREE.Vector3(o.focusX,targetY,0));points.push(new THREE.Vector3(retinaX,retinaY,0));return {points,targetY,retinaY,glassY,slopeIn,slopeOut};}
 function drawFocusDiagram(o){const w=diagram.width,h=diagram.height;dc.clearRect(0,0,w,h);dc.fillStyle='#fff';dc.fillRect(0,0,w,h);const objX=objectArrow.position.x,minX=objX-.3,maxX=Math.max(o.focusX,retinaX)+.7,mapX=x=>25+(x-minX)/(maxX-minX)*550,aperture=spectacleRadius(),yScale=state.correction!=='none'&&state.correctionEnabled?Math.min(50,78/aperture):50,mapY=y=>135-y*yScale,rx=mapX(retinaX),fx=mapX(o.focusX),lx=mapX(-.92),gx=mapX(spectacleX);
  dc.strokeStyle='#b4c1d1';dc.lineWidth=1;dc.beginPath();dc.moveTo(20,135);dc.lineTo(580,135);dc.stroke();
- for(const yy of [-.25,0,.25]){const r=traceDisplayRay(o,objX,1.67,yy);if(!rayWithinSpectacle(r))continue;dc.strokeStyle='#d50072';dc.lineWidth=3;dc.setLineDash([]);dc.beginPath();r.points.forEach((p,i)=>i?dc.lineTo(mapX(p.x),mapY(p.y)):dc.moveTo(mapX(p.x),mapY(p.y)));dc.stroke();if(o.focusX>retinaX){dc.setLineDash([5,5]);dc.beginPath();dc.moveTo(rx,mapY(r.retinaY));dc.lineTo(fx,mapY(r.targetY));dc.stroke();}dc.setLineDash([]);}
+ for(const yy of [-.25,0,.25]){const r=traceDisplayRay(o,objX,OBJECT_HALF_HEIGHT,yy);if(!rayWithinSpectacle(r))continue;dc.strokeStyle='#d50072';dc.lineWidth=3;dc.setLineDash([]);dc.beginPath();r.points.forEach((p,i)=>i?dc.lineTo(mapX(p.x),mapY(p.y)):dc.moveTo(mapX(p.x),mapY(p.y)));dc.stroke();if(o.focusX>retinaX){dc.setLineDash([5,5]);dc.beginPath();dc.moveTo(rx,mapY(r.retinaY));dc.lineTo(fx,mapY(r.targetY));dc.stroke();}dc.setLineDash([]);}
  dc.fillStyle='#90d7eb';dc.beginPath();dc.ellipse(lx,135,9,.74*yScale,0,0,Math.PI*2);dc.fill();if(state.correction!=='none'&&state.correctionEnabled){dc.fillStyle='#aadbea';dc.strokeStyle='#2883a5';dc.lineWidth=2;dc.beginPath();const bend=spectacleBulge(o.correctionPower)/.24*12,edge=4,top=mapY(aperture),bottom=mapY(-aperture);if(state.correction==='convex'){dc.moveTo(gx-edge,top);dc.quadraticCurveTo(gx-edge-2*bend,135,gx-edge,bottom);dc.lineTo(gx+edge,bottom);dc.quadraticCurveTo(gx+edge+2*bend,135,gx+edge,top);}else{dc.moveTo(gx-edge-bend,top);dc.quadraticCurveTo(gx-edge+bend,135,gx-edge-bend,bottom);dc.lineTo(gx+edge+bend,bottom);dc.quadraticCurveTo(gx+edge-bend,135,gx+edge+bend,top);}dc.closePath();dc.fill();dc.stroke();}
- dc.strokeStyle='#51469a';dc.lineWidth=4;dc.beginPath();dc.moveTo(rx-10,65);dc.lineTo(rx,65);dc.lineTo(rx,206);dc.lineTo(rx-10,206);dc.stroke();dc.strokeStyle='#008264';dc.lineWidth=4;const iy=mapY(o.traceTopY);dc.beginPath();dc.moveTo(fx,135);dc.lineTo(fx,iy);dc.lineTo(fx-7,iy-9);dc.moveTo(fx,iy);dc.lineTo(fx+7,iy-9);dc.stroke();
+ dc.strokeStyle='#51469a';dc.lineWidth=4;dc.beginPath();dc.moveTo(rx-10,65);dc.lineTo(rx,65);dc.lineTo(rx,206);dc.lineTo(rx-10,206);dc.stroke();dc.strokeStyle='#008264';dc.lineWidth=4;const iy=mapY(o.traceTopY);dc.beginPath();dc.moveTo(fx,mapY(-o.traceTopY));dc.lineTo(fx,iy);dc.lineTo(fx-7,iy-9);dc.moveTo(fx,iy);dc.lineTo(fx+7,iy-9);dc.stroke();
  dc.font='21px "Noto Sans CJK SC","Microsoft YaHei",sans-serif';dc.fillStyle='#54768c';dc.fillText('眼睛等效透镜',Math.max(15,lx-65),45);dc.fillStyle='#51469a';dc.fillText('视网膜',rx-40,45);if(state.correction!=='none'&&state.correctionEnabled){dc.fillStyle='#246d8d';dc.fillText(spectacleName(o.correctionPower),gx-35,Math.max(22,mapY(aperture)-8));}dc.fillStyle='#267858';dc.fillText('实际像距 '+o.vMM.toFixed(2)+' mm',24,245);dc.fillStyle='#86684c';dc.fillText('间距示意放大 · 视网膜 17 mm',298,245);}
 function applyEye(){
  dirty=true;const o=opticalState(),have=o.have,D=demandForDistance(state.distanceCm);
  distanceText.textContent=state.distanceCm+' cm · '+(state.distanceCm<=40?'近处':state.distanceCm>=550?'远处':'中距离');diopterText.textContent=D.toFixed(2)+' D';modeText.textContent=state.vision!=='normal'?'固定眼睛屈光状态':state.auto?'自动调焦':'固定晶状体';
  document.getElementById('lockInfo').style.display=state.auto?'none':'block';document.getElementById('lockInfo').textContent=state.vision!=='normal'?(state.vision==='myopia'?'近视示例：等效屈光力偏强，未矫正时像在前方。':'远视示例：等效屈光力偏弱，未矫正时像在后方。'):'固定在 '+state.lockDistance+' cm 时的晶状体状态。';
  lens.scale.set(.37+.17*have,.93-.07*have,.93-.07*have);ciliaryRing.scale.set(1,1-.085*have,1-.085*have);rebuildZonules(have);updateStructureLeaders(have);lensText.textContent=have>.65?'较厚':have>.25?'中等':'较薄';ciliaryText.textContent=have>.65?'收缩':have>.25?'部分收缩':'放松';zonuleText.textContent=have>.65?'较松':have>.25?'中等':'较紧';
- const u=clamp((Math.log(state.distanceCm)-Math.log(25))/(Math.log(600)-Math.log(25)),0,1),objX=-4.4-3.25*u;objectArrow.position.set(objX,0,0);objectLabel.position.set(objX,2.12,.4);
- const focusX=o.focusX,topRay=traceDisplayRay(o,objX,1.67,.18),imgY=topRay.targetY,imageScale=Math.abs(imgY)/.76;o.traceTopY=imgY;
- imageArrow.position.set(focusX,0,.14);imageArrow.scale.set(imageScale,imageScale,imageScale);imageLabel.position.set(focusX+.15,-.99,.18);imageLabel.visible=state.labels&&state.image;focusPlaneLine.position.x=focusX;focusPlaneLine.visible=state.image;
+ const u=clamp((Math.log(state.distanceCm)-Math.log(25))/(Math.log(600)-Math.log(25)),0,1),objX=-4.4-3.25*u;objectArrow.position.set(objX,0,0);objectLabel.position.set(objX,OBJECT_HALF_HEIGHT+.45,.4);
+ const focusX=o.focusX,topRay=traceDisplayRay(o,objX,OBJECT_HALF_HEIGHT,.18),imgY=topRay.targetY,imageScale=Math.abs(imgY)/IMAGE_HALF_HEIGHT;o.traceTopY=imgY;
+ imageArrow.position.set(focusX,0,.14);imageArrow.scale.set(imageScale,imageScale,imageScale);imageLabel.position.set(focusX+.15,Math.min(-.99,imgY-.25),.18);imageLabel.visible=state.labels&&state.image;focusPlaneLine.position.x=focusX;focusPlaneLine.visible=state.image;
  imageArrow.visible=state.image;M.image.opacity=1;
  clearRays();const tracePoints=[];
  function rayFrom(sourceY,yy,mat){const r=traceDisplayRay(o,objX,sourceY,yy);tracePoints.push({sourceY,eyeY:yy,targetY:r.targetY,retinaY:r.retinaY,glassY:r.glassY,slopeIn:r.slopeIn,slopeOut:r.slopeOut,outsideAperture:!rayWithinSpectacle(r)});if(!rayWithinSpectacle(r))return;addRay(r.points,mat);if(focusX>retinaX){const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(retinaX,r.retinaY,.075),new THREE.Vector3(focusX,r.targetY,.075)]),M.rayDash);line.computeLineDistances();line.renderOrder=32;rayG.add(line);}}
- [-.25,.18].forEach(yy=>rayFrom(1.67,yy,M.ray));[-.18,.25].forEach(yy=>rayFrom(-.49,yy,M.ray2));state.rayTrace=tracePoints;
+ [-.25,.18].forEach(yy=>rayFrom(OBJECT_HALF_HEIGHT,yy,M.ray));[-.18,.25].forEach(yy=>rayFrom(-OBJECT_HALF_HEIGHT,yy,M.ray2));state.rayTrace=tracePoints;
  const gapPts=[new THREE.Vector3(focusX,1.06,.18),new THREE.Vector3(retinaX,1.06,.18)];for(const x of [focusX,retinaX])gapPts.push(new THREE.Vector3(x,.97,.18),new THREE.Vector3(x,1.15,.18));gapLine.geometry.dispose();gapLine.geometry=new THREE.BufferGeometry().setFromPoints(gapPts);gapLabel.position.set((focusX+retinaX)/2,1.32,.18);updateSpectacle();updateCorrectionUI(o);
  focusDot.position.set(focusX,imgY,.14);focusDot.material=Math.abs(o.deltaMM)<FOCUS_TOLERANCE_MM?M.focusGood:M.focusBad;focusDot.material.depthTest=false;focusDot.material.depthWrite=false;focusDot.visible=state.rays;drawFocusDiagram(o);
  if(Math.abs(o.deltaMM)<FOCUS_TOLERANCE_MM){focusStatus.className='status';focusStatus.textContent='理论清晰像与视网膜像面重合，正确聚焦。';}else if(o.deltaMM>0){focusStatus.className='status bad';focusStatus.textContent='理论清晰像在视网膜后 '+o.deltaMM.toFixed(2)+' mm；视网膜上的光斑散开。';}else{focusStatus.className='status warn';focusStatus.textContent='理论清晰像在视网膜前 '+(-o.deltaMM).toFixed(2)+' mm；光线会聚后又散开，落到视网膜。';}
