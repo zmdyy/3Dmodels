@@ -127,14 +127,21 @@ input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:5px;
 #controlPanel .panel-details .note,#controlPanel .panel-details .legend span,#controlPanel .panel-details .sources{font-size:14px;line-height:1.55}
 #controlPanel .panel-details .legend{margin:5px 0 10px;padding:0;border:0}
 #controlPanel .panel-details canvas{margin:0 0 8px;display:block}
-#controlPanel .view-label{margin:10px 0 6px;font-size:15px;font-weight:750;color:#344b65}
-#controlPanel .view-grid button:last-child{grid-column:1/-1}
+/* View presets sit above the 3D scene, not inside the scrolling controls. */
+.eye-view-toolbar{position:absolute;top:100px;right:18px;left:200px;z-index:8;display:flex;justify-content:flex-end;align-items:center;gap:7px;flex-wrap:wrap;pointer-events:none}
+.embedded .eye-view-toolbar{top:14px}
+.eye-view-toolbar button{pointer-events:auto;min-height:44px;padding:8px 13px;border:1px solid #c7d5e5;border-radius:9px;background:#f7faff;color:#253d59;font:inherit;font-size:16px;font-weight:750;line-height:1.2;white-space:nowrap;cursor:pointer;touch-action:manipulation}
+.eye-view-toolbar button:hover{background:#eaf2fc;border-color:#8bb2e1}
+.eye-view-toolbar button:active{color:#fff;background:#216bc8;border-color:#216bc8}
+.angle-page .eye-view-toolbar{display:none}
+@media(max-width:1200px){.eye-view-toolbar{left:18px;top:154px;justify-content:flex-end}.embedded .eye-view-toolbar{top:66px}}
+@media(max-width:820px){.eye-view-toolbar{left:12px;right:12px;top:162px;justify-content:flex-start;gap:5px}.embedded .eye-view-toolbar{top:66px}.eye-view-toolbar button{padding:7px 9px;font-size:15px;min-height:44px}}
 #controlPanel .panel-close,#openPanel{font-size:16px;min-height:44px;font-weight:750}
 @media(max-width:820px){#controlPanel{width:min(328px,calc(100vw - 20px));right:10px}}
 </style>
 </head>
 <body>
-<div id="stage"><canvas id="scene"></canvas><nav class="view-tabs" aria-label="教学视图"><button id="eyeViewBtn" class="active">3D 调焦</button><button id="angleViewBtn">视角</button></nav>
+<div id="stage"><canvas id="scene"></canvas><nav class="view-tabs" aria-label="教学视图"><button id="eyeViewBtn" class="active">3D 调焦</button><button id="angleViewBtn">视角</button></nav><nav class="eye-view-toolbar" aria-label="观察视角"><button id="resetViewBtn">默认视角</button><button id="sideViewBtn">成像侧视</button><button id="imageFocusBtn">近看成像位置</button><button id="irisViewBtn">虹膜正视</button><button id="structureFocusBtn">近看调节结构</button></nav>
 <div class="angle-controls"><label class="distance-control">当前距离 <input id="angleDistance" type="range" min="25" max="600" step="5" value="600" aria-label="当前观察距离"><output id="angleDistanceText" for="angleDistance">600 cm</output></label><label class="height-control">物体高度 <input id="angleHeight" type="number" min="2" max="14" step="1" value="10" inputmode="numeric"> cm</label><div class="btns"><button id="gridBtn" class="active" aria-pressed="true">采样网格：开</button></div></div><section id="angleView" hidden><div class="angle-diagrams"><svg preserveAspectRatio="xMinYMid meet" id="nearAngleDiagram" class="angle-diagram" role="img" aria-label="近处25厘米物体的视角"></svg><svg preserveAspectRatio="xMinYMid meet" id="farAngleDiagram" class="angle-diagram" role="img" aria-label="当前距离物体的视角"></svg></div>
 <div class="angle-cards"><article class="angle-card"><h2>近处 · 25 cm</h2><div class="angle-images"><canvas id="nearRetina" width="512" height="512" hidden></canvas><svg id="nearRetinaAnnotated" class="retina-observation" viewBox="-8 0 778 552" role="img" aria-labelledby="nearRetinaTitle nearRetinaDesc">
 <title id="nearRetinaTitle">视网膜观察区与此时形成的像</title><desc id="nearRetinaDesc">大框表示视网膜观察区的展开示意，内部倒立的 E 表示此时在视网膜上形成的像。采样网格为放大示意。</desc>
@@ -204,8 +211,6 @@ input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:5px;
       <button id="rayBtn" class="active">光路</button>
       <button id="labelBtn" class="active">结构标注</button>
       <button id="imageBtn" class="active">理论成像</button>
-    </div><div class="view-label">观察视角</div><div class="btns view-grid">
-      <button id="resetViewBtn">默认视角</button><button id="sideViewBtn">成像侧视</button><button id="imageFocusBtn">近看成像位置</button><button id="irisViewBtn">虹膜正视</button><button id="structureFocusBtn">近看调节结构</button>
     </div>
   </div>
 
