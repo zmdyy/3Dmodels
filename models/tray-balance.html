@@ -1,6 +1,79 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>托盘天平 · 机构与称量</title><style>
 *{box-sizing:border-box}body{margin:0;font-family:Arial,'Microsoft YaHei',sans-serif;color:#263c3b;background:#edf2ef}header{height:62px;padding:14px 23px;background:#fafbf7;border-bottom:1px solid #ccd9d3;display:flex;align-items:center;justify-content:space-between}h1{font-size:21px;margin:0}header span{font-size:12px;color:#607672}main{display:grid;grid-template-columns:minmax(0,1fr) 300px;height:calc(100vh - 62px)}#stage{position:relative;min-width:0;overflow:hidden}canvas{display:block}aside{padding:16px;background:#fafbf7;overflow:auto;border-left:1px solid #ccd9d3}h2{font-size:15px;margin:12px 0}label{display:block;font-size:13px;margin:13px 0 6px}input[type=range]{width:100%;accent-color:#398574}button{background:#f4f6f1;border:1px solid #c3d1c8;border-radius:7px;padding:8px 9px;cursor:pointer;color:#244c45}button.active{background:#327b69;color:white}output{float:right;color:#28745e;font-weight:bold}.row{display:flex;gap:7px;margin:8px 0}.row button{flex:1}.weights{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}#status{font-size:20px;font-weight:bold;color:#267d64;margin:14px 0 5px}#eq{font-size:17px;font-variant-numeric:tabular-nums}.note{font-size:12px;line-height:1.65;color:#60746e}.toolbar{position:absolute;top:14px;left:14px;display:flex;gap:7px;flex-wrap:wrap}.hint{position:absolute;bottom:15px;left:20px;font-size:12px;color:#526f65}.badge{position:absolute;left:20px;bottom:43px;background:#fcfdf9e8;padding:10px 14px;border-radius:9px;max-width:440px;font-size:13px;line-height:1.6}.small{font-size:11px}details{margin-top:18px;font-size:12px;line-height:1.6}a{color:#28755f}@media(max-width:700px){main{grid-template-columns:1fr;grid-template-rows:60vh auto;height:auto}aside{border-left:0}header span{display:none}}
-button:disabled{opacity:.4;cursor:default}#nutPanel{border-radius:9px;background:#edf4ef}#nutPanel b{display:block;font-size:16px}#nutClose{width:100%}.prep-status{font-size:14px;margin-top:6px;color:#3b665c}#status{padding:10px 12px;background:#eaf2ec;border-radius:8px;font-size:18px}#eq{font-size:14px;line-height:1.5}h2{margin:10px 0}label{margin-top:10px}.row{margin:7px 0}aside{padding:12px}</style><header><h1>托盘天平 <small>· 机构与称量</small></h1><span>物左码右 · 先大后小 · 游码收尾</span></header><main><section id="stage"><div class="toolbar"><button data-view="all">全景</button><button data-view="front">正视读数</button><button data-view="joint">中央支点</button></div><div id="dialInset" hidden style="position:absolute;right:14px;top:14px;width:285px;background:#fffffff0;border:1px solid #c7d4cc;border-radius:10px;padding:9px;pointer-events:none"><div style="font-size:12px;text-align:center">分度盘 · 同步读数</div><svg viewBox="0 0 200 130" style="width:100%;display:block"><rect x="16" y="12" width="168" height="100" rx="3" fill="#d8c18a"/><g id="insetTicks" stroke="#343731" stroke-width="2"></g><g id="insetNeedle"><path d="M100 260V53" stroke="#c92320" stroke-width="3"/><path d="M100 42L95 60H105Z" fill="#c92320"/></g></svg><div style="font-size:11px;text-align:center;color:#64766e">随横梁实时变化</div></div></section><aside><section style="padding:10px;border:1px solid #bdcfc4;border-radius:9px"><h2>① 实验准备</h2><div class="row"><button id="prepRandom">随机出题</button><button id="prepDone">完成准备</button></div><div id="prepStatus" class="prep-status" aria-live="polite"></div></section><section id="nutPanel" hidden style="border:1px solid #bacfc4;padding:10px;margin-top:10px"><b id="nutTitle">平衡螺母</b><div class="row"><button id="nutLeft">向左旋 ←</button><button id="nutRight">向右旋 →</button></div><button id="nutClose">关闭</button></section><h2>② 称量操作</h2><label>待测物质量 <output id="massOut"></output></label><input id="mass" type="range" min="0" max="200" step=".1" value="132"><label>右盘砝码 <output id="weightOut"></output></label><div class="weights" id="weights"></div><div class="prep-status">点砝码盒里的砝码放到右盘，点右盘里的砝码放回盒中。</div><label>游码位置 <output id="riderOut"></output></label><input id="rider" type="range" min="0" max="5" step="any" value="2"><div class="row"><button id="minus">−0.2 g</button><button id="rzero">归零</button><button id="plus">＋0.2 g</button></div><div id="status"></div><div id="eq"></div><button id="finish" style="width:100%;margin-top:10px">完成配平，开始读数</button><section id="readingPanel" hidden><label>你的读数（g）</label><input id="reading" type="number" min="0" step="0.1" placeholder="砝码总质量＋游码示值" style="width:100%;padding:9px"><button id="reveal" style="width:100%;margin-top:8px">提交读数并揭示</button><div id="result" class="note" aria-live="polite"></div></section><div class="row"><button id="reset">重新准备</button><button id="example">放置物体</button></div></aside></main><script>console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
+button:disabled{opacity:.4;cursor:default}#nutPanel{border-radius:9px;background:#edf4ef}#nutPanel b{display:block;font-size:16px}#nutClose{width:100%}.prep-status{font-size:14px;margin-top:6px;color:#3b665c}#status{padding:10px 12px;background:#eaf2ec;border-radius:8px;font-size:18px}#eq{font-size:14px;line-height:1.5}h2{margin:10px 0}label{margin-top:10px}.row{margin:7px 0}aside{padding:12px}
+[hidden]{display:none!important}
+#labPanel{padding:18px 16px;background:#f7faf7;min-width:0}
+.lab-steps{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:3px;margin:0 0 14px;gap:3px;background:#e9f0eb;border-radius:11px}
+.lab-steps li{padding:8px 2px;text-align:center;border-radius:8px;font-size:14px;font-weight:700;color:#47635b;white-space:nowrap;line-height:1.3}
+.lab-steps li[aria-current=step]{background:#245d4d;color:#fff;box-shadow:0 2px 3px #17392b22}
+.lab-card{padding:12px;background:#fff;border:1px solid #cbd9d0;border-radius:10px;margin:0 0 10px}
+.lab-card h2{font-size:17px;margin:0 0 8px;color:#26473d}
+.lab-status{margin-bottom:11px}
+#labPanel #status{font-size:21px;margin:0 0 4px;padding:8px 11px;line-height:1.2;background:#e7f2ec;color:#15543f}
+#labPanel #status[data-deflected=true]{background:#ffefd9;color:#744914}
+#labPanel #eq{font-size:14px;line-height:1.5;color:#4a655b;padding:0 2px}
+#labPanel label{font-size:15px;font-weight:700;margin:0 0 7px}
+#labPanel button{font:inherit;font-size:14px;font-weight:650;min-height:39px;border-radius:7px;padding:7px 9px}
+#labPanel button:hover:not(:disabled){background:#e1eee6}
+#labPanel button:focus-visible,#labPanel input:focus-visible{outline:3px solid #76b7a2;outline-offset:2px}
+#labPanel .lab-primary,#labPanel .lab-primary:hover:not(:disabled){background:#245d4d;color:#fff;border-color:#245d4d;font-weight:750}
+#labPanel .lab-primary:disabled{opacity:1;background:#e2e9e5;border-color:#d4e0d8;color:#687770}
+#labPanel .lab-full{width:100%}
+#labPanel .lab-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:0}
+#labPanel .lab-three{grid-template-columns:repeat(3,minmax(0,1fr))}
+#labPanel #weights{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#labPanel #weights button{font-size:15px;min-height:39px}
+#labPanel #weights button.active{background:#28624f;color:#fff;border-color:#28624f}
+#labPanel input[type=range]{margin:0 0 7px;min-height:20px}
+#labPanel #reading{font:inherit;width:100%;border:1px solid #bacfc4;border-radius:7px;padding:9px;margin-bottom:8px}
+#labPanel #result{font-size:14px;line-height:1.5;margin:7px 0}
+#labPanel #nutPanel{background:#eaf3ee}
+#labPanel #prepStatus{margin:0;font-weight:650;font-size:15px;line-height:1.45}
+#labPanel #reset,#labPanel #readingBack,#labPanel #nutClose{margin-top:8px;font-size:14px;color:#285847}
+.lab-hint{margin:5px 0 0;font-size:13px;color:#47635b;line-height:1.35}
+@media(max-width:700px){#labPanel{padding:14px 14px 20px}.lab-steps{margin-bottom:10px}}
+</style><header><h1>托盘天平 <small>· 机构与称量</small></h1><span>物左码右 · 先大后小 · 游码收尾</span></header><main><section id="stage"><div class="toolbar"><button data-view="all">全景</button><button data-view="front">正视读数</button><button data-view="joint">中央支点</button></div><div id="dialInset" hidden style="position:absolute;right:14px;top:14px;width:285px;background:#fffffff0;border:1px solid #c7d4cc;border-radius:10px;padding:9px;pointer-events:none"><div style="font-size:12px;text-align:center">分度盘 · 同步读数</div><svg viewBox="0 0 200 130" style="width:100%;display:block"><rect x="16" y="12" width="168" height="100" rx="3" fill="#d8c18a"/><g id="insetTicks" stroke="#343731" stroke-width="2"></g><g id="insetNeedle"><path d="M100 260V53" stroke="#c92320" stroke-width="3"/><path d="M100 42L95 60H105Z" fill="#c92320"/></g></svg><div style="font-size:11px;text-align:center;color:#64766e">随横梁实时变化</div></div></section><aside id="labPanel" aria-label="天平操作">
+<ol class="lab-steps" aria-label="称量流程">
+ <li id="stepPrep" aria-current="step">① 调零</li><li id="stepWeigh">② 称量</li><li id="stepRead">③ 读数</li>
+</ol>
+<div class="lab-status" id="labStatus">
+ <div id="status" aria-live="polite"></div><div id="eq"></div>
+</div>
+<section id="prepPanel" class="lab-card">
+ <h2>空盘调零</h2><div id="prepStatus" aria-live="polite"></div><div id="nutShortcuts" class="lab-row" style="margin-top:8px" hidden><button type="button" id="chooseLeftNut">左螺母</button><button type="button" id="chooseRightNut">右螺母</button></div>
+</section>
+<section id="nutPanel" class="lab-card" hidden>
+ <h2 id="nutTitle">平衡螺母</h2>
+ <div class="lab-row"><button type="button" id="nutLeft">← 左旋</button><button type="button" id="nutRight">右旋 →</button></div>
+ <button type="button" id="nutClose" class="lab-full">收起</button>
+</section>
+<section id="weighPanel" class="lab-card" hidden>
+ <label for="mass">待测物 <output id="massOut"></output></label>
+ <button type="button" id="example" class="lab-full lab-primary">放入待测物</button>
+ <input id="mass" type="range" min="0" max="200" step=".1" value="132" aria-label="调整待测物">
+ <label id="weightsLabel">右盘砝码 <output id="weightOut"></output></label>
+ <div class="weights" id="weights" role="group" aria-labelledby="weightsLabel"></div>
+</section>
+<section id="riderPanel" class="lab-card">
+ <label for="rider">游码 <output id="riderOut"></output></label>
+ <input id="rider" type="range" min="0" max="5" step="any" value="2">
+ <div class="lab-row lab-three"><button type="button" id="minus">−0.2 g</button><button type="button" id="rzero">归零</button><button type="button" id="plus">＋0.2 g</button></div>
+</section>
+<div id="prepActions" class="lab-row">
+ <button type="button" id="prepRandom">换一题</button><button type="button" id="prepDone" class="lab-primary">开始称量</button>
+</div>
+<div id="weighActions" hidden>
+ <button type="button" id="finish" class="lab-full lab-primary">开始读数</button>
+</div>
+<section id="readingPanel" class="lab-card" hidden>
+ <h2>填写读数</h2><label for="reading">质量（g）</label>
+ <input id="reading" type="number" min="0" step="0.1" placeholder="砝码总质量＋游码示值">
+ <button type="button" id="reveal" class="lab-full lab-primary">提交读数</button>
+ <div id="result" class="note" aria-live="polite"></div>
+ <button type="button" id="readingBack" class="lab-full">返回称量</button>
+</section>
+<button type="button" id="reset" hidden>重新调零</button>
+</aside></main><script>console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
 /**
  * @license
  * Copyright 2010-2023 Three.js Authors
@@ -196,11 +269,60 @@ function animateTransfer(now){
  }
 }
 function toolsFrame(now){if(transfer){animateTransfer(now)}else if(sidebarRiderDrag||(drag&&drag.rider)||now<tongUntil){tongs.visible=true}else tongs.visible=false;}
-let target=new THREE.Vector3(60,120,0),yaw=-.22,pitch=.25,distance=780,theta=0,vel=0,inspect=false;let active=values.map(()=>false);const state={mass:0,rider:0};let preparing=true,best=null,lockedReading=null,revealed=false;function newMeasurement(){best=null;lockedReading=null;revealed=false;$('#readingPanel').hidden=true;$('#result').textContent='';$('#reading').value='';}let selectedNut=-1;function zeroBias(){return 2-(nuts[0].offset+nuts[1].offset)*.25}function openNut(i){selectedNut=i;$('#nutPanel').hidden=false;$('#nutTitle').textContent=(i===0?'左':'右')+'平衡螺母';}function adjustNut(step){if(selectedNut<0)return;let n=nuts[selectedNut],next=Math.max(-10,Math.min(10,n.offset+step)),dx=next-n.offset;n.offset=next;n.parts.forEach(o=>{o.position.x+=dx;o.rotation.x+=dx*.6});sync()}$('#nutLeft').onclick=()=>adjustNut(-1);$('#nutRight').onclick=()=>adjustNut(1);$('#nutClose').onclick=()=>{$('#nutPanel').hidden=true;selectedNut=-1};
-function updatePreparation(){let ok=state.rider===0&&Math.abs(zeroBias())<.051;$('#prepStatus').textContent=preparing?(ok?'已调平，可完成准备':state.rider!==0?'请将游码归零':'请点击螺母调平'):'准备完成';$('#prepDone').disabled=!preparing||!ok;$('#mass').disabled=preparing;$('#example').disabled=preparing||!!transfer;$('#finish').disabled=preparing;[...$('#weights').children].forEach(b=>b.disabled=preparing||!!transfer);}
-function generatePreparation(kind){if(transfer){scene.remove(transfer.ghost);transfer=null;transferTongs.visible=false}newMeasurement();preparing=true;active.fill(false);$('#mass').value=0;let type=kind||'random';if(type==='random')type=['rider','nut','both'][Math.floor(Math.random()*3)];let left=4,right=4;if(type!=='rider'){let shift=(Math.random()<.5?-1:1)*(2+Math.floor(Math.random()*4));if(Math.random()<.5)left+=shift;else right+=shift;}nuts.forEach((n,i)=>{let value=i===0?left:right,dx=value-n.offset;n.offset=value;n.parts.forEach(o=>{o.position.x+=dx;o.rotation.x+=dx*.6})});$('#rider').value=type==='nut'?0:(1+Math.floor(Math.random()*20))*.2;sync();}
-$('#prepRandom').onclick=()=>generatePreparation();$('#prepDone').onclick=()=>{if(state.rider!==0||Math.abs(zeroBias())>.051)return;preparing=false;sync();};
-function sync(){state.mass=+$('#mass').value;state.rider=+$('#rider').value;let w=values.reduce((a,v,i)=>a+(active[i]?v:0),0),d=state.mass-w-state.rider+zeroBias();$('#massOut').textContent=revealed?state.mass.toFixed(1)+' g':state.mass===0?'空盘':'待揭示';if(state.mass>0&&Math.abs(zeroBias())<.051&&true&&!transfer&&!lockedReading){const gap=Math.abs(d);if(!best||gap<best.gap-1e-9)best={gap,active:[...active],rider:state.rider,total:w+state.rider};}$('#weightOut').textContent=w+' g';$('#riderOut').textContent=state.rider.toFixed(Math.abs(state.rider*10-Math.round(state.rider*10))<1e-5?1:2)+' g';$('#status').textContent=Math.abs(d)<.051?'已平衡':d>0?'左盘偏重':'右盘偏重';$('#eq').textContent=Math.abs(zeroBias())>.051?'零点未调平，请先空盘调零':state.mass===0?'空盘已调平，可以放置待测物':'调整砝码与游码，观察指针配平';weights.forEach((panWeight,i)=>{
+let target=new THREE.Vector3(60,120,0),yaw=-.22,pitch=.25,distance=780,theta=0,vel=0,inspect=false;let active=values.map(()=>false);const state={mass:0,rider:0};let preparing=true,best=null,lockedReading=null,revealed=false;function newMeasurement(){best=null;lockedReading=null;revealed=false;$('#readingPanel').hidden=true;$('#result').textContent='';$('#reading').value='';}let selectedNut=-1;function zeroBias(){return 2-(nuts[0].offset+nuts[1].offset)*.25}function openNut(i){selectedNut=i;$('#nutPanel').hidden=false;$('#nutShortcuts').hidden=true;$('#nutTitle').textContent=(i===0?'左':'右')+'平衡螺母';}function adjustNut(step){if(selectedNut<0)return;let n=nuts[selectedNut],next=Math.max(-10,Math.min(10,n.offset+step)),dx=next-n.offset;n.offset=next;n.parts.forEach(o=>{o.position.x+=dx;o.rotation.x+=dx*.6});sync()}$('#nutLeft').onclick=()=>adjustNut(-1);$('#nutRight').onclick=()=>adjustNut(1);$('#nutClose').onclick=()=>{$('#nutPanel').hidden=true;selectedNut=-1;updateSidebar()};$('#chooseLeftNut').onclick=()=>openNut(0);$('#chooseRightNut').onclick=()=>openNut(1);
+let panelPhase='';
+function updateSidebar(){
+ const phase=preparing?'prep':lockedReading!==null?'read':'weigh';
+ if(panelPhase!==phase){
+  panelPhase=phase;
+  $('#prepPanel').hidden=phase!=='prep';
+  $('#prepActions').hidden=phase!=='prep';
+  $('#weighPanel').hidden=phase!=='weigh';
+  $('#weighActions').hidden=phase!=='weigh';
+  $('#riderPanel').hidden=phase==='read';
+  $('#readingPanel').hidden=phase!=='read';
+  $('#labStatus').hidden=phase==='read';
+  $('#reset').hidden=phase==='prep';
+  for(const [id,key] of [['stepPrep','prep'],['stepWeigh','weigh'],['stepRead','read']]){
+   const item=$('#'+id);if(key===phase)item.setAttribute('aria-current','step');else item.removeAttribute('aria-current');
+  }
+  $('#labPanel').scrollTop=0;
+ }
+ const needsNut=preparing&&state.rider===0&&Math.abs(zeroBias())>=.051;
+ $('#nutShortcuts').hidden=!needsNut||!$('#nutPanel').hidden;
+ $('#rzero').classList.toggle('lab-primary',preparing&&state.rider!==0);
+ const hasObject=state.mass>0;
+ $('#example').textContent=hasObject?'更换待测物':'放入待测物';
+ $('#example').classList.toggle('lab-primary',!hasObject);
+ $('#mass').hidden=!hasObject;
+}
+function updatePreparation(){let ok=state.rider===0&&Math.abs(zeroBias())<.051;$('#prepStatus').textContent=ok?'已调平，可以开始称量':state.rider!==0?'先把游码归零':'调平衡螺母，让指针对中';$('#prepDone').disabled=!preparing||!ok;$('#mass').disabled=preparing;$('#example').disabled=preparing||!!transfer;$('#finish').disabled=preparing||state.mass<=0||!!transfer;[...$('#weights').children].forEach(b=>b.disabled=preparing||!!transfer);updateSidebar();}
+// Select a recognizable initial deflection in the empty-pan practice.
+function practiceScenario(kind='random',rng=Math.random){
+ const type=kind==='random'?['rider','nut','both'][Math.floor(rng()*3)]:kind;
+ let left=4,right=4;
+ if(type!=='rider'){
+  const shift=(rng()<.5?-1:1)*(3+Math.floor(rng()*4));
+  if(rng()<.5)left+=shift;else right+=shift;
+ }
+ const bias=2-(left+right)*.25;
+ const choices=Array.from({length:20},(_,i)=>(i+1)/5).filter(v=>Math.abs(bias-v)>=.75-1e-9);
+ const value=type==='nut'?0:choices[Math.floor(rng()*choices.length)];
+ return {type,left,right,bias,rider:value,delta:bias-value};
+}
+function visualTilt(delta,prep){return Math.max(-7,Math.min(7,delta*(prep?3.2:.35)))*Math.PI/180;}
+function generatePreparation(kind){
+ if(transfer){scene.remove(transfer.ghost);transfer=null;transferTongs.visible=false}
+ newMeasurement();preparing=true;$('#nutPanel').hidden=true;selectedNut=-1;active.fill(false);$('#mass').value=0;
+ const question=practiceScenario(kind);
+ nuts.forEach((n,i)=>{const value=i===0?question.left:question.right,dx=value-n.offset;n.offset=value;n.parts.forEach(o=>{o.position.x+=dx;o.rotation.x+=dx*.6})});
+ $('#rider').value=question.rider;sync();
+}
+$('#prepRandom').onclick=()=>generatePreparation();$('#prepDone').onclick=()=>{if(state.rider!==0||Math.abs(zeroBias())>.051)return;preparing=false;$('#nutPanel').hidden=true;selectedNut=-1;sync();};
+function sync(){state.mass=+$('#mass').value;state.rider=+$('#rider').value;let w=values.reduce((a,v,i)=>a+(active[i]?v:0),0),d=state.mass-w-state.rider+zeroBias();$('#massOut').textContent=revealed?state.mass.toFixed(1)+' g':state.mass===0?'空盘':'待揭示';if(state.mass>0&&Math.abs(zeroBias())<.051&&true&&!transfer&&!lockedReading){const gap=Math.abs(d);if(!best||gap<best.gap-1e-9)best={gap,active:[...active],rider:state.rider,total:w+state.rider};}$('#weightOut').textContent=w+' g';$('#riderOut').textContent=state.rider.toFixed(Math.abs(state.rider*10-Math.round(state.rider*10))<1e-5?1:2)+' g';const deflected=Math.abs(d)>=.051;
+ $('#status').textContent=deflected?(d>0?'左盘偏重':'右盘偏重'):'已平衡';
+ $('#status').dataset.deflected=String(deflected);
+ $('#eq').textContent=preparing?'':Math.abs(zeroBias())>.051?'请先重新调零':state.mass===0?'':'物左码右 · 先大后小';$('#eq').hidden=!$('#eq').textContent;weights.forEach((panWeight,i)=>{
  const inTransit=transfer?.i===i&&!transfer.placed&&transfer.ghost.visible;
  panWeight.visible=active[i]&&!inTransit;
  storedWeights[i].visible=!active[i]&&!inTransit;
@@ -228,7 +350,7 @@ function setRider(v,cue=false){
  $('#rider').value=after;sync();
 }
 $('#minus').onclick=()=>setRider(state.rider-.2,true);$('#plus').onclick=()=>setRider(state.rider+.2,true);$('#rzero').onclick=()=>setRider(0);$('#reset').onclick=()=>generatePreparation('both');$('#example').onclick=()=>{newMeasurement();active.fill(false);$('#mass').value=(30+Math.random()*160).toFixed(1);setRider(0)};
-$('#finish').onclick=()=>{if(transfer){$('#eq').textContent='请等镊子放稳砝码后再读数';return}if(!best||state.mass<=0||Math.abs(zeroBias())>.051||false){$('#eq').textContent='请先完成空盘调零，再放置物体称量';return}lockedReading={...best};active=[...best.active];$('#rider').value=best.rider;revealed=false;sync();$('#readingPanel').hidden=false;$('#result').textContent='已恢复本次尝试中最接近平衡的一组，请观察标尺并填写读数。';$('#reading').focus()};$('#reveal').onclick=()=>{let raw=$('#reading').value,v=Number(raw);if(!lockedReading||raw.trim()===''||!Number.isFinite(v)||v<0){$('#result').textContent='请先填写有效的质量读数';return}revealed=true;$('#massOut').textContent=state.mass.toFixed(1)+' g';let err=Math.abs(v-state.mass)/state.mass*100;$('#result').textContent='你的读数：'+v.toFixed(1)+' g；该组砝码＋游码：'+lockedReading.total.toFixed(1)+' g；真实质量：'+state.mass.toFixed(1)+' g；相对误差：'+err.toFixed(2)+'%。相对误差＝|测量值−真实值|÷真实值×100%。';};
+$('#finish').onclick=()=>{if(transfer){$('#eq').textContent='请等镊子放稳砝码后再读数';return}if(!best||state.mass<=0||Math.abs(zeroBias())>.051||false){$('#eq').textContent='请先完成空盘调零，再放置物体称量';return}lockedReading={...best};active=[...best.active];$('#rider').value=best.rider;revealed=false;sync();$('#readingPanel').hidden=false;$('#result').textContent='已恢复本次尝试中最接近平衡的一组，请观察标尺并填写读数。';$('#reading').focus()};$('#readingBack').onclick=()=>{newMeasurement();sync();$('#finish').focus()};$('#reveal').onclick=()=>{let raw=$('#reading').value,v=Number(raw);if(!lockedReading||raw.trim()===''||!Number.isFinite(v)||v<0){$('#result').textContent='请先填写有效的质量读数';return}revealed=true;$('#massOut').textContent=state.mass.toFixed(1)+' g';let err=Math.abs(v-state.mass)/state.mass*100;$('#result').textContent='你的读数：'+v.toFixed(1)+' g；该组砝码＋游码：'+lockedReading.total.toFixed(1)+' g；真实质量：'+state.mass.toFixed(1)+' g；相对误差：'+err.toFixed(2)+'%。相对误差＝|测量值−真实值|÷真实值×100%。';};
 function view(v){$('#dialInset').hidden=v!=='front';yaw=0;pitch=.14;if(v==='joint'){target.set(0,124,0);distance=230;pitch=.18;yaw=-.65}else if(v==='front'){target.set(0,125,0);distance=570;pitch=.03}else{target.set(65,121,0);distance=780;pitch=.27;yaw=-.24}}document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>view(b.dataset.view));
 const ray=new THREE.Raycaster(),mouse=new THREE.Vector2();
 function pickWeight(){
@@ -255,7 +377,7 @@ renderer.domElement.onpointerdown=e=>{pick(e);if(e.button===0&&!e.shiftKey){let 
 };
 renderer.domElement.onpointercancel=renderer.domElement.onlostpointercapture=()=>drag=null;renderer.domElement.onwheel=e=>{e.preventDefault();distance=Math.max(100,Math.min(1500,distance*Math.exp(e.deltaY*.001)))};
 function pose(t){beam.rotation.z=t;lower.rotation.z=t;for(let i=0;i<2;i++){let s=i===0?-1:1;pans[i].position.set(s*128*Math.cos(t),122+s*128*Math.sin(t),-8)}scene.updateMatrixWorld(true)}
-for(let i=-6;i<=6;i++){let l=document.createElementNS('http://www.w3.org/2000/svg','line');l.setAttribute('x1',100+i*10);l.setAttribute('x2',100+i*10);l.setAttribute('y1',i===0?28:38);l.setAttribute('y2',i===0?91:81);$('#insetTicks').append(l)}let last=performance.now();function frame(now){if(cueIndex>=0&&now>=cueUntil){scaleTicks[cueIndex].material=mats.cream;cueIndex=-1;}let dt=Math.min(.04,(now-last)/1000);last=now;let delta=state.mass-values.reduce((a,v,i)=>a+(active[i]?v:0),0)-state.rider+zeroBias(),wanted=Math.max(-7,Math.min(7,delta*.35))*Math.PI/180;vel+=(wanted-theta)*36*dt-vel*9*dt;theta+=vel*dt;pose(theta);$('#insetNeedle').setAttribute('transform','rotate('+(-theta*180/Math.PI)+' 100 260)');toolsFrame(now);camera.position.set(target.x+distance*Math.cos(pitch)*Math.sin(yaw),target.y+distance*Math.sin(pitch),target.z+distance*Math.cos(pitch)*Math.cos(yaw));camera.lookAt(target);renderer.render(scene,camera);requestAnimationFrame(frame)}function resize(){let w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix()}new ResizeObserver(resize).observe(stage);active.fill(false);$('#mass').value=0;$('#rider').value=0;generatePreparation('both');view('all');resize();requestAnimationFrame(frame);
+for(let i=-6;i<=6;i++){let l=document.createElementNS('http://www.w3.org/2000/svg','line');l.setAttribute('x1',100+i*10);l.setAttribute('x2',100+i*10);l.setAttribute('y1',i===0?28:38);l.setAttribute('y2',i===0?91:81);$('#insetTicks').append(l)}let last=performance.now();function frame(now){if(cueIndex>=0&&now>=cueUntil){scaleTicks[cueIndex].material=mats.cream;cueIndex=-1;}let dt=Math.min(.04,(now-last)/1000);last=now;let delta=state.mass-values.reduce((a,v,i)=>a+(active[i]?v:0),0)-state.rider+zeroBias(),wanted=visualTilt(delta,preparing);vel+=(wanted-theta)*36*dt-vel*9*dt;theta+=vel*dt;if(preparing&&Math.abs(theta)>7*Math.PI/180){theta=Math.sign(theta)*7*Math.PI/180;vel=0;}pose(theta);$('#insetNeedle').setAttribute('transform','rotate('+(-theta*180/Math.PI)+' 100 260)');toolsFrame(now);camera.position.set(target.x+distance*Math.cos(pitch)*Math.sin(yaw),target.y+distance*Math.sin(pitch),target.z+distance*Math.cos(pitch)*Math.cos(yaw));camera.lookAt(target);renderer.render(scene,camera);requestAnimationFrame(frame)}function resize(){let w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix()}new ResizeObserver(resize).observe(stage);active.fill(false);$('#mass').value=0;$('#rider').value=0;generatePreparation('both');view('all');resize();requestAnimationFrame(frame);
 function tongClearance(t,v){
  const old=rider.position.x;
  rider.position.x=-115+46*v;pose(t);
@@ -278,5 +400,5 @@ function sleeveFit(){
  frontLipGap:33.82-.38-32.7,topRetention:5-(2.92-.38),bottomRetention:(-14.42+.38)-(-17),
  backBridge:true};
 }
-window.balanceDemo={tongClearance,sleeveFit,viewSleeve(y=.88){target.copy(rider.localToWorld(new THREE.Vector3(5,-5,30)));yaw=y;pitch=.19;distance=125;camera.position.set(target.x+distance*Math.cos(pitch)*Math.sin(yaw),target.y+distance*Math.sin(pitch),target.z+distance*Math.cos(pitch)*Math.cos(yaw));camera.lookAt(target);toolsFrame(performance.now());renderer.render(scene,camera);},generatePreparation,openNut,adjustNut,zeroBias,verify(t){pose(t);let errors=[];for(let i=0;i<2;i++){let sign=i===0?-1:1;let a=beam.localToWorld(new THREE.Vector3(sign*128,0,0)),b=lower.localToWorld(new THREE.Vector3(sign*128,0,0));let pa=pans[i].localToWorld(new THREE.Vector3(0,0,0)),pb=pans[i].localToWorld(new THREE.Vector3(0,-57,0));errors.push(a.distanceTo(pa),b.distanceTo(pb),Math.abs(a.distanceTo(b)-57));}return Math.max(...errors)},setRider,softDetent,unsoft,projectRider(x,offset=6.3){camera.updateMatrixWorld();scene.updateMatrixWorld(true);const a=beam.localToWorld(new THREE.Vector3(-115+46*x+offset,-5,35.5)).project(camera),b=renderer.domElement.getBoundingClientRect();return [b.left+(a.x+1)*b.width/2,b.top+(1-a.y)*b.height/2];},getTickCue:()=>cueIndex,pose,state,takeWeight,getTheta:()=>theta,view,closure(t){let L=128,H=57;return {upperLength:2*L,lowerLength:2*L,sideLength:H,panTilt:0,knifeContactError:0,left:[-L*Math.cos(t),122-L*Math.sin(t)],right:[L*Math.cos(t),122+L*Math.sin(t)]}}};
+window.balanceDemo={practiceScenario,visualTilt,tongClearance,sleeveFit,viewSleeve(y=.88){target.copy(rider.localToWorld(new THREE.Vector3(5,-5,30)));yaw=y;pitch=.19;distance=125;camera.position.set(target.x+distance*Math.cos(pitch)*Math.sin(yaw),target.y+distance*Math.sin(pitch),target.z+distance*Math.cos(pitch)*Math.cos(yaw));camera.lookAt(target);toolsFrame(performance.now());renderer.render(scene,camera);},generatePreparation,openNut,adjustNut,zeroBias,verify(t){pose(t);let errors=[];for(let i=0;i<2;i++){let sign=i===0?-1:1;let a=beam.localToWorld(new THREE.Vector3(sign*128,0,0)),b=lower.localToWorld(new THREE.Vector3(sign*128,0,0));let pa=pans[i].localToWorld(new THREE.Vector3(0,0,0)),pb=pans[i].localToWorld(new THREE.Vector3(0,-57,0));errors.push(a.distanceTo(pa),b.distanceTo(pb),Math.abs(a.distanceTo(b)-57));}return Math.max(...errors)},setRider,softDetent,unsoft,projectRider(x,offset=6.3){camera.updateMatrixWorld();scene.updateMatrixWorld(true);const a=beam.localToWorld(new THREE.Vector3(-115+46*x+offset,-5,35.5)).project(camera),b=renderer.domElement.getBoundingClientRect();return [b.left+(a.x+1)*b.width/2,b.top+(1-a.y)*b.height/2];},getTickCue:()=>cueIndex,pose,state,takeWeight,getTheta:()=>theta,view,closure(t){let L=128,H=57;return {upperLength:2*L,lowerLength:2*L,sideLength:H,panTilt:0,knifeContactError:0,left:[-L*Math.cos(t),122-L*Math.sin(t)],right:[L*Math.cos(t),122+L*Math.sin(t)]}}};
 </script></html>
