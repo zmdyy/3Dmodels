@@ -41,7 +41,7 @@ function ellipsoid(pos,scale,material,parent=model){const m=mesh(new THREE.Spher
 function tube(points,r,material,parent=model,segments=120){const curve=new THREE.CatmullRomCurve3(points);return mesh(new THREE.TubeGeometry(curve,segments,r,12,false),material,parent);}
 function arrow(pos,dir,len,color,parent=model,r=.065){dir=dir.clone().normalize();const g=new THREE.Group();const shaft=mesh(new THREE.CylinderGeometry(r,r,len*.67,12),color,g);shaft.position.y=len*.335;const tip=mesh(new THREE.ConeGeometry(r*2.65,len*.33,20),color,g);tip.position.y=len*.835;g.position.copy(pos);g.quaternion.setFromUnitVectors(V(0,1,0),dir);parent.add(g);return g;}
 // Opposite azimuths at the ends permit both straight tangent leads to point down.
-const radius=1.1,coilLength=6.1,turns=13.5,wireRadius=.084,leadLength=2.67;
+const radius=1.1,coilLength=6.1,turns=10.5,wireRadius=.084,leadLength=2.67;
 const sweep=turns*2*Math.PI,coilArcLength=Math.hypot(coilLength,radius*sweep);
 class Helix extends THREE.Curve{
   getPoint(t,out=new THREE.Vector3()){const a=-Math.PI/2+t*sweep;return out.set(-coilLength/2+t*coilLength,radius*Math.cos(a),radius*Math.sin(a));}
@@ -79,7 +79,7 @@ for(const lead of leads){
   cap.position.copy(lead.at(leadLength-.04));
   cap.quaternion.setFromUnitVectors(V(0,1,0),lead.out);
 }
-const currentGroup=new THREE.Group();model.add(currentGroup);const currentArrows=[];for(let i=0;i<39;i++){const a=arrow(V(0,0,0),V(0,1,0),.34,red,currentGroup,.039);currentArrows.push(a);}
+const currentGroup=new THREE.Group();model.add(currentGroup);const currentArrows=[];for(let i=0;i<30;i++){const a=arrow(V(0,0,0),V(0,1,0),.34,red,currentGroup,.039);currentArrows.push(a);}
 const leadArrowLength=.64,leadArrowAt=1.69;
 const leadArrows=leads.map(lead=>arrow(lead.at(leadArrowAt),lead.out,leadArrowLength,red,currentGroup,.089));
 function syncLeadArrows(){
