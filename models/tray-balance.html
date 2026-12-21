@@ -1,5 +1,5 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>托盘天平 · 机构与称量</title><style>
-*{box-sizing:border-box}body{margin:0;font-family:Arial,'Microsoft YaHei',sans-serif;color:#263c3b;background:#edf2ef}header{height:62px;padding:14px 23px;background:#fafbf7;border-bottom:1px solid #ccd9d3;display:flex;align-items:center;justify-content:space-between}h1{font-size:21px;margin:0}header span{font-size:12px;color:#607672}main{display:grid;grid-template-columns:minmax(0,1fr) 300px;height:calc(100vh - 62px)}#stage{position:relative;min-width:0;overflow:hidden}canvas{display:block}aside{padding:16px;background:#fafbf7;overflow:auto;border-left:1px solid #ccd9d3}h2{font-size:15px;margin:12px 0}label{display:block;font-size:13px;margin:13px 0 6px}input[type=range]{width:100%;accent-color:#398574}button{background:#f4f6f1;border:1px solid #c3d1c8;border-radius:7px;padding:8px 9px;cursor:pointer;color:#244c45}button.active{background:#327b69;color:white}output{float:right;color:#28745e;font-weight:bold}.row{display:flex;gap:7px;margin:8px 0}.row button{flex:1}.weights{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}#status{font-size:20px;font-weight:bold;color:#267d64;margin:14px 0 5px}#eq{font-size:17px;font-variant-numeric:tabular-nums}.note{font-size:12px;line-height:1.65;color:#60746e}.toolbar{position:absolute;top:14px;left:14px;display:flex;gap:7px;flex-wrap:wrap}.hint{position:absolute;bottom:15px;left:20px;font-size:12px;color:#526f65}.badge{position:absolute;left:20px;bottom:43px;background:#fcfdf9e8;padding:10px 14px;border-radius:9px;max-width:440px;font-size:13px;line-height:1.6}.small{font-size:11px}details{margin-top:18px;font-size:12px;line-height:1.6}a{color:#28755f}@media(max-width:700px){main{grid-template-columns:1fr;grid-template-rows:60vh auto;height:auto}aside{border-left:0}header span{display:none}}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,'Microsoft YaHei',sans-serif;color:#263c3b;background:#edf2ef}header{height:62px;padding:14px 23px;background:#fafbf7;border-bottom:1px solid #ccd9d3;display:flex;align-items:center;justify-content:space-between}h1{font-size:21px;margin:0}header span{font-size:12px;color:#607672}main{display:grid;grid-template-columns:minmax(0,1fr) 300px;height:calc(100vh - 62px)}#stage{position:relative;min-width:0;overflow:hidden}canvas{display:block}#stage canvas{touch-action:none;user-select:none}aside{padding:16px;background:#fafbf7;overflow:auto;border-left:1px solid #ccd9d3}h2{font-size:15px;margin:12px 0}label{display:block;font-size:13px;margin:13px 0 6px}input[type=range]{width:100%;accent-color:#398574}button{background:#f4f6f1;border:1px solid #c3d1c8;border-radius:7px;padding:8px 9px;cursor:pointer;color:#244c45}button.active{background:#327b69;color:white}output{float:right;color:#28745e;font-weight:bold}.row{display:flex;gap:7px;margin:8px 0}.row button{flex:1}.weights{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}#status{font-size:20px;font-weight:bold;color:#267d64;margin:14px 0 5px}#eq{font-size:17px;font-variant-numeric:tabular-nums}.note{font-size:12px;line-height:1.65;color:#60746e}.toolbar{position:absolute;top:14px;left:14px;display:flex;gap:7px;flex-wrap:wrap}.hint{position:absolute;bottom:15px;left:20px;font-size:12px;color:#526f65}.badge{position:absolute;left:20px;bottom:43px;background:#fcfdf9e8;padding:10px 14px;border-radius:9px;max-width:440px;font-size:13px;line-height:1.6}.small{font-size:11px}details{margin-top:18px;font-size:12px;line-height:1.6}a{color:#28755f}@media(max-width:700px){main{grid-template-columns:1fr;grid-template-rows:60vh auto;height:auto}aside{border-left:0}header span{display:none}}
 button:disabled{opacity:.4;cursor:default}#nutPanel{border-radius:9px;background:#edf4ef}#nutPanel b{display:block;font-size:16px}#nutClose{width:100%}.prep-status{font-size:14px;margin-top:6px;color:#3b665c}#status{padding:10px 12px;background:#eaf2ec;border-radius:8px;font-size:18px}#eq{font-size:14px;line-height:1.5}h2{margin:10px 0}label{margin-top:10px}.row{margin:7px 0}aside{padding:12px}
 [hidden]{display:none!important}
 #labPanel{padding:18px 16px;background:#f7faf7;min-width:0}
@@ -361,21 +361,89 @@ function pickWeight(){
  const onPan=weights.indexOf(weight);
  return onPan>=0?onPan:storedWeights.indexOf(weight);
 }
-let drag=null;renderer.domElement.oncontextmenu=e=>e.preventDefault();function pick(e){let r=renderer.domElement.getBoundingClientRect();mouse.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(mouse,camera)}const dragPlane=new THREE.Plane(),dragPoint=new THREE.Vector3(),axisNormal=new THREE.Vector3(0,0,1);
+const canvas=renderer.domElement;
+const touchPoints=new Map();
+let drag=null,touchFrame=null,gestureLock=false;
+const minDistance=100,maxDistance=1500;
+const clampDistance=d=>Math.max(minDistance,Math.min(maxDistance,d));
+canvas.oncontextmenu=e=>e.preventDefault();
+function pick(e){
+ const rect=canvas.getBoundingClientRect();
+ mouse.set((e.clientX-rect.left)/rect.width*2-1,-(e.clientY-rect.top)/rect.height*2+1);
+ ray.setFromCamera(mouse,camera);
+}
+const dragPlane=new THREE.Plane(),dragPoint=new THREE.Vector3(),axisNormal=new THREE.Vector3(0,0,1);
 function riderAtPointer(){
  dragPlane.setFromNormalAndCoplanarPoint(axisNormal,beam.localToWorld(dragPoint.set(0,0,35.5)));
  if(!ray.ray.intersectPlane(dragPlane,dragPoint))return null;
  beam.worldToLocal(dragPoint);return (dragPoint.x+115)/46;
 }
-renderer.domElement.onpointerdown=e=>{pick(e);if(e.button===0&&!e.shiftKey){let hits=ray.intersectObjects(nuts.flatMap(n=>n.parts));if(hits.length){openNut(nuts.findIndex(n=>n.parts.includes(hits[0].object)));return;}}const hitsRider=e.button===0&&!e.shiftKey&&ray.intersectObjects(rider.children.filter(part=>part!==tongs),true).length>0;
- const riderPick=hitsRider?riderAtPointer():null;const index=e.button===0&&!e.shiftKey&&!preparing&&!transfer?pickWeight():-1;drag={index,startX:e.clientX,startY:e.clientY,moved:false,x:e.clientX,y:e.clientY,rider:riderPick!==null,grab:riderPick===null?0:unsoft(state.rider)-riderPick,pan:e.button===2||e.shiftKey};renderer.domElement.setPointerCapture(e.pointerId)};renderer.domElement.onpointermove=e=>{if(!drag)return;if(!drag.moved&&Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)<4)return;drag.moved=true;let dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(drag.rider){pick(e);const x=riderAtPointer();if(x!==null)setRider(softDetent(x+drag.grab),true);}else if(drag.pan){let right=new THREE.Vector3(1,0,0).applyQuaternion(camera.quaternion),up=new THREE.Vector3(0,1,0).applyQuaternion(camera.quaternion);target.addScaledVector(right,-dx*distance/stage.clientHeight*.6).addScaledVector(up,dy*distance/stage.clientHeight*.6)}else{yaw-=dx*.006;pitch=Math.max(-.25,Math.min(1.2,pitch+dy*.006))}drag.x=e.clientX;drag.y=e.clientY};renderer.domElement.onpointerup=e=>{
- if(drag&&!drag.moved&&drag.index>=0){
-  pick(e);
-  if(pickWeight()===drag.index)takeWeight(drag.index);
+function midpoint(){
+ if(touchPoints.size<2)return null;
+ const [a,b]=touchPoints.values();
+ return {x:(a.x+b.x)/2,y:(a.y+b.y)/2,gap:Math.max(8,Math.hypot(a.x-b.x,a.y-b.y))};
+}
+function translateCamera(dx,dy){
+ const right=new THREE.Vector3(1,0,0).applyQuaternion(camera.quaternion);
+ const up=new THREE.Vector3(0,1,0).applyQuaternion(camera.quaternion);
+ target.addScaledVector(right,dx).addScaledVector(up,dy);
+}
+function applyTouchFrame(){
+ const now=midpoint(),before=touchFrame;touchFrame=now;
+ if(!now||!before)return;
+ const old=distance; distance=clampDistance(old*before.gap/now.gap);
+ const rect=canvas.getBoundingClientRect(),cx=rect.left+rect.width/2,cy=rect.top+rect.height/2;
+ const k=2*Math.tan(camera.fov*Math.PI/360)/Math.max(rect.height,1),s0=old*k,s1=distance*k;
+ translateCamera((before.x-cx)*s0-(now.x-cx)*s1,(now.y-cy)*s1-(before.y-cy)*s0);
+}
+canvas.onpointerdown=e=>{
+ const touch=e.pointerType==='touch';
+ if(touch){
+  touchPoints.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  canvas.setPointerCapture(e.pointerId);
+  if(touchPoints.size>=2){gestureLock=true;drag=null;touchFrame=midpoint();return;}
+  if(gestureLock)return;
+ }else if(touchPoints.size||drag)return;
+ pick(e);
+ let nut=-1;
+ if(e.button===0&&!e.shiftKey){
+  const hits=ray.intersectObjects(nuts.flatMap(n=>n.parts));
+  if(hits.length)nut=nuts.findIndex(n=>n.parts.includes(hits[0].object));
+  if(nut>=0&&!touch){openNut(nut);return;}
  }
- drag=null;
+ const hitsRider=nut<0&&e.button===0&&!e.shiftKey&&ray.intersectObjects(rider.children.filter(part=>part!==tongs),true).length>0;
+ const riderPick=hitsRider?riderAtPointer():null;
+ const index=nut<0&&e.button===0&&!e.shiftKey&&!preparing&&!transfer?pickWeight():-1;
+ drag={pid:e.pointerId,nut,index,startX:e.clientX,startY:e.clientY,moved:false,x:e.clientX,y:e.clientY,rider:riderPick!==null,grab:riderPick===null?0:unsoft(state.rider)-riderPick,pan:e.button===2||e.shiftKey};
+ if(!touch)canvas.setPointerCapture(e.pointerId);
 };
-renderer.domElement.onpointercancel=renderer.domElement.onlostpointercapture=()=>drag=null;renderer.domElement.onwheel=e=>{e.preventDefault();distance=Math.max(100,Math.min(1500,distance*Math.exp(e.deltaY*.001)))};
+canvas.onpointermove=e=>{
+ if(touchPoints.has(e.pointerId)){
+  touchPoints.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(gestureLock){applyTouchFrame();return;}
+ }
+ if(!drag||drag.pid!==e.pointerId)return;
+ if(!drag.moved&&Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)<4)return;
+ drag.moved=true;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+ if(drag.rider){pick(e);const x=riderAtPointer();if(x!==null)setRider(softDetent(x+drag.grab),true);}
+ else if(drag.pan){const s=distance/Math.max(stage.clientHeight,1)*.6;translateCamera(-dx*s,dy*s);}
+ else{yaw-=dx*.006;pitch=Math.max(-.25,Math.min(1.2,pitch+dy*.006));}
+ drag.x=e.clientX;drag.y=e.clientY;
+};
+function endPointer(e,allowTap){
+ if(touchPoints.delete(e.pointerId)){
+  touchFrame=midpoint();
+  if(gestureLock){if(!touchPoints.size)gestureLock=false;return;}
+ }
+ if(!drag||drag.pid!==e.pointerId)return;
+ const d=drag;drag=null;
+ if(!allowTap||d.moved)return;
+ if(d.nut>=0){openNut(d.nut);return;}
+ if(d.index>=0){pick(e);if(pickWeight()===d.index)takeWeight(d.index);}
+}
+canvas.onpointerup=e=>endPointer(e,true);
+canvas.onpointercancel=canvas.onlostpointercapture=e=>endPointer(e,false);
+canvas.onwheel=e=>{e.preventDefault();distance=clampDistance(distance*Math.exp(e.deltaY*.001));};
 function pose(t){beam.rotation.z=t;lower.rotation.z=t;for(let i=0;i<2;i++){let s=i===0?-1:1;pans[i].position.set(s*128*Math.cos(t),122+s*128*Math.sin(t),-8)}scene.updateMatrixWorld(true)}
 for(let i=-6;i<=6;i++){let l=document.createElementNS('http://www.w3.org/2000/svg','line');l.setAttribute('x1',100+i*10);l.setAttribute('x2',100+i*10);l.setAttribute('y1',i===0?28:38);l.setAttribute('y2',i===0?91:81);$('#insetTicks').append(l)}let last=performance.now();function frame(now){if(cueIndex>=0&&now>=cueUntil){scaleTicks[cueIndex].material=mats.cream;cueIndex=-1;}let dt=Math.min(.04,(now-last)/1000);last=now;let delta=state.mass-values.reduce((a,v,i)=>a+(active[i]?v:0),0)-state.rider+zeroBias(),wanted=visualTilt(delta,preparing);vel+=(wanted-theta)*36*dt-vel*9*dt;theta+=vel*dt;if(preparing&&Math.abs(theta)>7*Math.PI/180){theta=Math.sign(theta)*7*Math.PI/180;vel=0;}pose(theta);$('#insetNeedle').setAttribute('transform','rotate('+(-theta*180/Math.PI)+' 100 260)');toolsFrame(now);camera.position.set(target.x+distance*Math.cos(pitch)*Math.sin(yaw),target.y+distance*Math.sin(pitch),target.z+distance*Math.cos(pitch)*Math.cos(yaw));camera.lookAt(target);renderer.render(scene,camera);requestAnimationFrame(frame)}function resize(){let w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix()}new ResizeObserver(resize).observe(stage);active.fill(false);$('#mass').value=0;$('#rider').value=0;generatePreparation('both');view('all');resize();requestAnimationFrame(frame);
 function tongClearance(t,v){
@@ -400,5 +468,5 @@ function sleeveFit(){
  frontLipGap:33.82-.38-32.7,topRetention:5-(2.92-.38),bottomRetention:(-14.42+.38)-(-17),
  backBridge:true};
 }
-window.balanceDemo={practiceScenario,visualTilt,tongClearance,sleeveFit,viewSleeve(y=.88){target.copy(rider.localToWorld(new THREE.Vector3(5,-5,30)));yaw=y;pitch=.19;distance=125;camera.position.set(target.x+distance*Math.cos(pitch)*Math.sin(yaw),target.y+distance*Math.sin(pitch),target.z+distance*Math.cos(pitch)*Math.cos(yaw));camera.lookAt(target);toolsFrame(performance.now());renderer.render(scene,camera);},generatePreparation,openNut,adjustNut,zeroBias,verify(t){pose(t);let errors=[];for(let i=0;i<2;i++){let sign=i===0?-1:1;let a=beam.localToWorld(new THREE.Vector3(sign*128,0,0)),b=lower.localToWorld(new THREE.Vector3(sign*128,0,0));let pa=pans[i].localToWorld(new THREE.Vector3(0,0,0)),pb=pans[i].localToWorld(new THREE.Vector3(0,-57,0));errors.push(a.distanceTo(pa),b.distanceTo(pb),Math.abs(a.distanceTo(b)-57));}return Math.max(...errors)},setRider,softDetent,unsoft,projectRider(x,offset=6.3){camera.updateMatrixWorld();scene.updateMatrixWorld(true);const a=beam.localToWorld(new THREE.Vector3(-115+46*x+offset,-5,35.5)).project(camera),b=renderer.domElement.getBoundingClientRect();return [b.left+(a.x+1)*b.width/2,b.top+(1-a.y)*b.height/2];},getTickCue:()=>cueIndex,pose,state,takeWeight,getTheta:()=>theta,view,closure(t){let L=128,H=57;return {upperLength:2*L,lowerLength:2*L,sideLength:H,panTilt:0,knifeContactError:0,left:[-L*Math.cos(t),122-L*Math.sin(t)],right:[L*Math.cos(t),122+L*Math.sin(t)]}}};
+window.balanceDemo={getViewState:()=>({target:target.toArray(),distance,yaw,pitch,touches:touchPoints.size,gestureLock}),practiceScenario,visualTilt,tongClearance,sleeveFit,viewSleeve(y=.88){target.copy(rider.localToWorld(new THREE.Vector3(5,-5,30)));yaw=y;pitch=.19;distance=125;camera.position.set(target.x+distance*Math.cos(pitch)*Math.sin(yaw),target.y+distance*Math.sin(pitch),target.z+distance*Math.cos(pitch)*Math.cos(yaw));camera.lookAt(target);toolsFrame(performance.now());renderer.render(scene,camera);},generatePreparation,openNut,adjustNut,zeroBias,verify(t){pose(t);let errors=[];for(let i=0;i<2;i++){let sign=i===0?-1:1;let a=beam.localToWorld(new THREE.Vector3(sign*128,0,0)),b=lower.localToWorld(new THREE.Vector3(sign*128,0,0));let pa=pans[i].localToWorld(new THREE.Vector3(0,0,0)),pb=pans[i].localToWorld(new THREE.Vector3(0,-57,0));errors.push(a.distanceTo(pa),b.distanceTo(pb),Math.abs(a.distanceTo(b)-57));}return Math.max(...errors)},setRider,softDetent,unsoft,projectRider(x,offset=6.3){camera.updateMatrixWorld();scene.updateMatrixWorld(true);const a=beam.localToWorld(new THREE.Vector3(-115+46*x+offset,-5,35.5)).project(camera),b=renderer.domElement.getBoundingClientRect();return [b.left+(a.x+1)*b.width/2,b.top+(1-a.y)*b.height/2];},getTickCue:()=>cueIndex,pose,state,takeWeight,getTheta:()=>theta,view,closure(t){let L=128,H=57;return {upperLength:2*L,lowerLength:2*L,sideLength:H,panTilt:0,knifeContactError:0,left:[-L*Math.cos(t),122-L*Math.sin(t)],right:[L*Math.cos(t),122+L*Math.sin(t)]}}};
 </script></html>
