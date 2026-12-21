@@ -1336,6 +1336,25 @@ window.MODEL_CATALOG = [
     "accent": "violet"
   },
   {
+    "id": "electromagnetic-relay",
+    "cover": "assets/covers/electromagnetic-relay.jpg?v=20261221",
+    "title": "电磁继电器 · 常开控灯",
+    "subtitle": "小电流控制另一条独立电路",
+    "category": "声学与电磁",
+    "summary": "闭合实验单刀开关，观察线圈吸引衔铁、常开触点接通和灯泡点亮；断电后观察弹簧复位。两路各由一节干电池供电，可慢放、俯视接线或查看触点特写。",
+    "tags": [
+      "电磁继电器",
+      "电磁铁",
+      "常开触点",
+      "控制电路",
+      "工作电路",
+      "电生磁"
+    ],
+    "path": "models/electromagnetic-relay.html",
+    "symbol": "↦",
+    "accent": "violet"
+  },
+  {
     "id": "motor-principles",
     "cover": "assets/covers/motor-principles.png?v=20261007",
     "title": "电动机原理 · 四个3D实验",

@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>电磁继电器 · 常开控灯</title>
+<style>
+:root{color-scheme:light;--ink:#17304a;--muted:#52667c;--line:#d8e3ec;--blue:#1665a9;--amber:#955018;--green:#146c56}
+*{box-sizing:border-box}body{margin:0;font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;color:var(--ink);background:#f2f6fa}
+header{min-height:77px;padding:15px 25px;background:white;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:16px}
+h1{font-size:clamp(24px,3vw,33px);margin:0;letter-spacing:.035em}h1 span{color:var(--muted);font-size:.54em;font-weight:550;display:inline-block}
+.headtag{border:1px solid var(--line);border-radius:30px;padding:6px 12px;white-space:nowrap;color:var(--muted);font-size:14px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 296px;min-height:calc(100dvh - 77px)}
+#stage{position:relative;height:calc(100dvh - 77px);min-height:510px;overflow:hidden;background:radial-gradient(ellipse at 38% 24%,#f8fafc,#dce7ef 98%)}
+canvas{display:block;touch-action:none}aside{background:#fff;border-left:1px solid var(--line);padding:20px;overflow:auto;display:flex;flex-direction:column;gap:15px}
+button{font:inherit;color:var(--ink);border:1px solid #c5d4e0;border-radius:8px;background:#fff;padding:8px 12px;cursor:pointer;min-height:40px}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #6fa9df;outline-offset:2px}button:hover{background:#edf5fa}
+#toggle{width:100%;min-height:54px;background:#155b99;color:#fff;border-color:#155b99;font-size:21px;font-weight:750}
+#toggle[aria-pressed=true]{background:#9c4927;border-color:#9c4927}
+.status{border:1px solid var(--line);border-radius:12px;padding:9px 12px;background:#f8fbfe}
+.status div{display:flex;justify-content:space-between;align-items:center;min-height:34px;gap:4px;font-size:15px}
+.status output{font-weight:725;white-space:nowrap}#coilState{color:var(--blue)}#lampState{color:var(--amber)}
+#explain{font-size:15px;line-height:1.55;min-height:48px;margin:0;color:var(--muted)}
+.views{display:flex;gap:6px;position:absolute;z-index:1;left:50%;bottom:13px;transform:translateX(-50%);white-space:nowrap}
+.views button[aria-pressed=true]{background:#deedfc;border-color:#86b4db;color:#134f7e;font-weight:700}
+.legend{position:absolute;top:13px;left:13px;display:flex;flex-wrap:wrap;gap:6px;pointer-events:none;font-size:14px}
+.legend span{border-radius:8px;background:#ffffffeb;padding:6px 9px;border:1px solid var(--line);font-weight:700}
+.a{color:var(--blue)}.b{color:var(--amber)}.label{white-space:nowrap;position:absolute;background:#fff;color:var(--ink);pointer-events:none;padding:4px 9px;border-radius:7px;border:1px solid #aebfce;box-shadow:0 2px 5px #16364b19;font-size:14px;font-weight:725;transform:translate(-50%,-50%)}.label:after{content:"";width:1px;height:7px;background:#8c9eb1;position:absolute;left:50%;top:100%}
+.checks{display:flex;gap:14px;align-items:center;font-size:15px;flex-wrap:wrap}.checks input{accent-color:#1665a9;width:17px;height:17px;vertical-align:-3px}
+details{border-top:1px solid var(--line);padding-top:10px}summary{cursor:pointer;font-weight:750;font-size:15px}svg{display:block;width:100%;height:auto;margin-top:5px}
+small{font-size:12px;line-height:1.45;color:var(--muted)}a{color:#155b99}.reset{align-self:flex-start}#err{position:absolute;inset:65px 15px auto;background:#fff;padding:15px;border-radius:12px}
+[hidden]{display:none!important}
+@media(max-width:720px){header{padding:12px 14px;min-height:62px}.home-link{font-size:12px;padding:4px 7px}.layout{display:flex;flex-direction:column}#stage{height:55dvh;min-height:345px}aside{padding:13px 16px;border-left:0;border-top:1px solid var(--line);gap:9px}.legend{font-size:12px}.label{font-size:12px;padding:3px 5px}.views{bottom:8px}.views button{min-height:35px}.status div{min-height:26px}}
+</style>
+</head>
+<body>
+<header><h1>电磁继电器 <span>· 常开控灯</span></h1><a class="headtag home-link" href="../index.html">返回案例目录</a></header>
+<main class="layout">
+<div id="stage" aria-label="电磁继电器互动三维模型">
+<div class="legend"><span class="a">● A 控制电路</span><span class="b">● B 工作电路</span></div>
+<nav class="views" aria-label="观察视角"><button data-view="overview" aria-pressed="true">全景</button><button data-view="side" aria-pressed="false">正视</button><button data-view="wiring" aria-pressed="false">俯视接线</button><button data-view="contact" aria-pressed="false">触点特写</button></nav>
+<div id="labels"></div>
+<p id="err" hidden>无法启动 3D。请用支持 WebGL 的 Edge 或 Chrome 打开；右侧电路示意仍可操作。</p>
+</div>
+<aside>
+<button id="toggle" type="button" aria-pressed="false">闭合控制开关</button>
+<div class="status" aria-label="电路状态">
+<div>控制线圈 <output id="coilState">断电</output></div>
+<div>常开触点 <output id="contactState">分离</output></div>
+<div>灯泡 <output id="lampState">熄灭</output></div>
+</div>
+<p id="explain" aria-live="polite">线圈未通电，弹簧拉回衔铁，触点分离。</p>
+<div class="checks"><label><input id="slow" type="checkbox" checked> 慢放动作</label><label><input id="showLabels" type="checkbox"> 部件标注</label></div>
+<details open><summary>两条独立电路</summary>
+<svg viewBox="0 0 256 123" aria-label="控制电路与工作电路的简化电路图" role="img">
+ <g font-size="11" font-weight="700"><text x="7" y="17" fill="#1665a9">A 控制电路</text><text x="146" y="17" fill="#955018">B 工作电路</text></g>
+ <g fill="none" stroke="#1665a9" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+ <path d="M10 85V43H39 M67 43H102V54 M102 76V85H57 M45 85H10 M45 75V95 M57 79V91"/>
+ <path d="M102 54c-12 0-12 5 0 5c-12 0-12 6 0 6c-12 0-12 6 0 6c-12 0-12 5 0 5"/>
+ <path id="svgSwitch" d="M39 43L65 33"/><circle cx="39" cy="43" r="2.6" fill="white"/><circle cx="67" cy="43" r="2.6" fill="white"/>
+ </g>
+ <path d="M110 62h36" fill="none" stroke="#61748b" stroke-width="1.4" stroke-dasharray="3 4"/>
+ <g fill="none" stroke="#955018" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+ <path d="M149 53V40H178 M206 40H245V85H205 M193 85H149V73 M193 79V91 M205 75V95"/>
+ <circle id="svgLamp" cx="149" cy="63" r="10" fill="white"/><path d="m142 56 14 14m0-14-14 14"/>
+ <path id="svgContact" d="M178 40L204 30"/><circle cx="178" cy="40" r="2.6" fill="white"/><circle cx="206" cy="40" r="2.6" fill="white"/>
+ </g>
+ <g fill="#52667c" font-size="11"><text x="26" y="112">电池 A</text><text x="181" y="112">电池 B</text><text x="105" y="77">联动</text></g>
+</svg></details>
+<button class="reset" id="reset">复位</button>
+<small>A、B 各用一节 1.5 V 干电池。慢放只为观察；虚线不是导线。拖动旋转 · 滚轮或双指缩放。<a href="https://www.ia.omron.com/support/guide/36/introduction.html" target="_blank" rel="noopener">继电器原理</a> · <a href="https://www.arborsci.com/products/knife-switch-single-pole-single-throw" target="_blank" rel="noopener">实验开关参考</a></small>
+</aside>
+</main>
+<script src="../shared/vendor/three-r144.min.js"></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
+const model={input:false,travel:0,slow:true,phase:0};
+const swing=-.094, pivot=[-1.44,3.43,0], moving=[3.18,-.30,0], contactR=.109;
+function rotated(q,t){
+ const a=t*swing,c=Math.cos(a),s=Math.sin(a);
+ return [pivot[0]+q[0]*c-q[1]*s,pivot[1]+q[0]*s+q[1]*c,pivot[2]+q[2]];
+}
+const touch=rotated(moving,1), fixed=[touch[0],touch[1]-2*contactR,touch[2]];
+function gap(t){
+ const p=rotated(moving,t);
+ return Math.hypot(p[0]-fixed[0],p[1]-fixed[1],p[2]-fixed[2])-2*contactR;
+}
+function read(){
+ const g=gap(model.travel),contact=g<=1e-8;
+ return {input:model.input,travel:model.travel,contact,lamp:contact,gap:Math.max(0,g)};
+}
+function advance(dt){
+ const dest=model.input?1:0, speed=model.slow?1/1.05:1/.19;
+ model.travel=dest===1?Math.min(1,model.travel+dt*speed):Math.max(0,model.travel-dt*speed);
+ model.phase=(model.phase+dt*.95)%1;
+ return read();
+}
+let previous='';
+function refreshUI(s){
+ const key=[s.input,s.contact,s.travel===0].join('|');
+ if(key===previous)return;
+ previous=key;
+ $('toggle').textContent=s.input?'断开控制开关':'闭合控制开关';
+ $('toggle').setAttribute('aria-pressed',String(s.input));
+ $('coilState').textContent=s.input?'通电':'断电';
+ $('contactState').textContent=s.contact?'闭合':'分离';
+ $('lampState').textContent=s.lamp?'点亮':'熄灭';
+ $('explain').textContent=s.contact?'触点接通了工作电路。灯泡由电池 B 供电。':s.input?'线圈通电，正在吸引衔铁。触点还没碰上。':s.travel>0?'线圈断电，弹簧正在拉回衔铁。':'线圈未通电，弹簧拉回衔铁，触点分离。';
+ $('svgSwitch').setAttribute('d',s.input?'M39 43H67':'M39 43L65 33');
+ $('svgContact').setAttribute('d',s.contact?'M178 40H206':'M178 40L204 30');
+ $('svgLamp').setAttribute('fill',s.lamp?'#ffcf56':'white');
+}
+const stage=$('stage');
+let scene3d=null;
+function makeScene(){
+ const T=THREE,V=(x,y,z)=>new T.Vector3(x,y,z),P=q=>V(...q);
+ T.ColorManagement.legacyMode=false;
+ const scene=new T.Scene(),cam=new T.PerspectiveCamera(35,1,.05,70);
+ const r=new T.WebGLRenderer({alpha:true,antialias:true});
+ r.setPixelRatio(Math.min(window.devicePixelRatio||1,1.65));r.outputEncoding=T.sRGBEncoding;
+ // Studio lighting on the repository's existing Three.js r144 renderer.
+ r.physicallyCorrectLights=true;
+ r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=.98;
+ r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;
+ r.shadowMap.autoUpdate=false;r.shadowMap.needsUpdate=true;
+ stage.prepend(r.domElement);
+ // A directional key shapes the relay, with cooler, weaker fill and a rim on the steel.
+ scene.add(new T.HemisphereLight(0xe9f2ff,0xa9b4c0,.68));
+ const light=new T.DirectionalLight(0xfff0dd,2.45);light.position.set(-4.6,8.8,4.7);
+ light.castShadow=true;light.shadow.mapSize.set(1024,1024);
+ Object.assign(light.shadow.camera,{left:-6.1,right:6.1,top:4.8,bottom:-4.8,near:.6,far:19});
+ light.shadow.bias=-.0002;light.shadow.normalBias=.025;
+ light.shadow.camera.updateProjectionMatrix();scene.add(light);
+ const rim=new T.DirectionalLight(0xd9e8fb,.72);rim.position.set(4,4,-6.4);scene.add(rim);
+ const fill=new T.DirectionalLight(0xf4f8ff,.42);fill.position.set(6,2,3);scene.add(fill);
+ const mat=(color,metalness=0,roughness=.52)=>new T.MeshStandardMaterial({color,metalness,roughness});
+ // Procedural studio reflections, entirely embedded. They reflect in the metal
+ // and glass, but never replace the light background or the direction shadows.
+ const studio=document.createElement('canvas');studio.width=256;studio.height=128;
+ const sc=studio.getContext('2d'),envGrad=sc.createLinearGradient(0,0,0,128);
+ envGrad.addColorStop(0,'#b6c0c9');envGrad.addColorStop(.47,'#747982');envGrad.addColorStop(1,'#48413a');
+ sc.fillStyle=envGrad;sc.fillRect(0,0,256,128);
+ sc.fillStyle='#fffaf0';sc.fillRect(28,20,46,33);sc.fillStyle='#e2edff';sc.fillRect(144,26,71,14);
+ const env=new T.CanvasTexture(studio);env.mapping=T.EquirectangularReflectionMapping;env.encoding=T.sRGBEncoding;
+ scene.environment=env;
+ const slate=mat(0x35434b,.24,.59),iron=mat(0x707b80,.70,.39),pin=mat(0xb2bdc2,.80,.28),board=mat(0xc8c9bf,.02,.75),blue=mat(0x135ba6,.035,.39),orange=mat(0xb55418,.035,.41),gold=mat(0xa68247,.68,.31),copper=mat(0x9b642f,.70,.32),insul=mat(0xb9aa88,.01,.65),black=mat(0x303639,.04,.70),springM=mat(0x76858d,.78,.30),coilM=mat(0x9e4d27,.46,.32);
+ const phenolic=mat(0x594139,.02,.57),porcelain=mat(0xd6cabb,.015,.42),slotM=mat(0x3a4247,.35,.62);
+ const arm=new T.Group();arm.position.copy(P(pivot));scene.add(arm);
+ const scratch=document.createElement('canvas');scratch.width=96;scratch.height=96;
+ const gc=scratch.getContext('2d'),noise=gc.createImageData(96,96);let seed=1523;
+ for(let i=0;i<noise.data.length;i+=4){
+  seed=(1664525*seed+1013904223)>>>0;
+  const v=231+((seed>>>24)%25);noise.data[i]=noise.data[i+1]=noise.data[i+2]=v;noise.data[i+3]=255;
+ }
+ gc.putImageData(noise,0,0);
+ const grain=new T.CanvasTexture(scratch);grain.wrapS=grain.wrapT=T.RepeatWrapping;grain.repeat.set(7,5);
+ board.roughnessMap=grain;board.bumpMap=grain;board.bumpScale=.014;
+ for(const m of [iron,pin,copper,gold,springM])m.envMapIntensity=.46;
+ for(const m of [board,black,slate,phenolic,blue,orange,insul,coilM])m.envMapIntensity=.18;
+ function mesh(g,m,p,parent=scene){const x=new T.Mesh(g,m);x.position.copy(p);x.castShadow=!m.transparent&&!m.isMeshBasicMaterial;x.receiveShadow=x.castShadow;parent.add(x);return x}
+ function chamfer(x,y,z,b){
+  const a=x/2-b,c=y/2-b,d=z-2*b;
+  const path=new T.Shape();path.moveTo(-a,-c);path.lineTo(a,-c);path.lineTo(a,c);path.lineTo(-a,c);path.closePath();
+  const result=new T.ExtrudeGeometry(path,{depth:d,steps:1,bevelEnabled:true,bevelThickness:b,bevelSize:b,bevelSegments:1,curveSegments:1});
+  result.translate(0,0,-d/2);return result;
+ }
+ function box(x,y,z,p,m,parent=scene){
+  const b=Math.min(.033,x*.12,y*.12,z*.12);
+  return mesh(Math.min(x,y,z)>.105?chamfer(x,y,z,b):new T.BoxGeometry(x,y,z),m,p,parent)
+ }
+ function cyl(a,b,h,p,m,parent=scene){return mesh(new T.CylinderGeometry(a,b,h,28),m,p,parent)}
+ function screw(p,rad=.076,parent=scene,angle=.40){
+  cyl(rad*1.13,rad*1.13,.024,p.clone().add(V(0,.008,0)),iron,parent);
+  cyl(rad,rad*.91,.050,p.clone().add(V(0,.035,0)),pin,parent);
+  const slot=box(rad*1.25,.008,.016,p.clone().add(V(0,.061,0)),slotM,parent);slot.rotation.y=angle;
+ }
+ function ball(radius,p,m,parent=scene){return mesh(new T.SphereGeometry(radius,20,16),m,p,parent)}
+ function link(a,b,radius,m,parent=scene){
+  const d=b.clone().sub(a),o=cyl(radius,radius,d.length(),a.clone().lerp(b,.5),m,parent);
+  o.quaternion.setFromUnitVectors(V(0,1,0),d.normalize());return o;
+ }
+ function cpath(ps){return new T.CatmullRomCurve3(ps,false,'centripetal')}
+ function tube(curve,radius,material,N=42,parent=scene){return mesh(new T.TubeGeometry(curve,N,radius,8,false),material,V(0,0,0),parent)}
+ function pipe(ps,m,radius=.047){const curve=cpath(ps);tube(curve,radius,m,Math.max(24,ps.length*9));return curve}
+ // Keep the long runs straight. Fillet only the corners with quadratic curves.
+ function lead(ps,m){
+   const q=new T.CurvePath();let last=ps[0];
+   for(let i=1;i<ps.length-1;i++){
+    const p=ps[i],prev=ps[i-1],next=ps[i+1];
+    const k=Math.min(.19,p.distanceTo(prev)*.32,p.distanceTo(next)*.32);
+    const a=p.clone().addScaledVector(prev.clone().sub(p).normalize(),k);
+    const b=p.clone().addScaledVector(next.clone().sub(p).normalize(),k);
+    if(a.distanceTo(last)>1e-5)q.add(new T.LineCurve3(last,a));
+    q.add(new T.QuadraticBezierCurve3(a,p,b));last=b;
+   }
+   q.add(new T.LineCurve3(last,ps[ps.length-1]));
+   tube(q,.055,m,Math.max(48,ps.length*12));return q;
+ }
+ const floor=new T.Mesh(new T.PlaneGeometry(70,70),new T.ShadowMaterial({opacity:.19}));floor.rotation.x=-Math.PI/2;floor.position.y=-.33;floor.receiveShadow=true;scene.add(floor);
+ box(12.4,.30,5.35,V(0,-.17,0),slate);box(12.30,.10,5.25,V(0,-.024,0),board);
+ box(12.37,.037,5.32,V(0,-.105,0),phenolic);
+ for(const x of [-5.48,5.48])for(const z of [-2.07,2.07])cyl(.28,.30,.08,V(x,-.34,z),black);
+ for(const x of [-5.85,5.85])for(const z of [-2.32,2.32])screw(V(x,.026,z),.067);
+ // Insulated bases, yoke and fixed hinge; only the armature rotates.
+ box(3.84,.23,1.67,V(.05,.145,0),black);box(2.21,.19,.56,V(-.63,.358,0),iron);
+ box(.34,3.03,.56,V(pivot[0],1.91,0),iron);
+ box(.63,.135,.83,V(-1.44,.32,0),iron);
+ for(const z of [-.31,.31])screw(V(-1.45,.397,z),.07);
+ for(const z of [-.63,.63])for(const x of [-1.68,1.66])screw(V(x,.26,z),.068);
+ // Separate steel hinge washers at the ends of the fulcrum pin.
+ for(const z of [-.48,.48])link(V(pivot[0],pivot[1],z-.029),V(pivot[0],pivot[1],z+.029),.16,pin);
+ link(V(pivot[0],pivot[1],-.53),V(pivot[0],pivot[1],.53),.135,pin);
+ box(2.84,.15,.64,V(.94,0,0),iron,arm);
+ for(const x of [.19,2.15])screw(V(x,.075,.04),.055,arm,.18);
+ cyl(.24,.24,2.67,V(.28,1.705,0),iron);
+ cyl(.258,.258,.11,V(.28,3.111,0),pin);
+ cyl(.68,.67,.10,V(.28,.52,0),phenolic);cyl(.67,.68,.10,V(.28,2.84,0),phenolic);
+ for(const y of [.570,2.798,2.891]){
+  const ring=mesh(new T.TorusGeometry(.63,.012,8,42),black,V(.28,y,0));ring.rotation.x=Math.PI/2;
+ }
+ for(const z of [-.275,.275])screw(V(.28,2.893,z),.048);
+ cyl(.48,.48,2.22,V(.28,1.69,0),insul);
+ class Coil extends T.Curve {getPoint(t,out=V(0,0,0)){const a=t*22.5*2*Math.PI+Math.PI/2;return out.set(.28+.52*Math.cos(a),.60+2.19*t,.52*Math.sin(a));}}
+ const coil=new Coil();tube(coil,.041,coilM,750);
+ // The light-colored insulated coupling separates the steel armature from COM.
+ box(.42,.36,.49,V(2.34,-.112,0),insul,arm);
+ box(.92,.091,.34,V(2.79,-.176,0),gold,arm);
+ ball(contactR,P(moving),pin,arm);
+ const fp=P(fixed);
+ ball(contactR,fp,pin);
+ cyl(.090,.090,fp.y-.28,V(fp.x,(fp.y+.28)/2,fp.z),gold);
+ box(.32,fp.y-.71,.39,V(fp.x+.16,(fp.y-.71)/2+.23,fp.z-.14),insul);
+ box(.50,.23,.57,V(fp.x,.15,fp.z),black);
+ const fixedTerm=V(fp.x,.43,.32);
+ link(V(fp.x,.43,0),fixedTerm,.059,gold);ball(.071,fixedTerm,pin);
+ const comFoot=V(1.39,.35,-.89),com=V(1.39,2.61,-.89);
+ box(.39,.25,.46,V(comFoot.x,.16,comFoot.z),black);
+ cyl(.140,.157,2.16,V(com.x,1.43,com.z),porcelain);
+ for(const y of [.58,.87,2.26,2.48])cyl(.169,.160,.041,V(com.x,y,com.z),porcelain);
+ for(const y of [.423,2.52])cyl(.151,.151,.047,V(com.x,y,com.z),gold);
+ cyl(.103,.103,.17,com.clone().add(V(0,-.05,0)),gold);
+ cyl(.103,.103,.16,comFoot.clone().add(V(0,-.015,0)),gold);
+ // The extension spring hangs between two fixed-end steel eyes. The lower eye
+ // is on a bracket bolted to the yoke, not on a floating stop or terminal.
+ const springTop=[-.59,-.033,.36],springBase=V(-2.08,2.53,.36);
+ box(.62,.16,.36,V(-1.80,2.50,.095),iron);
+ box(.19,.16,.25,V(-2.05,2.50,.29),iron);
+ function eye(p,parent=scene){
+  const ring=mesh(new T.TorusGeometry(.075,.021,10,24),pin,p,parent);
+  return ring;
+ }
+ box(.23,.12,.19,V(-.47,-.002,.28),iron,arm);
+ eye(P(springTop),arm);eye(springBase);
+ const springAtBase=springBase.clone().add(V(0,.075,0));
+ const springAtArm=t=>P(rotated([springTop[0],springTop[1]-.075,springTop[2]],t));
+ for(const h of [V(-1.60,2.60,.27),V(-1.80,2.60,.25)])cyl(.05,.05,.034,h,pin);
+ function flexPath(a,b,kind){
+  if(kind==='braid')return new T.CubicBezierCurve3(a,a.clone().add(V(.32,.12,-.60)),b.clone().add(V(.12,-.40,-.65)),b);
+  const d=b.clone().sub(a),axis=d.clone().normalize(),u=V(0,0,1).cross(axis).normalize(),v=axis.clone().cross(u),pts=[];
+  for(let i=0;i<=100;i++){
+   const t=i/100,angle=t*8*2*Math.PI,w=.068*Math.min(1,t*14,(1-t)*14);
+   pts.push(a.clone().addScaledVector(d,t).addScaledVector(u,Math.cos(angle)*w).addScaledVector(v,Math.sin(angle)*w));
+  }
+  return cpath(pts);
+ }
+ const spring=tube(flexPath(springAtBase,springAtArm(0),'spring'),.028,springM,100);
+ const movingFeed=[2.85,-.176,-.16],braid=tube(flexPath(com,P(rotated(movingFeed,0)),'braid'),.055,orange,36);
+ const marking=(text)=>{
+  const c=document.createElement('canvas');c.width=256;c.height=96;
+  const ctx=c.getContext('2d');ctx.font='bold 62px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#f6f7fb';ctx.fillText(text,128,49);
+  const map=new T.CanvasTexture(c);map.encoding=T.sRGBEncoding;
+  return new T.MeshBasicMaterial({map,transparent:true,depthWrite:false,opacity:.88});
+ };
+ const cellText=marking('1.5 V');
+ function battery(cx,z,m){
+  // One horizontal dry cell, with an insulating cradle and two exposed tabs.
+  const y=.418;
+  box(2.11,.11,.71,V(cx,.092,z),black);
+  for(const x of [cx-.73,cx+.73])box(.18,.13,.59,V(x,.198,z),black);
+  const shell=cyl(.237,.237,1.57,V(cx,y,z),m);shell.rotation.z=Math.PI/2;
+  const wrap=cyl(.240,.240,.88,V(cx,y,z),mat(0x314354,.33,.32));wrap.rotation.z=Math.PI/2;
+  for(const dir of [-1,1]){
+   const x=cx+dir*.805, cap=cyl(.224,.224,.044,V(x,y,z),pin);cap.rotation.z=Math.PI/2;
+   const lug=V(cx+dir*.98,.276,z);
+   box(.100,.29,.33,V(lug.x,.233,z),insul);
+   box(.12,.084,.27,V(lug.x,.397,z),gold);
+   cyl(.074,.074,.075,lug.clone().add(V(0,.139,0)),pin);
+  }
+  const bump=cyl(.094,.094,.070,V(cx-.852,y,z),gold);bump.rotation.z=Math.PI/2;
+  link(V(cx-.88,y,z),V(cx-.98,y,z),.065,gold);
+  link(V(cx+.825,y,z),V(cx+.98,y,z),.069,pin);
+  const label=mesh(new T.PlaneGeometry(.73,.273),cellText,V(cx,y+.241,z));
+  for(const x of [cx-.575,cx+.575]){const band=cyl(.239,.239,.026,V(x,y,z),pin);band.rotation.z=Math.PI/2;}
+  label.rotation.x=-Math.PI/2;label.renderOrder=1;
+  const plus=V(cx-.64,y+.228,z+.09),minus=V(cx+.63,y+.228,z+.09);
+  box(.140,.019,.035,plus,gold);box(.033,.019,.132,plus,gold);box(.132,.018,.036,minus,pin);
+  return [V(cx-.98,.451,z),V(cx+.98,.451,z)];
+ }
+ const [ap,an]=battery(-4.42,-1.58,blue),[bp,bn]=battery(4.50,-1.58,orange);
+ // Student-lab SPST knife switch: insulating base, two binding posts,
+ // a hinge on one pole, and a two-leaf spring jaw on the other.
+ const knifeZ=1.23,ka=V(-4.82,.43,knifeZ),kb=V(-3.57,.43,knifeZ);
+ const sa=V(ka.x,.435,knifeZ+.36),sb=V(kb.x,.435,knifeZ+.36);
+ const bakelite=mat(0x292624,.035,.53),handleM=mat(0x8e3426,.03,.35);
+ box(1.76,.19,.97,V(-4.194,.126,knifeZ+.14),bakelite);
+ for(const x of [-4.96,-3.43])screw(V(x,.224,knifeZ-.23),.05);
+ for(const term of [sa,sb]){
+  box(.23,.045,.51,V(term.x,.242,knifeZ+.19),gold);
+  cyl(.102,.113,.146,V(term.x,.331,term.z),gold);
+  cyl(.126,.126,.050,V(term.x,.416,term.z),pin);
+  for(let i=0;i<10;i++){
+   const t=i*Math.PI*.2,p=V(term.x+Math.cos(t)*.119,.416,term.z+Math.sin(t)*.119);
+   const tooth=box(.015,.032,.022,p,iron);tooth.rotation.y=-t;
+  }
+ }
+ link(ka.clone().add(V(0,0,-.15)),ka.clone().add(V(0,0,.15)),.065,pin);
+ for(const d of [-1,1]){
+  box(.237,.25,.047,V(ka.x,.352,knifeZ+d*.098),gold);
+  box(.246,.268,.039,V(kb.x,.360,knifeZ+d*.047),gold);
+  const jaw=box(.24,.070,.037,V(kb.x,.508,knifeZ+d*.055),gold);jaw.rotation.x=d*.22;
+ }
+ const sw=new T.Group();sw.position.copy(ka);scene.add(sw);
+ box(1.28,.113,.050,V(.644,0,0),copper,sw);
+ box(.27,.154,.245,V(.88,.117,-.006),handleM,sw);
+ for(let i=-2;i<=2;i++)box(.014,.012,.19,V(.88+i*.038,.194,-.006),handleM,sw);
+ // Transparent bulb, filament and two separate terminals through an insulating holder.
+ const lampPos=V(4.77,.03,1.38),lampBase=V(lampPos.x,.255,lampPos.z);
+ box(1.28,.25,1.02,V(lampPos.x,.155,lampPos.z),black);
+ cyl(.31,.37,.40,V(lampPos.x,.47,lampPos.z),gold);
+ class ScrewShell extends T.Curve{getPoint(t,out=V(0,0,0)){
+  const a=t*2*Math.PI*4;return out.set(lampPos.x+.333*Math.cos(a),.322+.292*t,lampPos.z+.333*Math.sin(a));
+ }}
+ tube(new ScrewShell(),.020,gold,144);
+ for(const x of [lampPos.x-.43,lampPos.x+.43])screw(V(x,.280,lampPos.z-.27),.062);
+ cyl(.244,.245,.09,V(lampPos.x,.71,lampPos.z),insul);
+ const outer=[[.203,0],[.205,.08],[.234,.16],[.325,.225],[.405,.32],[.458,.445],[.471,.56],[.449,.69],[.389,.81],[.311,.89],[.206,.95],[.088,.976],[.001,.982]];
+ const skin=outer.concat(outer.slice().reverse().map(([x,y])=>[Math.max(.001,x-.016),Math.max(0,y-.011)]));
+ const profile=new T.SplineCurve(skin.map(q=>new T.Vector2(...q))).getPoints(120);
+ for(const q of profile){q.x=Math.max(.001,q.x);q.y=Math.max(0,q.y);}
+ const glassM=new T.MeshPhysicalMaterial({color:0xe6f3ff,transparent:true,opacity:.23,depthWrite:false,roughness:.12,metalness:.035,clearcoat:.48,clearcoatRoughness:.13,envMapIntensity:.71});
+ const glass=mesh(new T.LatheGeometry(profile,52),glassM,V(lampPos.x,.692,lampPos.z));glass.renderOrder=3;
+ const filM=new T.MeshStandardMaterial({color:0x81593a,emissive:0xff9825,emissiveIntensity:0,roughness:.48});
+ const lx=lampPos.x,lz=lampPos.z;
+ for(const dx of [-.145,.145])link(V(lx+dx,.71,lz),V(lx+dx,1.20,lz),.026,pin);
+ pipe([V(lx-.145,1.20,lz),V(lx-.072,1.31,lz),V(lx,1.22,lz),V(lx+.072,1.31,lz),V(lx+.145,1.20,lz)],filM,.030);
+ const bulbGlow=ball(.49,V(lx,1.16,lz),new T.MeshBasicMaterial({color:0xffbe3d,transparent:true,opacity:.23,depthWrite:false,blending:T.AdditiveBlending}));bulbGlow.scale.y=1.12;bulbGlow.renderOrder=2;
+ const warm=new T.PointLight(0xffb343,0,4,2);warm.position.set(lx,1.24,lz);scene.add(warm);
+ const lampA=V(4.18,.30,lz),lampB=V(5.29,.30,lz);
+ for(const p of [lampA,lampB])cyl(.10,.10,.14,p.clone().add(V(0,-.055,0)),gold);
+ // The blue loop lives left of the relay; the orange loop lives to its right.
+ const ac1=lead([ap,V(-5.64,.451,ap.z),V(-5.73,.16,ap.z),V(-5.73,.16,sa.z),V(-5.18,.16,sa.z),V(-5.18,.435,sa.z),sa],blue);
+ const ac2=lead([sb,V(-3.11,.435,sb.z),V(-3.11,.15,sb.z),V(.28,.15,sb.z),V(.28,.60,sb.z),coil.getPoint(0)],blue);
+ const ac3=lead([coil.getPoint(1),V(.28,2.79,-1.01),V(.28,.15,-1.01),V(-3.12,.15,-1.01),V(-3.12,.451,an.z),an],blue);
+ const bc1=lead([bp,V(3.24,.451,bp.z),V(3.24,.15,-2.15),V(comFoot.x,.15,-2.15),V(comFoot.x,.15,-1.04),V(comFoot.x,.38,-1.04),comFoot],orange);
+ const bc2=lead([fixedTerm,V(fixedTerm.x,.41,1.00),V(fixedTerm.x,.15,lampA.z),V(4.02,.15,lampA.z),V(4.02,.30,lampA.z),lampA],orange);
+ const bc3=lead([lampB,V(5.83,.30,lampB.z),V(5.83,.15,lampB.z),V(5.83,.15,bn.z),V(5.83,.451,bn.z),bn],orange);
+ const geom=new T.ConeGeometry(.096,.26,12),flowA=new T.MeshBasicMaterial({color:0x92ddff}),flowB=new T.MeshBasicMaterial({color:0xffda7c});
+ function flow(curves,m){return curves.flatMap(c=>{const n=Math.max(1,Math.min(5,Math.round(c.getLength()/1.6)));return Array.from({length:n},(_,i)=>({c,x:mesh(geom,m,V(0,0,0)),offset:i/n}));});}
+ const flowsA=flow([ac1,ac2,ac3],flowA),flowsB=flow([bc1,bc2,bc3],flowB);
+ const coilDot=flow([coil],flowA);
+ function markers(set,show,phase){
+  for(const {c,x,offset} of set){
+   x.visible=show;if(!show)continue;const t=(phase+offset)%1,x0=c.getPointAt(t),d=c.getTangentAt(t).normalize();
+   if(c===coil){x0.x=.28+(x0.x-.28)*1.21;x0.z*=1.21;}else{x0.y+=.073;}
+   x.position.copy(x0);x.quaternion.setFromUnitVectors(V(0,1,0),d);
+  }
+ }
+ const anchors=[
+  ['复位弹簧',()=>V(-2.09,2.92,.57),-26,-7],['衔铁',()=>P(rotated([.75,.08,.13],model.travel)),0,-16],['线圈',()=>V(.60,1.10,.77),-3,15],['绝缘件',()=>P(rotated([2.30,.02,.23],model.travel)),0,-22],
+  ['触点',()=>P(fixed).lerp(P(rotated(moving,model.travel)),.41),34,0],['干电池 A',()=>ap.clone().lerp(an,.5),0,-11],['干电池 B',()=>bp.clone().lerp(bn,.5),0,-11],['灯泡',()=>V(lx,1.69,lz),0,-12]
+ ].map(([name,pos,dx,dy])=>{const el=document.createElement('span');el.className='label';el.textContent=name;$('labels').append(el);return {name,pos,dx,dy,el};});
+ const focus=V(0,.83,0);
+ let yaw=.13,pitch=.48,dist=16.7,viewName='overview',lastMove=-1,lastInput=null,lastLamp=null,dirty=true;
+ const presets={overview:[.15,.49,16.95,[0,1.22,0]],side:[0,.073,16.65,[0,1.60,0]],wiring:[0,1.49,17.8,[0,.20,0]],contact:[.27,.12,4.45,[.97,2.86,0]]};
+ function camera(){
+  const d=dist*Math.max(1,1.30/cam.aspect);
+  cam.position.copy(focus).add(V(d*Math.sin(yaw)*Math.cos(pitch),d*Math.sin(pitch),d*Math.cos(yaw)*Math.cos(pitch)));
+  cam.lookAt(focus);cam.updateMatrixWorld();dirty=true;
+ }
+ function size(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;r.setSize(w,h,false);r.domElement.style.width=w+'px';r.domElement.style.height=h+'px';cam.aspect=w/h;cam.updateProjectionMatrix();camera();}
+ function view(name){
+  viewName=name;[yaw,pitch,dist]=presets[name];focus.copy(P(presets[name][3]));
+  for(const b of document.querySelectorAll('[data-view]'))b.setAttribute('aria-pressed',String(b.dataset.view===name));
+  camera();
+ }
+ const pts=new Map();let pinch=null;
+ const canvas=r.domElement;
+ canvas.addEventListener('contextmenu',e=>e.preventDefault());
+ canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY,pan:e.button===2||e.shiftKey});if(pts.size===2){const [a,b]=[...pts.values()];pinch=[Math.hypot(a.x-b.x,a.y-b.y),(a.x+b.x)/2,(a.y+b.y)/2];}});
+ function pan(dx,dy){const scale=dist*.00094;focus.addScaledVector(V(1,0,0).applyQuaternion(cam.quaternion),-dx*scale).addScaledVector(V(0,1,0).applyQuaternion(cam.quaternion),dy*scale);}
+ canvas.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;const old=pts.get(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY,pan:old.pan});if(pts.size===2){const [a,b]=[...pts.values()],now=[Math.hypot(a.x-b.x,a.y-b.y),(a.x+b.x)/2,(a.y+b.y)/2];if(pinch&&now[0]>4){dist=clamp(dist*pinch[0]/now[0],3,33);pan(now[1]-pinch[1],now[2]-pinch[2]);}pinch=now;}else if(pts.size===1){const dx=e.clientX-old.x,dy=e.clientY-old.y;if(old.pan){pan(dx,dy)}else{yaw-=dx*.008;pitch=clamp(pitch+dy*.008,-.15,1.48);}}camera();});
+ for(const event of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(event,e=>{pts.delete(e.pointerId);pinch=null;});
+ canvas.addEventListener('wheel',e=>{e.preventDefault();dist=clamp(dist*Math.exp(e.deltaY*.0012),3,33);camera();},{passive:false});
+ new ResizeObserver(size).observe(stage);
+ function draw(s){
+  const move=s.travel!==lastMove;
+  if(move){
+   lastMove=s.travel;arm.rotation.z=s.travel*swing;
+   const springCurve=flexPath(springAtBase,springAtArm(s.travel),'spring'),braidCurve=flexPath(com,P(rotated(movingFeed,s.travel)),'braid');
+   spring.geometry.dispose();spring.geometry=new T.TubeGeometry(springCurve,100,.028,8,false);
+   braid.geometry.dispose();braid.geometry=new T.TubeGeometry(braidCurve,36,.055,8,false);
+  }
+  if(s.input!==lastInput){lastInput=s.input;sw.rotation.z=s.input?0:.42;coilM.emissive.setHex(s.input?0x955114:0);}
+  if(s.lamp!==lastLamp){lastLamp=s.lamp;bulbGlow.visible=s.lamp;filM.emissiveIntensity=s.lamp?2.4:0;warm.intensity=s.lamp?2.1:0;glass.material.color.setHex(s.lamp?0xffdd85:0xe6f3ff);}
+  if(move||dirty||s.input||s.lamp){
+   if(move||dirty)r.shadowMap.needsUpdate=true;
+   markers(flowsA,s.input,model.phase);markers(coilDot,s.input,model.phase*.85);markers(flowsB,s.lamp,model.phase);
+   for(const a of anchors){
+    const q=a.pos().project(cam),x=(q.x+1)*stage.clientWidth/2+a.dx,y=(1-q.y)*stage.clientHeight/2+a.dy;
+    const close=viewName==='contact'&&!['触点','绝缘件','衔铁'].includes(a.name);
+    a.el.hidden=!$('showLabels').checked||close||x<34||x>stage.clientWidth-34||y<56||y>stage.clientHeight-45||Math.abs(q.z)>1;
+    a.el.style.left=x+'px';a.el.style.top=y+'px';
+   }
+   r.render(scene,cam);dirty=false;
+  }
+ }
+ size();view('overview');
+ function mechCheck(t){
+  const top=springAtArm(t), pull=springAtBase.clone().sub(top);
+  const tau=top.clone().sub(P(pivot)).cross(pull.clone().normalize()).z;
+  const headX=.28+.258;
+  const armAngle=t*swing,armAtHead=pivot[1]+Math.tan(armAngle)*(headX-pivot[0])-.075/Math.cos(armAngle);
+  return {tensionLength:pull.length(),restoringTorque:tau,coreGap:armAtHead-(3.111+.055),gap:gap(t)};
+ }
+ return {draw,view,mechCheck,invalidate:()=>{dirty=true},readRender:()=>({lamp:bulbGlow.visible,filament:filM.emissiveIntensity,armAngle:arm.rotation.z,flowA:flowsA.every(q=>q.x.visible),flowB:flowsB.every(q=>q.x.visible),gap:arm.localToWorld(P(moving)).distanceTo(fp)-2*contactR}),renderer:r};
+}
+try{scene3d=makeScene();}catch(e){$('err').hidden=false;console.error(e);}
+$('toggle').addEventListener('click',()=>{model.input=!model.input;scene3d?.invalidate();});
+$('slow').addEventListener('change',()=>{model.slow=$('slow').checked;});
+$('showLabels').addEventListener('change',()=>{scene3d?.invalidate();});
+$('reset').addEventListener('click',()=>{model.input=false;model.travel=0;model.phase=0;model.slow=true;$('slow').checked=true;$('showLabels').checked=false;scene3d?.view('overview');});
+for(const b of document.querySelectorAll('[data-view]'))b.addEventListener('click',()=>scene3d?.view(b.dataset.view));
+let last=performance.now();
+function loop(t){const dt=clamp((t-last)/1000,0,.05);last=t;const s=advance(dt);refreshUI(s);scene3d?.draw(s);requestAnimationFrame(loop);}
+window.relayDemo={read,geometry:{gap,pivot,fixed,touch,rotated},readRender:()=>scene3d?.readRender(),mechCheck:t=>scene3d?.mechCheck(t),renderer:()=>Boolean(scene3d)};
+loop(last);
+</script>
+</body></html>
