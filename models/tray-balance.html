@@ -188,15 +188,15 @@ const ground=mesh(new THREE.PlaneGeometry(2400,2400),new THREE.MeshStandardMater
 // Grip the rider from the front of the scale. The handles extend out toward
 // the viewer, underneath the pans, rather than up through the pan floor.
 const tongs=new THREE.Group();rider.add(tongs);tongs.visible=false;
-tongs.position.set(6.3,7.16,38.49);tongs.rotation.x=Math.PI*.403;
-// Short bent tips land at the lip. The body slopes diagonally to the
-// right as it extends away from the ruler, keeping both tips at the grip.
+tongs.position.set(6.3,7.16,38.82);tongs.rotation.x=134*Math.PI/180;
+// Pinch the upper lip, with the handle extending forward and down.
+ // In a side view this leaves the jaws above the hand, as in the reference.
 for(const side of [-1,1]){
- bar(tongs,[side*6.9,0,0],[2.4+side*7.0,5.5,0],1.35,2.2,'steel');
- bar(tongs,[2.4+side*7.0,5.5,0],[10.3+side*7.8,23,0],1.60,2.7,'steel');
- bar(tongs,[10.3+side*7.8,23,0],[13.5+side*3.4,27.5,0],1.60,2.7,'steel');
+ bar(tongs,[side*6.9,0,0],[.9+side*7.0,7,0],1.30,2.1,'steel');
+ bar(tongs,[.9+side*7.0,7,0],[3.0+side*7.1,45,0],1.55,2.5,'steel');
+ bar(tongs,[3.0+side*7.1,45,0],[4.0+side*3.0,57,0],1.55,2.5,'steel');
 }
-box(tongs,6.8,2.5,2.7,13.5,27.5,0,'steel');
+box(tongs,6.0,2.4,2.5,4.0,57,0,'steel');
 let sidebarRiderDrag=false,tongUntil=0,transfer=null;
 const transferTongs=new THREE.Group();
 scene.add(transferTongs);
@@ -389,7 +389,7 @@ function tongClearance(t,v){
   const m=new THREE.Matrix4().multiplyMatrices(worldToBeam,obj.matrixWorld),a=obj.geometry.attributes.position,p=new THREE.Vector3();
   for(let i=0;i<a.count;i++){p.fromBufferAttribute(a,i).applyMatrix4(m);front=Math.min(front,p.z);}
  });
- rider.position.x=old;pose(theta);return {panGap:panY-tool.max.y,railGap:front-32.7,nearSliderFront:front};
+ rider.position.x=old;pose(theta);return {panGap:panY-tool.max.y,baseGap:tool.min.y-30.5,railGap:front-32.7,nearSliderFront:front,handleSlope:134-90};
 }
 function sleeveFit(){
  sleeveGeo.computeBoundingBox();
