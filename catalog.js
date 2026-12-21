@@ -893,9 +893,9 @@ window.MODEL_CATALOG = [
   {
     "id": "tray-balance",
     "title": "托盘天平 · 质量测量",
-    "subtitle": "手动调零、砝码与游码配平、读数及误差",
+    "subtitle": "触屏称量、液体与固体密度、特殊法测量",
     "category": "力学实验",
-    "summary": "从游码或调零螺母偏离零点的状态开始，手动完成实验准备；用镊子加减砝码、移动游码，完成配平并读数后揭示真实质量和相对误差。支持随机准备题及分度盘放大观察。",
+    "summary": "通过点击器材完成调零、称量、量筒读数与密度计算，支持缺少量筒或砝码时借助水测量。可交互器材以闪烁圆点提示，分度盘在偏离平衡时放大显示。",
     "tags": [
       "托盘天平",
       "质量测量",
@@ -904,7 +904,7 @@ window.MODEL_CATALOG = [
       "砝码",
       "相对误差"
     ],
-    "path": "models/tray-balance.html?v=20261212-clean-weights",
+    "path": "models/tray-balance.html?v=20261222-touch-dots",
     "cover": "assets/covers/tray-balance-scene.jpg?v=20261025-1",
     "symbol": "衡",
     "accent": "green"
