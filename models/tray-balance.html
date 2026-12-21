@@ -32,7 +32,24 @@ button:disabled{opacity:.4;cursor:default}#nutPanel{border-radius:9px;background
 #labPanel #reset,#labPanel #readingBack,#labPanel #nutClose{margin-top:8px;font-size:14px;color:#285847}
 .lab-hint{margin:5px 0 0;font-size:13px;color:#47635b;line-height:1.35}
 @media(max-width:700px){#labPanel{padding:14px 14px 20px}.lab-steps{margin-bottom:10px}}
+
+.lab-modes{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:11px}
+#labPanel .lab-modes button[aria-pressed=true]{color:#fff;background:#245d4d;border-color:#245d4d}
+#labPanel .lab-modes button[aria-pressed=false]{background:#fff}
+.liquid-note{color:#465f57;font-size:14px;line-height:1.5;margin:0 0 8px}
+.liquid-records{margin:0 0 10px;padding:0;list-style:none;font-size:14px;font-variant-numeric:tabular-nums}
+.liquid-records li{display:flex;justify-content:space-between;gap:6px;margin:5px 0}
+.lab-field{font:inherit;width:100%;border:1px solid #bacfc4;border-radius:7px;padding:9px;margin:0 0 7px}
+.liquid-feedback{font-size:14px;margin:6px 0;line-height:1.35}
+#liquidScale{display:block;width:min(100%,195px);height:auto;margin:0 auto 6px}
+
+#labApparatus{margin-bottom:8px}
+#labApparatus button[aria-pressed=true]{background:#e0f0e7;border-color:#75ae95}
+#liquidHistory li{align-items:baseline}
+#liquidReadButtons button[aria-pressed=true]{background:#245d4d;color:white}
+#noteFilm{font-size:13px;color:#3f6459;line-height:1.4;margin:6px 0}
 </style><header><h1>托盘天平 <small>· 机构与称量</small></h1><span>物左码右 · 先大后小 · 游码收尾</span></header><main><section id="stage"><div class="toolbar"><button data-view="all">全景</button><button data-view="front">正视读数</button><button data-view="joint">中央支点</button></div><div id="dialInset" hidden style="position:absolute;right:14px;top:14px;width:285px;background:#fffffff0;border:1px solid #c7d4cc;border-radius:10px;padding:9px;pointer-events:none"><div style="font-size:12px;text-align:center">分度盘 · 同步读数</div><svg viewBox="0 0 200 130" style="width:100%;display:block"><rect x="16" y="12" width="168" height="100" rx="3" fill="#d8c18a"/><g id="insetTicks" stroke="#343731" stroke-width="2"></g><g id="insetNeedle"><path d="M100 260V53" stroke="#c92320" stroke-width="3"/><path d="M100 42L95 60H105Z" fill="#c92320"/></g></svg><div style="font-size:11px;text-align:center;color:#64766e">随横梁实时变化</div></div></section><aside id="labPanel" aria-label="天平操作">
+<div class="lab-modes" aria-label="实验模式"><button type="button" id="modeSolid" aria-pressed="true">固体称量</button><button type="button" id="modeLiquid" aria-pressed="false">液体称量</button></div>
 <ol class="lab-steps" aria-label="称量流程">
  <li id="stepPrep" aria-current="step">① 调零</li><li id="stepWeigh">② 称量</li><li id="stepRead">③ 读数</li>
 </ol>
@@ -46,6 +63,15 @@ button:disabled{opacity:.4;cursor:default}#nutPanel{border-radius:9px;background
  <h2 id="nutTitle">平衡螺母</h2>
  <div class="lab-row"><button type="button" id="nutLeft">← 左旋</button><button type="button" id="nutRight">右旋 →</button></div>
  <button type="button" id="nutClose" class="lab-full">收起</button>
+</section>
+<section id="liquidProgress" class="lab-card" hidden>
+ <h2>液体探究</h2><p id="liquidInstruction" class="liquid-note" aria-live="polite"></p>
+ <div id="labApparatus" class="lab-row">
+ <button id="labCup" type="button">放上小烧杯</button><button id="labFill" type="button">大杯 → 小杯</button>
+ <button id="labPour" type="button">小杯 → 量筒</button><button id="labAnalyse" type="button">用记录计算</button>
+ </div>
+ <button type="button" id="labFilmView" class="lab-full" style="margin-bottom:7px" hidden>观察杯壁残液</button>
+ <ul class="liquid-records" id="liquidHistory"></ul>
 </section>
 <section id="weighPanel" class="lab-card" hidden>
  <label for="mass">待测物 <output id="massOut"></output></label>
@@ -66,11 +92,27 @@ button:disabled{opacity:.4;cursor:default}#nutPanel{border-radius:9px;background
  <button type="button" id="finish" class="lab-full lab-primary">开始读数</button>
 </div>
 <section id="readingPanel" class="lab-card" hidden>
- <h2>填写读数</h2><label for="reading">质量（g）</label>
+ <h2>填写读数</h2><label for="reading" id="readingLabel">质量（g）</label>
  <input id="reading" type="number" min="0" step="0.1" placeholder="砝码总质量＋游码示值">
  <button type="button" id="reveal" class="lab-full lab-primary">提交读数</button>
  <div id="result" class="note" aria-live="polite"></div>
  <button type="button" id="readingBack" class="lab-full">返回称量</button>
+</section>
+<section id="liquidDensity" class="lab-card" hidden>
+ <h2>读体积，算密度</h2>
+ <ul class="liquid-records" id="liquidMassRecords"></ul>
+ <div class="lab-row" id="liquidReadButtons">
+ <button id="methodDry" type="button">用空杯记录</button><button id="methodWet" type="button">用倒液后记录</button>
+ </div>
+ <p class="liquid-note" id="liquidKnownMass"></p>
+ <svg id="liquidScale" viewBox="0 0 175 207" role="img" aria-label="桌上量筒的正视刻度图"></svg>
+ <label for="volumeAnswer">量筒体积（mL）</label><input class="lab-field" id="volumeAnswer" type="number" min="0" max="50" step="any" inputmode="decimal">
+ <label for="liquidMassAnswer">用于计算的液体质量（g）</label><input class="lab-field" id="liquidMassAnswer" type="number" min="0" step="any" inputmode="decimal">
+ <label for="densityAnswer">密度（g/cm³）</label><input class="lab-field" id="densityAnswer" type="number" min="0" step="any" inputmode="decimal">
+ <button type="button" id="densityCheck" class="lab-primary lab-full">核对结果</button>
+ <p class="liquid-feedback" id="densityFeedback" aria-live="polite"></p>
+ <fieldset id="errorQuestion" hidden><legend>按这种方法，密度会怎样？</legend><div class="lab-row lab-three"><button type="button" data-error="high">偏大</button><button type="button" data-error="low">偏小</button><button type="button" data-error="same">不变</button></div><p class="liquid-feedback" id="errorFeedback" aria-live="polite"></p></fieldset>
+ <button id="backToLiquid" class="lab-full" type="button">返回实验</button>
 </section>
 <button type="button" id="reset" hidden>重新调零</button>
 </aside></main><script>console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
@@ -124,6 +166,65 @@ riderHit.userData.rider=true;
 const lower=new THREE.Group();lower.position.set(0,65,-8);scene.add(lower);box(lower,256,6,10,0,0,0,'blue');cyl(fixed,6,8,0,65,-8,'steel').rotation.x=Math.PI/2;
 const pans=[],weights=[],moving=[];for(let s of [-1,1]){let p=new THREE.Group();scene.add(p);pans.push(p);box(p,8,57,10,0,-28.5,0,'blue');for(let y of [0,-57]){let axle=cyl(p,5,22,0,y,0,'steel');axle.rotation.x=Math.PI/2}bar(p,[-24,32,0],[0,0,0],6,10,'blue');bar(p,[24,32,0],[0,0,0],6,10,'blue');box(p,54,5,15,0,32,0,'blue');cyl(p,5,16,0,42,0,'steel');let profile=[new THREE.Vector2(0,0),new THREE.Vector2(64,0),new THREE.Vector2(68,3),new THREE.Vector2(69,11),new THREE.Vector2(67,11),new THREE.Vector2(66,4),new THREE.Vector2(0,4)];mesh(new THREE.LatheGeometry(profile,80),'dark',p,0,50,0);let rim=mesh(new THREE.TorusGeometry(68,1.1,10,80),'steel',p,0,61,0);rim.rotation.x=Math.PI/2;moving.push(p)}
 const object=new THREE.Group();pans[0].add(object);box(object,42,18,38,-10,63,0,'cream');box(object,28,18,38,25,63,0,'paint');
+// Apparatus: the table owns all glassware. Only the small beaker can acquire
+// the left-pan attachment and contribute to the measured mass.
+const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+const smallBench=V(-111,0,134),bigBench=V(-252,0,74),cylinderBench=V(-217,0,154);
+const glassMat=new THREE.MeshPhysicalMaterial({color:0xc8e8ee,opacity:.31,transparent:true,depthWrite:false,roughness:.14,clearcoat:.45,side:THREE.DoubleSide});
+const waterMat=new THREE.MeshPhysicalMaterial({color:0x368eac,opacity:.68,transparent:true,depthWrite:false,roughness:.24});
+const lathe=ps=>new THREE.LatheGeometry(ps.map(([x,y])=>new THREE.Vector2(x,y)),52);
+const makeWater=(pt,r,floor)=>{
+ const geom=lathe([[0,floor],[r,floor],[r,floor+1],[0,floor+1]]);
+ const m=mesh(geom,waterMat,pt);m.castShadow=false;m.renderOrder=3;m.visible=false;
+ return m;
+};
+function level(m,r,floor,offset){
+ m.visible=offset>.015;
+ const height=floor+Math.max(0,offset);
+ const old=m.geometry;
+ m.geometry=lathe([[0,floor],[r,floor],[r,height+1.12],[r*.78,height+.48],[r*.55,height+.13],[0,height]]);
+ old.dispose();
+}
+function makeLabCup(rad,h,side,pos){
+ const group=new THREE.Group();scene.add(group);group.position.copy(pos);group.visible=false;
+ const geo=lathe([[0,0],[rad-2,0],[rad,1.8],[rad,h],[rad-1.2,h+.4],[rad-2.2,h-.4],[rad-2.2,3.1],[0,3.1]]);
+ const p=geo.attributes.position;
+ for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i);
+  if(y>h-9&&x*side>rad-.7*rad/3&&Math.abs(z)<10)p.setX(i,x+side*5.0*Math.min(1,(y-h+9)/9)*(1-Math.abs(z)/10));
+ }
+ geo.computeVertexNormals();
+ const wall=mesh(geo,glassMat,group);wall.castShadow=false;wall.renderOrder=4;
+ const water=makeWater(group,rad-2.38,3.2);
+ return {group,water,h,rad,lip:V(side*(rad+4.8),h+.05,0)};
+}
+const small=makeLabCup(24,54,-1,smallBench),large=makeLabCup(31,69,1,bigBench);
+const cylinderModel=new THREE.Group();scene.add(cylinderModel);cylinderModel.position.copy(cylinderBench);cylinderModel.visible=false;
+cyl(cylinderModel,24,4,0,2,0,'dark');
+const cylinderWall=mesh(lathe([[0,4],[14.5,4],[14.5,108],[13,108],[13,13],[0,13]]),glassMat,cylinderModel);
+cylinderWall.castShadow=false;cylinderWall.renderOrder=4;
+const fillBody=makeWater(cylinderModel,12.7,13);
+for(let ml=0;ml<=50;ml+=2){
+ const y=13+1.75*ml,big=ml%10===0;
+ const mark=box(cylinderModel,big?9:4.8,.52,.26,-4.5,y,14.75,'dark');mark.castShadow=false;mark.renderOrder=5;
+ if(big){const n=svgNumber(cylinderModel,String(ml),9,6,5.1,y,15);n.castShadow=false;n.renderOrder=5;}
+}
+// Thin tapered patches and beads on the small beaker's inner wall.
+const film=new THREE.Group();small.group.add(film);film.visible=false;
+const filmMat=new THREE.MeshBasicMaterial({color:0x217b97,transparent:true,opacity:.67,depthWrite:false,side:THREE.DoubleSide});
+for(let k=0;k<12;k++){
+ const a=k*Math.PI/6+.08*(k%4),r=21.71,top=13+(k*11)%23,span=.045+.012*(k%3);
+ const coords=[];
+ function P(t,y){return [r*Math.cos(t),y,r*Math.sin(t)];}
+ coords.push(...P(a-span,top),...P(a+span,top+2),...P(a+span*.47,5),...P(a-span,top),...P(a+span*.47,5),...P(a-span*.35,6));
+ const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(coords,3));geo.computeVertexNormals();
+ const m=mesh(geo,filmMat,film);m.castShadow=false;m.renderOrder=5;
+ const bead=mesh(new THREE.SphereGeometry(1.25,10,8),filmMat,film,Math.cos(a)*21.4,top+1.1,Math.sin(a)*21.4);bead.scale.set(1,1.55,1);bead.castShadow=false;bead.renderOrder=5;
+}
+const stream=mesh(new THREE.CylinderGeometry(1.75,1.9,1,10),new THREE.MeshBasicMaterial({color:0x53b6cd,transparent:true,opacity:.77}),scene);
+stream.visible=false;stream.castShadow=false;stream.renderOrder=6;
+function streamEnds(a,b){
+ const axis=b.clone().sub(a);stream.visible=true;stream.position.copy(a).lerp(b,.5);stream.scale.y=Math.max(.1,axis.length());stream.quaternion.setFromUnitVectors(V(0,1,0),axis.normalize());
+}
 const values=[100,50,20,20,10,5];
 const weightMarkings=new Map();
 function weightMarking(value){
@@ -221,7 +322,7 @@ function showTransferTongs(weightPosition,neckHeight,gap,offset){
  });
 }
 function takeWeight(i){
- if(preparing||transfer)return;
+ if(preparing||transfer||motion||(liquidIs()&&liquid.analyse))return;
  if(lockedReading)newMeasurement();
  const adding=!active[i];
  const source=adding?storedWeights[i]:weights[i];
@@ -271,8 +372,130 @@ function animateTransfer(now){
 function toolsFrame(now){if(transfer){animateTransfer(now)}else if(sidebarRiderDrag||(drag&&drag.rider)||now<tongUntil){tongs.visible=true}else tongs.visible=false;}
 let target=new THREE.Vector3(60,120,0),yaw=-.22,pitch=.25,distance=780,theta=0,vel=0,inspect=false;let active=values.map(()=>false);const state={mass:0,rider:0};let preparing=true,best=null,lockedReading=null,revealed=false;function newMeasurement(){best=null;lockedReading=null;revealed=false;$('#readingPanel').hidden=true;$('#result').textContent='';$('#reading').value='';}let selectedNut=-1;function zeroBias(){return 2-(nuts[0].offset+nuts[1].offset)*.25}function openNut(i){selectedNut=i;$('#nutPanel').hidden=false;$('#nutShortcuts').hidden=true;$('#nutTitle').textContent=(i===0?'左':'右')+'平衡螺母';}function adjustNut(step){if(selectedNut<0)return;let n=nuts[selectedNut],next=Math.max(-10,Math.min(10,n.offset+step)),dx=next-n.offset;n.offset=next;n.parts.forEach(o=>{o.position.x+=dx;o.rotation.x+=dx*.6});sync()}$('#nutLeft').onclick=()=>adjustNut(-1);$('#nutRight').onclick=()=>adjustNut(1);$('#nutClose').onclick=()=>{$('#nutPanel').hidden=true;selectedNut=-1;updateSidebar()};$('#chooseLeftNut').onclick=()=>openNut(0);$('#chooseRightNut').onclick=()=>openNut(1);
 let panelPhase='';
+const liquidSamples=[
+ {tare:24.4,to:28,film:2,rho:.9},
+ {tare:30.6,to:34,film:2,rho:1},
+ {tare:26.2,to:42,film:2,rho:1.2}
+];
+let mode='solid',liquid={sample:null},motion=null;
+const liquidIs=()=>mode==='liquid';
+const g1=x=>Number(x).toFixed(1);
+const clean=x=>Number(x.toFixed(1));
+const loadVol=()=>liquid.sample.to+liquid.sample.film;
+const cupKind=()=>liquid.kind;
+const cupMass=()=>clean(liquid.sample.tare+(liquid.kind==='dry'?0:liquid.kind==='loaded'?loadVol():liquid.sample.film)*liquid.sample.rho);
+const onPanAnchor=()=>pans[0].localToWorld(V(0,54,0));
+const weightsMass=()=>values.reduce((n,v,i)=>n+(active[i]?v:0),0);
+const emptyZero=()=>weightsMass()===0&&state.rider===0&&Math.abs(zeroBias())<.051;
+const recorded=()=>[['dry','空小烧杯'],['loaded','小烧杯＋液体'],['wet','倒液后小烧杯（有挂壁）']].filter(([k])=>liquid.log[k]!==null).map(([k,a])=>'<li><span>'+a+'</span><strong>'+g1(liquid.log[k])+' g</strong></li>').join('');
+function settingsMode(next){
+ if(mode===next||motion)return;mode=next;
+ for(const [key,id] of [['solid','modeSolid'],['liquid','modeLiquid']])$('#'+id).setAttribute('aria-pressed',String(mode===key));
+ generatePreparation('both');view(next==='liquid'?'liquid':'all');
+}
+$('#modeSolid').onclick=()=>settingsMode('solid');
+$('#modeLiquid').onclick=()=>settingsMode('liquid');
+function clearLiquid(){
+ liquid={sample:liquidSamples[Math.floor(Math.random()*liquidSamples.length)],kind:'dry',onPan:false,log:{dry:null,loaded:null,wet:null},analyse:false,method:'dry',note:''};
+ motion=null;stream.visible=false;film.visible=false;small.group.position.copy(smallBench);large.group.position.copy(bigBench);small.group.rotation.set(0,0,0);large.group.rotation.set(0,0,0);
+ level(large.water,large.rad-2.38,3.2,42);level(small.water,small.rad-2.38,3.2,0);level(fillBody,12.7,13,0);
+}
+function addLabNote(text){liquid.note=text;$('#liquidInstruction').textContent=text;}
+function startCupMove(){
+ if(!liquidIs()||preparing||motion||transfer)return;
+ if(lockedReading)newMeasurement();
+ liquid.note='';motion={kind:liquid.onPan?'lift':'seat',start:performance.now(),from:small.group.position.clone(),duration:1050};
+ sync();
+}
+function startPour(kind){
+ if(!liquidIs()||preparing||motion||transfer)return;
+ if(liquid.onPan){addLabNote('先把小烧杯从左盘取下。');return;}
+ if(!emptyZero()){addLabNote('先取下右盘砝码、游码归零，确认空盘平衡。');return;}
+ if(kind==='fill'&&liquid.kind!=='dry'){addLabNote('小杯已有样品；重做可换一组。');return;}
+ if(kind==='pour'&&liquid.kind!=='loaded'){addLabNote(liquid.kind==='dry'?'小杯还没有液体，先点大烧杯。':'注意观察小杯里的挂壁。');return;}
+ liquid.note='';motion={kind,start:performance.now(),duration:1720,last:-1};sync();
+}
+function animateLab(now){
+ if(!liquidIs())return;
+ const q=motion;
+ if(!q){if(liquid.onPan)small.group.position.copy(onPanAnchor());return;}
+ const t=Math.min(1,(now-q.start)/q.duration);
+ if(q.kind==='seat'||q.kind==='lift'){
+  const to=q.kind==='seat'?onPanAnchor():smallBench;
+  const h=Math.max(q.from.y,to.y)+72;
+  const u=t<.31?0:t>.67?1:ease((t-.31)/.36);
+  const pos=q.from.clone().lerp(to,u);
+  pos.y=t<.31?q.from.y+(h-q.from.y)*ease(t/.31):t>.67?h+(to.y-h)*ease((t-.67)/.33):h;
+  small.group.position.copy(pos);
+  if(t>=1){liquid.onPan=q.kind==='seat';$('#mass').value=liquid.onPan?cupMass():0;motion=null;newMeasurement();sync();}
+  return;
+ }
+ const filling=q.kind==='fill',source=filling?large:small,home=filling?bigBench:smallBench,receiver=filling?smallBench:cylinderBench;
+ const tilt=filling?-1.22:1.22,peak=ease(Math.min(t/.30,(1-t)/.29,1));
+ const lipTarget=receiver.clone().add(V(0,filling?small.h+22:128,0));
+ const end=lipTarget.clone().sub(source.lip.clone().applyAxisAngle(V(0,0,1),tilt));
+ source.group.position.copy(home).lerp(end,peak);
+ source.group.position.y+=32*Math.sin(Math.PI*peak);
+ source.group.rotation.z=tilt*peak;source.group.updateMatrixWorld(true);
+ const f=ease((t-.31)/.39),bucket=Math.round(f*36),v=bucket/36;
+ if(bucket!==q.last){
+  q.last=bucket;
+  if(filling){level(large.water,large.rad-2.38,3.2,42-.56*loadVol()*v);level(small.water,small.rad-2.38,3.2,.72*loadVol()*v);}
+  else{level(small.water,small.rad-2.38,3.2,.72*loadVol()*(1-v));level(fillBody,12.7,13,1.75*liquid.sample.to*v);film.visible=v>.78;}
+ }
+ if(t>.31&&t<.70)streamEnds(source.group.localToWorld(source.lip.clone()),receiver.clone().add(V(0,filling?small.h-9:103,0)));
+ else stream.visible=false;
+ if(t>=1){
+  source.group.position.copy(home);source.group.rotation.z=0;stream.visible=false;
+  liquid.kind=filling?'loaded':'wet';
+  liquid.note=filling?'现在可以称装液的小烧杯。':'量筒已有液体；观察小烧杯内壁，也可把它放回天平称量。';
+  motion=null;sync();
+ }
+}
+function drawMeasureScale(ml){
+ const y=180-2.88*ml;
+ const marks=Array.from({length:26},(_,i)=>{const v=i*2,h=180-v*2.88,big=v%10===0;return '<path d="M83 '+h+'H'+(big?109:99)+'" stroke="#334e55" stroke-width="'+(big?1.55:1.05)+'"/>'+(big?'<text x="116" y="'+(h+4)+'" fill="#263c3b" font-size="11">'+v+'</text>':'');}).join('');
+ $('#liquidScale').innerHTML='<path d="M45 26V181Q45 188 51 188H102Q108 188 108 181V26" fill="#effafa" stroke="#538088" stroke-width="2"/><path d="M47 '+(y-4)+'Q76 '+(y+4)+' 106 '+(y-4)+'V180Q106 186 101 186H52Q47 186 47 180Z" fill="#8ad0de" stroke="#24849a" stroke-width="1.4"/>'+marks+'<path d="M36 195H118" stroke="#538088" stroke-width="3"/><text x="111" y="24" fill="#37565e" font-size="12">mL</text>';
+}
+function openAnalysis(){
+ if(preparing||motion||transfer)return;
+ if(liquid.kind!=='wet'){addLabNote('先倒液，让量筒中有可读的体积。');return;}
+ if(liquid.log.loaded===null||liquid.log.dry===null&&liquid.log.wet===null){addLabNote('计算需要装液小杯的读数，以及空杯或倒液后小杯的读数。');return;}
+ liquid.analyse=true;drawMeasureScale(liquid.sample.to);selectMethod(liquid.log.wet!==null?'wet':'dry');sync();
+}
+function selectMethod(m){
+ if(!liquid.analyse||liquid.log.loaded===null||liquid.log[m]===null)return;
+ liquid.method=m;
+ for(const [k,id] of [['dry','methodDry'],['wet','methodWet']]){
+  $('#'+id).disabled=liquid.log[k]===null;$('#'+id).setAttribute('aria-pressed',String(m===k));
+ }
+ $('#liquidMassRecords').innerHTML=recorded();
+ $('#liquidKnownMass').textContent=m==='dry'?'用装液小杯与未加液的空杯作比较。':'用倒液前与倒液后的同一小杯作比较。';
+ for(const id of ['liquidMassAnswer','densityAnswer'])$('#'+id).value='';
+ $('#densityFeedback').textContent='';$('#errorFeedback').textContent='';$('#errorQuestion').hidden=true;
+}
+$('#labCup').onclick=startCupMove;$('#labFill').onclick=()=>startPour('fill');$('#labPour').onclick=()=>startPour('pour');$('#labAnalyse').onclick=openAnalysis;
+$('#labFilmView').onclick=()=>view('film');
+$('#methodDry').onclick=()=>selectMethod('dry');$('#methodWet').onclick=()=>selectMethod('wet');
+$('#backToLiquid').onclick=()=>{liquid.analyse=false;sync();};
+$('#densityCheck').onclick=()=>{
+ if(!liquid.analyse)return;
+ const [v,m,rho]=['volumeAnswer','liquidMassAnswer','densityAnswer'].map(id=>{const x=$('#'+id).value;return x.trim()?Number(x):NaN;});
+ const mass=clean(liquid.log.loaded-liquid.log[liquid.method]);
+ if(!Number.isFinite(v)||Math.abs(v-liquid.sample.to)>1){$('#densityFeedback').textContent='把视线放在凹液面最低处，再核对量筒分度。';return;}
+ if(!Number.isFinite(m)||Math.abs(m-mass)>.051){$('#densityFeedback').textContent='再核对所选的两次质量，先用较大的读数减去较小的读数。';return;}
+ if(!Number.isFinite(rho)||Math.abs(rho-mass/v)>.015){$('#densityFeedback').textContent='质量、体积对了。再用质量除以体积。';return;}
+ $('#densityFeedback').textContent='按这条路线，计算得到约 '+rho.toFixed(2)+' g/cm³。';
+ $('#errorQuestion').hidden=false;$('#errorFeedback').textContent='';
+};
+document.querySelectorAll('[data-error]').forEach(b=>b.onclick=()=>{
+ const dry=liquid.method==='dry';
+ const right=b.dataset.error===(dry?'high':'same');
+ $('#errorFeedback').textContent=right?(dry?'偏大。把挂在小杯内壁、没有进入量筒的液体也算进了质量，体积却只读量筒里的。':'挂壁不导致这条路线偏大或偏小：倒液后重新称量，壁上残液还计入第二次质量。'):'想想看：量筒读到的体积，有没有包括小杯内壁的液体？';
+});
 function updateSidebar(){
- const phase=preparing?'prep':lockedReading!==null?'read':'weigh';
+ const finalPhase=liquidIs()&&liquid.analyse;
+ const phase=preparing?'prep':(lockedReading!==null||finalPhase)?'read':'weigh';
  if(panelPhase!==phase){
   panelPhase=phase;
   $('#prepPanel').hidden=phase!=='prep';
@@ -280,7 +503,7 @@ function updateSidebar(){
   $('#weighPanel').hidden=phase!=='weigh';
   $('#weighActions').hidden=phase!=='weigh';
   $('#riderPanel').hidden=phase==='read';
-  $('#readingPanel').hidden=phase!=='read';
+  $('#readingPanel').hidden=phase!=='read'||finalPhase;
   $('#labStatus').hidden=phase==='read';
   $('#reset').hidden=phase==='prep';
   for(const [id,key] of [['stepPrep','prep'],['stepWeigh','weigh'],['stepRead','read']]){
@@ -291,12 +514,31 @@ function updateSidebar(){
  const needsNut=preparing&&state.rider===0&&Math.abs(zeroBias())>=.051;
  $('#nutShortcuts').hidden=!needsNut||!$('#nutPanel').hidden;
  $('#rzero').classList.toggle('lab-primary',preparing&&state.rider!==0);
- const hasObject=state.mass>0;
+ const hasObject=state.mass>0,li=liquidIs();
+ $('#example').hidden=li;
  $('#example').textContent=hasObject?'更换待测物':'放入待测物';
  $('#example').classList.toggle('lab-primary',!hasObject);
- $('#mass').hidden=!hasObject;
+ $('#mass').hidden=li||!hasObject;
+ $('#weighActions').hidden=phase!=='weigh'||(li&&!liquid.onPan);
+ $('#readingPanel').hidden=phase!=='read'||finalPhase;
+ $('#liquidProgress').hidden=!li||phase!=='weigh';
+ $('#liquidDensity').hidden=!li||!liquid.analyse;
+ if(li){
+  const tips=liquid.onPan?'用砝码和游码配平；记录后，可点小烧杯把它取下。':liquid.kind==='dry'?'先称空杯，或直接点大烧杯加液。':liquid.kind==='loaded'?'可称装液小杯，或取下器材后往量筒倒液。':'观察挂壁；可把小杯放回天平，或用记录计算。';
+  $('#liquidInstruction').textContent=motion?'器材移动中…':liquid.note||tips;
+  $('#liquidHistory').innerHTML=recorded();
+  $('#labCup').textContent=liquid.onPan?'取下小烧杯':'放上小烧杯';
+  $('#labCup').disabled=!!motion||!!transfer;
+  $('#labFill').disabled=!!motion||!!transfer||liquid.kind!=='dry';
+  $('#labPour').disabled=!!motion||!!transfer||liquid.kind!=='loaded';
+  $('#labAnalyse').disabled=!!motion||!!transfer||liquid.kind!=='wet';
+  $('#labFilmView').hidden=liquid.kind!=='wet';$('#labFilmView').disabled=!!motion;
+ }
+ $('#readingLabel').textContent=li?({dry:'空小烧杯质量（g）',loaded:'装液小烧杯质量（g）',wet:'倒液后小烧杯质量（g）'}[cupKind()]):'质量（g）';
+ $('#reveal').textContent=li?'记录这次称量':'提交读数';
+ $('#finish').textContent=li?'配平后读数':'开始读数';
 }
-function updatePreparation(){let ok=state.rider===0&&Math.abs(zeroBias())<.051;$('#prepStatus').textContent=ok?'已调平，可以开始称量':state.rider!==0?'先把游码归零':'调平衡螺母，让指针对中';$('#prepDone').disabled=!preparing||!ok;$('#mass').disabled=preparing;$('#example').disabled=preparing||!!transfer;$('#finish').disabled=preparing||state.mass<=0||!!transfer;[...$('#weights').children].forEach(b=>b.disabled=preparing||!!transfer);updateSidebar();}
+function updatePreparation(){let ok=state.rider===0&&Math.abs(zeroBias())<.051;$('#prepStatus').textContent=ok?'已调平，可以开始称量':state.rider!==0?'先把游码归零':'调平衡螺母，让指针对中';$('#prepDone').disabled=!preparing||!ok;$('#mass').disabled=preparing;$('#example').disabled=preparing||!!transfer;$('#finish').disabled=preparing||state.mass<=0||!!transfer||!!motion;[...$('#weights').children].forEach(b=>b.disabled=preparing||!!transfer||!!motion);updateSidebar();}
 // Select a recognizable initial deflection in the empty-pan practice.
 function practiceScenario(kind='random',rng=Math.random){
  const type=kind==='random'?['rider','nut','both'][Math.floor(rng()*3)]:kind;
@@ -313,7 +555,7 @@ function practiceScenario(kind='random',rng=Math.random){
 function visualTilt(delta,prep){return Math.max(-7,Math.min(7,delta*(prep?3.2:.35)))*Math.PI/180;}
 function generatePreparation(kind){
  if(transfer){scene.remove(transfer.ghost);transfer=null;transferTongs.visible=false}
- newMeasurement();preparing=true;$('#nutPanel').hidden=true;selectedNut=-1;active.fill(false);$('#mass').value=0;
+ newMeasurement();preparing=true;$('#nutPanel').hidden=true;selectedNut=-1;active.fill(false);if(liquidIs())clearLiquid();else{motion=null;stream.visible=false;}$('#mass').value=0;
  const question=practiceScenario(kind);
  nuts.forEach((n,i)=>{const value=i===0?question.left:question.right,dx=value-n.offset;n.offset=value;n.parts.forEach(o=>{o.position.x+=dx;o.rotation.x+=dx*.6})});
  $('#rider').value=question.rider;sync();
@@ -326,7 +568,7 @@ function sync(){state.mass=+$('#mass').value;state.rider=+$('#rider').value;let 
  const inTransit=transfer?.i===i&&!transfer.placed&&transfer.ghost.visible;
  panWeight.visible=active[i]&&!inTransit;
  storedWeights[i].visible=!active[i]&&!inTransit;
- });object.visible=state.mass>0;[...$('#weights').children].forEach((b,i)=>b.classList.toggle('active',active[i]));rider.position.x=-115+46*state.rider;updatePreparation();return d}
+ });object.visible=!liquidIs()&&state.mass>0;small.group.visible=large.group.visible=cylinderModel.visible=liquidIs();[...$('#weights').children].forEach((b,i)=>b.classList.toggle('active',active[i]));rider.position.x=-115+46*state.rider;updatePreparation();return d}
 values.forEach((v,i)=>{let b=document.createElement('button');b.textContent=v+'g';b.onclick=()=>takeWeight(i);$('#weights').append(b)});for(let id of ['mass','rider'])$('#'+id).oninput=sync;$('#mass').oninput=()=>{newMeasurement();sync()};$('#rider').oninput=()=>setRider(+$('#rider').value,sidebarRiderDrag);
 $('#rider').addEventListener('keydown',e=>{
  const n={ArrowLeft:-1,ArrowDown:-1,ArrowRight:1,ArrowUp:1,PageDown:-5,PageUp:5};
@@ -339,7 +581,7 @@ const clampRider=v=>Math.max(0,Math.min(5,v));
 function softDetent(v){const x=clampRider(v),k=10*Math.PI;return x-.56*Math.sin(k*x)/k;}
 function unsoft(v){let lo=0,hi=5;for(let i=0;i<32;i++){const mid=(lo+hi)/2;if(softDetent(mid)<v)lo=mid;else hi=mid;}return (lo+hi)/2;}
 function setRider(v,cue=false){
- if(!Number.isFinite(v))return;
+ if(!Number.isFinite(v)||motion||(liquidIs()&&liquid.analyse))return;
  if(lockedReading)newMeasurement();tongUntil=performance.now()+700;
  const before=state.rider,after=Math.round(clampRider(v)*1e6)/1e6;
  if(cue&&Math.abs(after-before)>1e-6){
@@ -349,9 +591,25 @@ function setRider(v,cue=false){
  }
  $('#rider').value=after;sync();
 }
-$('#minus').onclick=()=>setRider(state.rider-.2,true);$('#plus').onclick=()=>setRider(state.rider+.2,true);$('#rzero').onclick=()=>setRider(0);$('#reset').onclick=()=>generatePreparation('both');$('#example').onclick=()=>{newMeasurement();active.fill(false);$('#mass').value=(30+Math.random()*160).toFixed(1);setRider(0)};
-$('#finish').onclick=()=>{if(transfer){$('#eq').textContent='请等镊子放稳砝码后再读数';return}if(!best||state.mass<=0||Math.abs(zeroBias())>.051||false){$('#eq').textContent='请先完成空盘调零，再放置物体称量';return}lockedReading={...best};active=[...best.active];$('#rider').value=best.rider;revealed=false;sync();$('#readingPanel').hidden=false;$('#result').textContent='已恢复本次尝试中最接近平衡的一组，请观察标尺并填写读数。';$('#reading').focus()};$('#readingBack').onclick=()=>{newMeasurement();sync();$('#finish').focus()};$('#reveal').onclick=()=>{let raw=$('#reading').value,v=Number(raw);if(!lockedReading||raw.trim()===''||!Number.isFinite(v)||v<0){$('#result').textContent='请先填写有效的质量读数';return}revealed=true;$('#massOut').textContent=state.mass.toFixed(1)+' g';let err=Math.abs(v-state.mass)/state.mass*100;$('#result').textContent='你的读数：'+v.toFixed(1)+' g；该组砝码＋游码：'+lockedReading.total.toFixed(1)+' g；真实质量：'+state.mass.toFixed(1)+' g；相对误差：'+err.toFixed(2)+'%。相对误差＝|测量值−真实值|÷真实值×100%。';};
-function view(v){$('#dialInset').hidden=v!=='front';yaw=0;pitch=.14;if(v==='joint'){target.set(0,124,0);distance=230;pitch=.18;yaw=-.65}else if(v==='front'){target.set(0,125,0);distance=570;pitch=.03}else{target.set(65,121,0);distance=780;pitch=.27;yaw=-.24}}document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>view(b.dataset.view));
+$('#minus').onclick=()=>setRider(state.rider-.2,true);$('#plus').onclick=()=>setRider(state.rider+.2,true);$('#rzero').onclick=()=>setRider(0);$('#reset').onclick=()=>generatePreparation('both');$('#example').onclick=()=>{if(liquidIs())return;newMeasurement();active.fill(false);$('#mass').value=(30+Math.random()*160).toFixed(1);setRider(0)};
+$('#finish').onclick=()=>{
+ if(liquidIs()){
+  if(transfer||motion||preparing||!liquid.onPan||liquid.analyse)return;
+  const w=values.reduce((sum,v,i)=>sum+(active[i]?v:0),0),picked=w+state.rider;
+  if(Math.abs(zeroBias())>=.051||Math.abs(state.mass-picked)>.051){
+   $('#eq').hidden=false;$('#eq').textContent='先调到平衡，再记下这次的读数。';return;
+  }
+  lockedReading={total:picked};revealed=false;sync();
+  $('#result').textContent='读右盘砝码与游码之和。';$('#reading').focus();return;
+ }
+ if(transfer){$('#eq').textContent='请等镊子放稳砝码后再读数';return}if(!best||state.mass<=0||Math.abs(zeroBias())>.051||false){$('#eq').textContent='请先完成空盘调零，再放置物体称量';return}lockedReading={...best};active=[...best.active];$('#rider').value=best.rider;revealed=false;sync();$('#readingPanel').hidden=false;$('#result').textContent='已恢复本次尝试中最接近平衡的一组，请观察标尺并填写读数。';$('#reading').focus()};$('#readingBack').onclick=()=>{newMeasurement();sync();$('#finish').focus()};$('#reveal').onclick=()=>{let raw=$('#reading').value,v=Number(raw);if(!lockedReading||raw.trim()===''||!Number.isFinite(v)||v<0){$('#result').textContent='请先填写有效的质量读数';return}if(liquidIs()){
+  if(Math.abs(v-lockedReading.total)>.051){$('#result').textContent='再核对右盘砝码总质量和游码示值。';return;}
+  liquid.log[cupKind()]=Number(g1(v));
+  liquid.note='已记下读数。点小烧杯可从左盘取下。';
+  newMeasurement();sync();return;
+ }
+ revealed=true;$('#massOut').textContent=state.mass.toFixed(1)+' g';let err=Math.abs(v-state.mass)/state.mass*100;$('#result').textContent='你的读数：'+v.toFixed(1)+' g；该组砝码＋游码：'+lockedReading.total.toFixed(1)+' g；真实质量：'+state.mass.toFixed(1)+' g；相对误差：'+err.toFixed(2)+'%。相对误差＝|测量值−真实值|÷真实值×100%。';};
+function view(v){$('#dialInset').hidden=v!=='front';yaw=0;pitch=.14;if(v==='film'&&liquidIs()){target.copy(small.group.position).add(V(0,24,0));distance=158;pitch=.25;yaw=.26}else if(v==='liquid'||v==='all'&&liquidIs()){target.set(26,113,20);distance=Math.max(890,1000/Math.max(.79,camera.aspect));pitch=.36;yaw=-.28}else if(v==='joint'){target.set(0,124,0);distance=230;pitch=.18;yaw=-.65}else if(v==='front'){target.set(0,125,0);distance=570;pitch=.03}else{target.set(65,121,0);distance=780;pitch=.27;yaw=-.24}}document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>view(b.dataset.view));
 const ray=new THREE.Raycaster(),mouse=new THREE.Vector2();
 function pickWeight(){
  const visible=weights.map((panWeight,i)=>active[i]?panWeight:storedWeights[i]).filter(weight=>weight.visible);
@@ -377,6 +635,13 @@ function riderAtPointer(){
  dragPlane.setFromNormalAndCoplanarPoint(axisNormal,beam.localToWorld(dragPoint.set(0,0,35.5)));
  if(!ray.ray.intersectPlane(dragPlane,dragPoint))return null;
  beam.worldToLocal(dragPoint);return (dragPoint.x+115)/46;
+}
+function pickLab(){
+ if(!liquidIs()||preparing||motion||transfer||liquid.analyse)return '';
+ const hits=ray.intersectObjects([small.group,large.group,cylinderModel],true),hit=hits[0]?.object;
+ if(!hit)return '';
+ let root=hit;while(root.parent&&root.parent!==scene)root=root.parent;
+ return root===small.group?'small':root===large.group?'large':root===cylinderModel?'cylinder':'';
 }
 function midpoint(){
  if(touchPoints.size<2)return null;
@@ -414,7 +679,8 @@ canvas.onpointerdown=e=>{
  const hitsRider=nut<0&&e.button===0&&!e.shiftKey&&ray.intersectObjects(rider.children.filter(part=>part!==tongs),true).length>0;
  const riderPick=hitsRider?riderAtPointer():null;
  const index=nut<0&&e.button===0&&!e.shiftKey&&!preparing&&!transfer?pickWeight():-1;
- drag={pid:e.pointerId,nut,index,startX:e.clientX,startY:e.clientY,moved:false,x:e.clientX,y:e.clientY,rider:riderPick!==null,grab:riderPick===null?0:unsoft(state.rider)-riderPick,pan:e.button===2||e.shiftKey};
+ const lab=nut<0&&!hitsRider&&index<0&&e.button===0&&!e.shiftKey?pickLab():'';
+ drag={pid:e.pointerId,nut,index,lab,startX:e.clientX,startY:e.clientY,moved:false,x:e.clientX,y:e.clientY,rider:riderPick!==null,grab:riderPick===null?0:unsoft(state.rider)-riderPick,pan:e.button===2||e.shiftKey};
  if(!touch)canvas.setPointerCapture(e.pointerId);
 };
 canvas.onpointermove=e=>{
@@ -439,13 +705,16 @@ function endPointer(e,allowTap){
  const d=drag;drag=null;
  if(!allowTap||d.moved)return;
  if(d.nut>=0){openNut(d.nut);return;}
- if(d.index>=0){pick(e);if(pickWeight()===d.index)takeWeight(d.index);}
+ if(d.index>=0){pick(e);if(pickWeight()===d.index)takeWeight(d.index);return;}
+ if(d.lab){pick(e);if(pickLab()!==d.lab)return;
+   if(d.lab==='small')startCupMove();else if(d.lab==='large')startPour('fill');else if(liquid.kind==='loaded')startPour('pour');else openAnalysis();
+ }
 }
 canvas.onpointerup=e=>endPointer(e,true);
 canvas.onpointercancel=canvas.onlostpointercapture=e=>endPointer(e,false);
 canvas.onwheel=e=>{e.preventDefault();distance=clampDistance(distance*Math.exp(e.deltaY*.001));};
 function pose(t){beam.rotation.z=t;lower.rotation.z=t;for(let i=0;i<2;i++){let s=i===0?-1:1;pans[i].position.set(s*128*Math.cos(t),122+s*128*Math.sin(t),-8)}scene.updateMatrixWorld(true)}
-for(let i=-6;i<=6;i++){let l=document.createElementNS('http://www.w3.org/2000/svg','line');l.setAttribute('x1',100+i*10);l.setAttribute('x2',100+i*10);l.setAttribute('y1',i===0?28:38);l.setAttribute('y2',i===0?91:81);$('#insetTicks').append(l)}let last=performance.now();function frame(now){if(cueIndex>=0&&now>=cueUntil){scaleTicks[cueIndex].material=mats.cream;cueIndex=-1;}let dt=Math.min(.04,(now-last)/1000);last=now;let delta=state.mass-values.reduce((a,v,i)=>a+(active[i]?v:0),0)-state.rider+zeroBias(),wanted=visualTilt(delta,preparing);vel+=(wanted-theta)*36*dt-vel*9*dt;theta+=vel*dt;if(preparing&&Math.abs(theta)>7*Math.PI/180){theta=Math.sign(theta)*7*Math.PI/180;vel=0;}pose(theta);$('#insetNeedle').setAttribute('transform','rotate('+(-theta*180/Math.PI)+' 100 260)');toolsFrame(now);camera.position.set(target.x+distance*Math.cos(pitch)*Math.sin(yaw),target.y+distance*Math.sin(pitch),target.z+distance*Math.cos(pitch)*Math.cos(yaw));camera.lookAt(target);renderer.render(scene,camera);requestAnimationFrame(frame)}function resize(){let w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix()}new ResizeObserver(resize).observe(stage);active.fill(false);$('#mass').value=0;$('#rider').value=0;generatePreparation('both');view('all');resize();requestAnimationFrame(frame);
+for(let i=-6;i<=6;i++){let l=document.createElementNS('http://www.w3.org/2000/svg','line');l.setAttribute('x1',100+i*10);l.setAttribute('x2',100+i*10);l.setAttribute('y1',i===0?28:38);l.setAttribute('y2',i===0?91:81);$('#insetTicks').append(l)}let last=performance.now();function frame(now){if(cueIndex>=0&&now>=cueUntil){scaleTicks[cueIndex].material=mats.cream;cueIndex=-1;}let dt=Math.min(.04,(now-last)/1000);last=now;let delta=state.mass-values.reduce((a,v,i)=>a+(active[i]?v:0),0)-state.rider+zeroBias(),wanted=visualTilt(delta,preparing);vel+=(wanted-theta)*36*dt-vel*9*dt;theta+=vel*dt;if(preparing&&Math.abs(theta)>7*Math.PI/180){theta=Math.sign(theta)*7*Math.PI/180;vel=0;}pose(theta);animateLab(now);$('#insetNeedle').setAttribute('transform','rotate('+(-theta*180/Math.PI)+' 100 260)');toolsFrame(now);camera.position.set(target.x+distance*Math.cos(pitch)*Math.sin(yaw),target.y+distance*Math.sin(pitch),target.z+distance*Math.cos(pitch)*Math.cos(yaw));camera.lookAt(target);renderer.render(scene,camera);requestAnimationFrame(frame)}function resize(){let w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix()}new ResizeObserver(resize).observe(stage);active.fill(false);$('#mass').value=0;$('#rider').value=0;generatePreparation('both');view('all');resize();requestAnimationFrame(frame);
 function tongClearance(t,v){
  const old=rider.position.x;
  rider.position.x=-115+46*v;pose(t);
@@ -468,5 +737,5 @@ function sleeveFit(){
  frontLipGap:33.82-.38-32.7,topRetention:5-(2.92-.38),bottomRetention:(-14.42+.38)-(-17),
  backBridge:true};
 }
-window.balanceDemo={getViewState:()=>({target:target.toArray(),distance,yaw,pitch,touches:touchPoints.size,gestureLock}),practiceScenario,visualTilt,tongClearance,sleeveFit,viewSleeve(y=.88){target.copy(rider.localToWorld(new THREE.Vector3(5,-5,30)));yaw=y;pitch=.19;distance=125;camera.position.set(target.x+distance*Math.cos(pitch)*Math.sin(yaw),target.y+distance*Math.sin(pitch),target.z+distance*Math.cos(pitch)*Math.cos(yaw));camera.lookAt(target);toolsFrame(performance.now());renderer.render(scene,camera);},generatePreparation,openNut,adjustNut,zeroBias,verify(t){pose(t);let errors=[];for(let i=0;i<2;i++){let sign=i===0?-1:1;let a=beam.localToWorld(new THREE.Vector3(sign*128,0,0)),b=lower.localToWorld(new THREE.Vector3(sign*128,0,0));let pa=pans[i].localToWorld(new THREE.Vector3(0,0,0)),pb=pans[i].localToWorld(new THREE.Vector3(0,-57,0));errors.push(a.distanceTo(pa),b.distanceTo(pb),Math.abs(a.distanceTo(b)-57));}return Math.max(...errors)},setRider,softDetent,unsoft,projectRider(x,offset=6.3){camera.updateMatrixWorld();scene.updateMatrixWorld(true);const a=beam.localToWorld(new THREE.Vector3(-115+46*x+offset,-5,35.5)).project(camera),b=renderer.domElement.getBoundingClientRect();return [b.left+(a.x+1)*b.width/2,b.top+(1-a.y)*b.height/2];},getTickCue:()=>cueIndex,pose,state,takeWeight,getTheta:()=>theta,view,closure(t){let L=128,H=57;return {upperLength:2*L,lowerLength:2*L,sideLength:H,panTilt:0,knifeContactError:0,left:[-L*Math.cos(t),122-L*Math.sin(t)],right:[L*Math.cos(t),122+L*Math.sin(t)]}}};
+window.balanceDemo={getLiquidState:()=>({mode,kind:liquid.kind,onPan:liquid.onPan,log:liquid.log,motion:motion?.kind||null,analyse:liquid.analyse,film:film.visible,water:fillBody.visible,cylinderOffPan:cylinderModel.parent===scene}),projectVessel(k){camera.updateMatrixWorld();const o={small:small.group,large:large.group,cylinder:cylinderModel}[k],q=o.localToWorld(V(0,k==='large'?31:24,0)).project(camera),b=canvas.getBoundingClientRect();return [b.left+(q.x+1)*b.width/2,b.top+(1-q.y)*b.height/2];},getViewState:()=>({target:target.toArray(),distance,yaw,pitch,touches:touchPoints.size,gestureLock}),practiceScenario,visualTilt,tongClearance,sleeveFit,viewSleeve(y=.88){target.copy(rider.localToWorld(new THREE.Vector3(5,-5,30)));yaw=y;pitch=.19;distance=125;camera.position.set(target.x+distance*Math.cos(pitch)*Math.sin(yaw),target.y+distance*Math.sin(pitch),target.z+distance*Math.cos(pitch)*Math.cos(yaw));camera.lookAt(target);toolsFrame(performance.now());renderer.render(scene,camera);},generatePreparation,openNut,adjustNut,zeroBias,verify(t){pose(t);let errors=[];for(let i=0;i<2;i++){let sign=i===0?-1:1;let a=beam.localToWorld(new THREE.Vector3(sign*128,0,0)),b=lower.localToWorld(new THREE.Vector3(sign*128,0,0));let pa=pans[i].localToWorld(new THREE.Vector3(0,0,0)),pb=pans[i].localToWorld(new THREE.Vector3(0,-57,0));errors.push(a.distanceTo(pa),b.distanceTo(pb),Math.abs(a.distanceTo(b)-57));}return Math.max(...errors)},setRider,softDetent,unsoft,projectRider(x,offset=6.3){camera.updateMatrixWorld();scene.updateMatrixWorld(true);const a=beam.localToWorld(new THREE.Vector3(-115+46*x+offset,-5,35.5)).project(camera),b=renderer.domElement.getBoundingClientRect();return [b.left+(a.x+1)*b.width/2,b.top+(1-a.y)*b.height/2];},getTickCue:()=>cueIndex,pose,state,takeWeight,getTheta:()=>theta,view,closure(t){let L=128,H=57;return {upperLength:2*L,lowerLength:2*L,sideLength:H,panTilt:0,knifeContactError:0,left:[-L*Math.cos(t),122-L*Math.sin(t)],right:[L*Math.cos(t),122+L*Math.sin(t)]}}};
 </script></html>
