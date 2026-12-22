@@ -306,6 +306,28 @@ main{height:calc(100dvh - 68px);grid-template-columns:minmax(0,1fr) clamp(328px,
 #liquidCylinderChoice{margin:8px 0}
 #liquidFullLabel{margin:12px 0 2px;color:#42616a;font-size:16px}
 #labPanel #go.neutral-choice,#labPanel #go.neutral-choice ~ #alt{background:#fff;color:#184655;border-color:#c7d4cc;min-height:49px;margin:0 0 8px;font-size:1em}
+#freeOpen[aria-pressed=true]{background:#086b65;color:white;border-color:#086b65}
+#freeSetup{width:min(490px,95vw);max-height:94dvh;border:0;border-radius:16px;color:#173d46;padding:20px;box-shadow:0 16px 54px #173d4633;font-size:16px}
+#freeSetup::backdrop{background:#122f3e66}
+#freeSetup h2{font-size:21px;margin:0}#freeSetup h3{font-size:16px;margin:15px 0 8px}
+#freeSetup .freeLine{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0;font-size:16px}
+#freeSetup select{font:inherit;background:white;color:inherit;border:1px solid #b5cace;border-radius:8px;padding:7px 9px;min-height:41px}
+#freeSetup p,#reviewText{font-size:15px;line-height:1.55;margin:8px 0;color:#46616b}
+#freeSetup .freeHead{display:flex;align-items:center;justify-content:space-between}
+#freeSetup button{min-height:42px;padding:7px 12px;font-size:16px}
+#freeSetup #faultGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#freeSetup #faultGrid label{margin:0;background:#eff5f5;padding:5px 8px;border-radius:9px;font-size:15px;gap:3px}
+#faultGrid select{max-width:55%;padding:5px}
+#freeSetup select[data-flag=rust]{color:#8c4019;background:#fff1df}
+#freeSetup select[data-flag=missing]{color:#774149;background:#fbe9ea}
+#labPanel #weights button[data-flag=rust],#pickGrid button[data-flag=rust]{border:2px solid #b56130}
+#labPanel #weights button[data-flag=missing],#pickGrid button[data-flag=missing]{border:2px dashed #97645b}
+#weights button small,#pickGrid button small{display:block;font-size:.75em;line-height:1.15}
+#reviewText{white-space:pre-line;font-variant-numeric:tabular-nums}
+#freeReview{padding:10px 12px;background:#eff7f6;border-radius:9px;margin:12px 0}
+#freeReview summary{font-weight:bold;color:var(--teal);font-size:16px}
+#freeSetup #freeApply{margin-top:8px}
+@media(max-width:440px){#freeSetup{padding:13px}#freeSetup #faultGrid label{display:grid;gap:4px}#faultGrid select{max-width:100%;width:100%}}
  </style><header><h1>质量与密度</h1><button id="restart">重新开始</button></header><main><section id="stage"><div class="toolbar"><button data-view="all">全景</button><button data-view="dial">看分度盘</button><button data-view="front">看游码</button><button data-view="sample" id="sampleView" hidden>样品特写</button></div><div id="dialInset" hidden style="position:absolute;right:14px;top:14px;width:285px;background:#fffffff0;border:1px solid #c7d4cc;border-radius:10px;padding:9px;pointer-events:none"><div style="font-size:12px;text-align:center">分度盘 · 同步读数</div><svg viewBox="28 15 144 84" style="width:100%;display:block"><rect x="16" y="12" width="168" height="100" rx="3" fill="#d8c18a"/><g id="insetTicks" stroke="#343731" stroke-width="2"></g><g id="insetNeedle"><path d="M100 488.43V53" stroke="#c92320" stroke-width="3"/><path d="M100 42L95 60H105Z" fill="#c92320"/></g></svg><div id="dialInsetNote" style="font-size:11px;text-align:center;color:#64766e">随横梁实时变化</div></div></section><aside id="labPanel" aria-label="天平操作">
 <div class="lab-modes" aria-label="实验模式"><button type="button" id="modeSolid" aria-pressed="true">质量测量</button><button type="button" id="modeLiquid" aria-pressed="false">液体密度</button><button type="button" id="modeDensitySolid" aria-pressed="false">固体密度</button><button id="modeWater" aria-pressed="false">特殊法</button></div>
 <ol class="lab-steps" aria-label="称量流程">
@@ -681,6 +703,28 @@ function streamEnds(a,b){
  const axis=b.clone().sub(a);stream.visible=true;stream.position.copy(a).lerp(b,.5);stream.scale.y=Math.max(.1,axis.length());stream.quaternion.setFromUnitVectors(V(0,1,0),axis.normalize());
 }
 const values=[100,50,20,20,10,5];
+const freeConfig={enabled:false,rider:2,bias:1,faults:values.map(()=>'ok')};
+const freeMode=()=>freeConfig.enabled&&!isX();
+const weightFault=i=>freeMode()?freeConfig.faults[i]:'ok';
+const isDamaged=i=>weightFault(i)==='missing';
+const rustExtra=i=>weightFault(i)==='rust'?1:0;
+const damageLoss=i=>isDamaged(i)?1:0;
+const rustLoad=()=>active.reduce((n,on,i)=>n+(on?rustExtra(i):0),0);
+const damageLoad=()=>active.reduce((n,on,i)=>n+(on?damageLoss(i):0),0);
+const weightError=()=>rustLoad()-damageLoad();
+const balanceDelta=()=>state.mass+zeroBias()-weightsMass()-state.rider-weightError();
+let freeLog=[],startRider=0;
+function canReachBalance(){
+ const goal=state.mass+zeroBias();
+ let options=[0];
+ values.forEach((v,i)=>{options.push(...options.map(n=>n+v+rustExtra(i)-damageLoss(i)))});
+ return options.some(n=>goal>=n-.05&&goal<=n+5.05);
+}
+function weightCaption(i){
+ const flag=weightFault(i);
+ return values[i]+' g'+(flag==='ok'?'':'<small>'+(flag==='rust'?'生锈':'缺损')+'</small>');
+}
+
 const weightMarkings=new Map();
 function weightMarking(value){
  if(weightMarkings.has(value))return weightMarkings.get(value);
@@ -688,17 +732,17 @@ function weightMarking(value){
  canvas.width=384;
  canvas.height=224;
  const ctx=canvas.getContext('2d');
- ctx.fillStyle='#fff8e4';
+ ctx.fillStyle='#edf0ed';
  ctx.fillRect(0,0,canvas.width,canvas.height);
  ctx.fillStyle='#17262b';
  ctx.textBaseline='alphabetic';
- const font='900 158px Arial, sans-serif';
+ const font='900 155px Arial, sans-serif';
  ctx.font=font;
  const digits=String(value),numberWidth=ctx.measureText(digits).width;
  ctx.font='700 82px Arial, sans-serif';
  const gap=7,total=numberWidth+gap+ctx.measureText('g').width;
  ctx.translate(canvas.width/2,162);
- ctx.scale(Math.min(1,310/total),1);
+ ctx.scale(Math.min(1,296/total),1);
  ctx.font=font;
  ctx.fillText(digits,-total/2,0);
  ctx.font='700 82px Arial, sans-serif';
@@ -715,20 +759,31 @@ function weight(parent,value,x,y,z){
  group.position.set(x,y,z);
  parent.add(group);
  const radius=5+Math.sqrt(value)*.7,height=6+Math.sqrt(value);
- // Match angular segments along the two seams. The marking is part of
- // the cylinder itself, which avoids competing surfaces in the depth buffer.
- const marking=weightMarking(value),front=Math.PI/3;
- mesh(new THREE.CylinderGeometry(radius,radius,height,32,1,true,-front,front*2),marking,group,0,height/2,0);
- mesh(new THREE.CylinderGeometry(radius,radius,height,64,1,true,front,Math.PI*2-front*2),'steel',group,0,height/2,0);
- const base=mesh(new THREE.CircleGeometry(radius,96),'steel',group);
- base.rotation.x=Math.PI/2;
- mesh(new THREE.CylinderGeometry(radius*.45,radius*.45,3,48,1,true),'steel',group,0,height+1.5,0);
- const headRadius=radius*.85;
- mesh(new THREE.CylinderGeometry(headRadius,headRadius,3,96,1,true),'steel',group,0,height+4.5,0);
- const top=mesh(new THREE.CircleGeometry(headRadius,96),marking,group,0,height+6,0);
- top.rotation.x=-Math.PI/2;
- const underside=mesh(new THREE.CircleGeometry(headRadius,96),'steel',group,0,height+3,0);
- underside.rotation.x=Math.PI/2;
+ const headRadius=radius*.85,neckRadius=radius*.45;
+ const bevel=Math.min(.68,radius*.075),fillet=Math.min(.55,radius*.06);
+ // One enclosed machined-metal surface: bottom, lower bevel, cylinder,
+ // upper bevel, shoulder, neck, knob underside, grip and top.
+ const profile=[
+  [0,0],[radius-bevel,0],[radius-bevel*.22,bevel*.28],[radius,bevel],
+  [radius,height-bevel],[radius-bevel*.22,height-bevel*.29],[radius-bevel,height],
+  [neckRadius+fillet,height],[neckRadius+fillet*.23,height+fillet*.28],[neckRadius,height+fillet],
+  [neckRadius,height+3-fillet],[neckRadius+fillet*.25,height+3-fillet*.24],[neckRadius+fillet,height+3],
+  [headRadius-bevel,height+3],[headRadius-bevel*.22,height+3+bevel*.25],[headRadius,height+3+bevel],
+  [headRadius,height+6-bevel],[headRadius-bevel*.22,height+6-bevel*.25],[headRadius-bevel,height+6],[0,height+6]
+ ];
+ const metal=mesh(new THREE.LatheGeometry(profile.map(([r,y])=>new THREE.Vector2(r,y)),96),'steel',group);
+ metal.userData.weightBody=true;
+ // The nominal value is printed on the metal, with a small geometric
+ // offset and no open seam in the supporting body.
+ const marking=weightMarking(value),halfArc=Math.PI*.235;
+ const labelHeight=height-2*bevel-1.05;
+ for(let k=0;k<3;k++){
+  const angle=k*2*Math.PI/3;
+  const label=mesh(new THREE.CylinderGeometry(radius+.035,radius+.035,labelHeight,48,1,true,angle-halfArc,halfArc*2),marking,group,0,height/2,0);
+  label.castShadow=false;label.userData.weightMark=true;
+ }
+ const top=mesh(new THREE.CircleGeometry(headRadius-bevel-.24,96),marking,group,0,height+6+.035,0);
+ top.rotation.x=-Math.PI/2;top.castShadow=false;top.userData.weightMark=true;
  return group;
 }
 values.forEach((v,i)=>weights.push(weight(pans[1],v,-25+(i%3)*24,54,-24+Math.floor(i/3)*24)));
@@ -739,10 +794,55 @@ const chest=new THREE.Group();chest.position.set(300,0,0);scene.add(chest);box(c
 });for(let x of [-40,40]){let h=cyl(chest,3,22,x,35,-41,'steel');h.rotation.z=Math.PI/2}for(let z of [29,34])bar(chest,[-48,35,z],[46,35,z+2],2,2,'steel');box(chest,6,12,3,0,20,47,'steel');
 // Broad studio windows create real reflections on the polished weights.
 const ec=document.createElement('canvas');ec.width=1024;ec.height=512;const ex=ec.getContext('2d');let eg=ex.createLinearGradient(0,0,0,512);eg.addColorStop(0,'#cbd7e2');eg.addColorStop(.45,'#ffffff');eg.addColorStop(.55,'#606f7d');eg.addColorStop(1,'#ccd3d5');ex.fillStyle=eg;ex.fillRect(0,0,1024,512);for(let i=0;i<8;i++){ex.fillStyle=i%2?'#f7fbff':'#28323e';ex.fillRect(i*128+16,100,25,270)}const et=new THREE.CanvasTexture(ec);et.mapping=THREE.EquirectangularReflectionMapping;et.colorSpace=THREE.SRGBColorSpace;const pm=new THREE.PMREMGenerator(renderer);const weightEnv=pm.fromEquirectangular(et).texture;pm.dispose();et.dispose();sleeveMat.envMap=weightEnv;sleeveMat.envMapIntensity=.93;sleeveMat.needsUpdate=true;
-const redPointer=new THREE.MeshStandardMaterial({color:0xc92320,roughness:.38,metalness:.15});const brightWeight=new THREE.MeshStandardMaterial({color:0xe3e9ef,roughness:.36,metalness:.82,envMap:weightEnv,envMapIntensity:.72});weights.forEach(g=>g.traverse(o=>{if(o.isMesh&&o.material===mats.steel&&o.geometry.type==='CylinderGeometry')o.material=brightWeight}));chest.traverse(o=>{if(o.isMesh&&o.geometry.type==='CylinderGeometry'&&o.material===mats.steel)o.material=brightWeight});const pointer=new THREE.Group();beam.add(pointer);bar(pointer,[0,9,7],[0,125,7],1.4,1.7,'steel');let tip=mesh(new THREE.ConeGeometry(2,9,3),'dark',pointer,0,125,7);pointer.traverse(o=>{if(o.isMesh)o.material=redPointer});let dial=new THREE.Group();dial.position.set(0,246,-10);fixed.add(dial);box(dial,43,25,3,0,0,0,'gold');for(let i=-6;i<=6;i++)box(dial,.5,i===0?14:10,.6,i*2.8,0,2,'black');bar(fixed,[-14,108,-38],[-12,243,-20],5,8,'blue');bar(fixed,[-12,243,-20],[0,246,-13],5,6,'blue');
+const redPointer=new THREE.MeshStandardMaterial({color:0xc92320,roughness:.38,metalness:.15});const brightWeight=new THREE.MeshStandardMaterial({color:0xe3e9ef,roughness:.36,metalness:.82,envMap:weightEnv,envMapIntensity:.72});weights.forEach(g=>g.traverse(o=>{if(o.isMesh&&o.material===mats.steel&&(o.geometry.type==='CylinderGeometry'||o.userData.weightBody))o.material=brightWeight}));chest.traverse(o=>{if(o.isMesh&&(o.geometry.type==='CylinderGeometry'||o.userData.weightBody)&&o.material===mats.steel)o.material=brightWeight});const pointer=new THREE.Group();beam.add(pointer);bar(pointer,[0,9,7],[0,125,7],1.4,1.7,'steel');let tip=mesh(new THREE.ConeGeometry(2,9,3),'dark',pointer,0,125,7);pointer.traverse(o=>{if(o.isMesh)o.material=redPointer});let dial=new THREE.Group();dial.position.set(0,246,-10);fixed.add(dial);box(dial,43,25,3,0,0,0,'gold');for(let i=-6;i<=6;i++)box(dial,.5,i===0?14:10,.6,i*2.8,0,2,'black');bar(fixed,[-14,108,-38],[-12,243,-20],5,8,'blue');bar(fixed,[-12,243,-20],[0,246,-13],5,6,'blue');
 const ground=mesh(new THREE.PlaneGeometry(8000,8000),new THREE.MeshStandardMaterial({color:0xeaf0e9,roughness:1}),scene,0,-3,0);ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;
 const fillLight=new THREE.DirectionalLight(0xe3f0ff,.83);fillLight.position.set(200,240,-320);scene.add(fillLight);
 scene.environment=weightEnv;
+// Keep the engraved face readable while oxidising the exposed metal.
+const oxideCanvas=document.createElement('canvas');oxideCanvas.width=256;oxideCanvas.height=128;
+const oxideCtx=oxideCanvas.getContext('2d');
+oxideCtx.fillStyle='#a46a44';oxideCtx.fillRect(0,0,256,128);
+let oxideSeed=807;
+function oxideRand(){oxideSeed=(oxideSeed*16807)%2147483647;return oxideSeed/2147483647}
+for(let j=0;j<3800;j++){
+ oxideCtx.fillStyle=['#6d3218','#d98b41','#4a2518','#bd5921','#946141','#bbc4c6'][Math.floor(oxideRand()*6)];
+ oxideCtx.globalAlpha=.32+oxideRand()*.48;oxideCtx.beginPath();oxideCtx.arc(oxideRand()*256,oxideRand()*128,oxideRand()*(j<150?17:2.6),0,Math.PI*2);oxideCtx.fill();
+}
+const oxideMap=new THREE.CanvasTexture(oxideCanvas);oxideMap.colorSpace=THREE.SRGBColorSpace;
+const oxideMat=new THREE.MeshStandardMaterial({map:oxideMap,roughness:.93,metalness:.12});
+const agedFaces=new Map();
+function paintWeights(){
+ for(const group of [weights,storedWeights])group.forEach((g,i)=>g.children.forEach(o=>{
+  if(!o.isMesh)return;
+  o.normalGeometry??=o.geometry;
+  if(isDamaged(i)){
+   if(!o.damagedGeometry){
+    // Make a visibly chipped / flattened side on all of the connected
+    // surfaces. Keep the engraved nominal mass as on the original weight.
+    const r=5+Math.sqrt(values[i])*.7;
+    const geo=o.normalGeometry.clone(),pos=geo.attributes.position;
+    o.updateMatrix();
+    const inv=o.matrix.clone().invert(),v=new THREE.Vector3();
+    const cutoff=r*.69+(o.userData.weightMark ? .04 : 0);
+    for(let j=0;j<pos.count;j++){
+     v.fromBufferAttribute(pos,j).applyMatrix4(o.matrix);
+     v.x=Math.min(v.x,cutoff);
+     v.applyMatrix4(inv);pos.setXYZ(j,v.x,v.y,v.z);
+    }
+    pos.needsUpdate=true;geo.computeVertexNormals();geo.computeBoundingBox();geo.computeBoundingSphere();
+    o.damagedGeometry=geo;
+   }
+   o.geometry=o.damagedGeometry;
+  }else o.geometry=o.normalGeometry;
+  o.normalMetal??=o.material;
+  if(weightFault(i)!=='rust'){o.material=o.normalMetal;return}
+  if(o.normalMetal.map){
+   if(!agedFaces.has(o.normalMetal)){const m=o.normalMetal.clone();m.color.setHex(0xe5a16e);agedFaces.set(o.normalMetal,m)}
+   o.material=agedFaces.get(o.normalMetal);
+  }else o.material=oxideMat;
+ }));
+ [...$('#weights').children].forEach((b,i)=>{b.dataset.flag=weightFault(i);b.innerHTML=freeMode()?weightCaption(i):values[i]+'g'});
+}
 scene.traverse(o=>{if(o.material?.isMeshStandardMaterial&&!o.material.envMap)o.material.envMapIntensity=.26;});
 for(const [key,hex,rough,metal,env] of [
  ['paint',0x275855,.36,.47,.56],['blue',0x587788,.31,.64,.74],['dark',0x273441,.42,.55,.33],
@@ -2013,7 +2113,7 @@ function setPracticeSample(kind,size){
  if(practiceSample&&state.mass){beginPracticeCleanup();return;}
  practiceCleanup=null;
  if(cutSpecs[kind]&&!practiceSizes[size])return;
- closeApparatusMenus();clearScale();
+ closeApparatusMenus();if(!freeMode())clearScale();
  let mass,height;
  if(cutSpecs[kind]){
   const sample=makeCase(kind,size);buildSample(sample,practiceRock);
@@ -2088,7 +2188,7 @@ function clearLiquid(){
 }
 function chooseLiquid(id){
  if(!liquidIs()||preparing||motion||transfer||!(id in liquidChoices))return;
- liquidChoice=id;closeApparatusMenus();clearScale();$('#mass').value=0;clearLiquid();view('all');sync();
+ liquidChoice=id;closeApparatusMenus();if(!freeMode()||liquid.onPan)clearScale();freeLog=[];$('#reviewText').textContent='';$('#mass').value=0;clearLiquid();view('all');sync();
 }
 function addLabNote(text){liquid.note=text;$('#liquidInstruction').textContent=text;drawGuide();}
 function startCupMove(id='small'){
@@ -2104,7 +2204,7 @@ function startPour(kind,cap=liquidCapacity){
  if(!liquidIs()||preparing||motion||transfer||lockedReading||liquid.analyse)return;
  closeApparatusMenus();
  if(liquid.onPan){addLabNote('先把托盘上的烧杯取下。');return;}
- if(!emptyZero()){addLabNote('先收回砝码、游码归零，确认空盘平衡。');return;}
+ if(!freeMode()&&!emptyZero()){addLabNote('先收回砝码、游码归零，确认空盘平衡。');return;}
  const filling=kind==='fill',smallPour=kind==='pour',id=smallPour?'small':'large',sample=liquid.sample;
  if(filling){if(liquid.kind!=='dry'||liquid.bigVolume<=0)return;if(liquid.bigStages.length>1){addLabNote('请先完成大烧杯的称量与计算，再重新开始小烧杯实验。');return;}}
  else{
@@ -2412,7 +2512,7 @@ function updateSidebar(){
  }
  const needsNut=preparing&&state.rider===0&&Math.abs(zeroBias())>=.051;
  $('#nutShortcuts').hidden=true;
- $('#rzero').classList.toggle('lab-primary',preparing&&state.rider!==0);
+ $('#rzero').classList.toggle('lab-primary',preparing&&!freeMode()&&state.rider!==0);
  const hasObject=state.mass>0,li=liquidIs();
  $('#example').hidden=li||rockIs();
  $('#example').textContent=hasObject?'更换待测物':'放入待测物';
@@ -2470,16 +2570,19 @@ function generatePreparation(kind){practiceSample=null;practiceCleanup=null;rese
  $('#extras').open=false;
  if(transfer){scene.remove(transfer.ghost);transfer=null;transferTongs.visible=false}
  newMeasurement();preparing=true;resetDialTracking();dialAuto=false;dialIntent=null;dialMutedKey=null;zeroSettledSince=null;refreshDialInset();$('#nutPanel').hidden=true;selectedNut=-1;active.fill(false);rockLab.motion=null;probeMotion=null;probe.visible=false;stringModel.visible=false;if(liquidIs())clearLiquid();else{motion=null;stream.visible=false;if(rockIs()){clearRock();if(saltIs())resetSalt();}}$('#mass').value=0;
- const question=practiceScenario(kind);
+ freeLog=[];$('#freeReview').open=false;$('#reviewText').textContent='';
+ paintWeights();
+ const question=freeMode()?{left:4,right:4-4*freeConfig.bias,rider:freeConfig.rider}:practiceScenario(kind);
+ startRider=question.rider;
  nuts.forEach((n,i)=>{const value=i===0?question.left:question.right,dx=value-n.offset;n.offset=value;n.parts.forEach(o=>{o.position.x+=dx;o.rotation.x+=dx*.6})});
- $('#rider').value=question.rider;sync();
+ $('#rider').value=question.rider;if(freeMode()){dialIntent='nut';dialMutedKey=null;}sync();
 }
 $('#prepRandom').onclick=()=>generatePreparation();
 function canZero(){
  return state.rider===0 && Math.abs(zeroBias())<.051 && state.mass===0 && !active.some(Boolean) && !transfer;
 }
 function completeZeroWhenStable(now){
- if(!preparing)return;
+ if(!preparing||freeMode())return;
  // The mathematical balance and the actual animated pointer must both settle.
  if(!canZero()||Math.abs(theta)>.0028||Math.abs(vel)>.026){zeroSettledSince=null;return;}
  if(zeroSettledSince===null){zeroSettledSince=now;return;}
@@ -2494,17 +2597,17 @@ let pointerSettled=true;
 function canReadNearBalance(picked){
  // Loaded weighing only. Preserve a tighter band for very light samples.
  const bias=zeroBias(),band=state.mass<5?Math.min(.30,Math.max(.051,state.mass*.05)):Math.asin(insetMarkSpacing/(insetPivotY-insetTipY))*180/Math.PI/1.4;
- return !preparing&&pointerSettled&&state.mass>0&&picked>0&&Math.abs(bias)<.051&&Math.abs(state.mass-picked+bias)<=(isX()?Math.min(.20,Math.max(.051,state.mass*.05)):band)+1e-8&&tickMassReadings({weight:weightsMass(),rider:state.rider,actualMass:state.mass,total:picked}).length>0;
+ return !preparing&&pointerSettled&&state.mass>0&&picked>0&&(freeMode()||Math.abs(bias)<.051)&&Math.abs(state.mass-picked+bias-weightError())<=(isX()?Math.min(.20,Math.max(.051,state.mass*.05)):band)+1e-8&&tickMassReadings({weight:weightsMass(),rider:state.rider,actualMass:state.mass,total:picked}).length>0;
 }
 function currentMassReading(){
  const weight=weightsMass();
- return {total:weight+state.rider,rider:state.rider,weight,actualMass:state.mass};
+ return {total:weight+state.rider,rider:state.rider,weight,actualMass:state.mass,bias:zeroBias(),rust:rustLoad(),damage:damageLoad()};
 }
-function sync(){invalidateFrame=true;state.mass=+$('#mass').value;state.rider=+$('#rider').value;let w=values.reduce((a,v,i)=>a+(active[i]?v:0),0),d=state.mass-w-state.rider+zeroBias();$('#massOut').textContent=revealed?state.mass.toFixed(1)+' g':state.mass===0?'空盘':'待揭示';$('#weightOut').textContent=w+' g';$('#riderOut').textContent=state.rider.toFixed(Math.abs(state.rider*10-Math.round(state.rider*10))<1e-5?1:2)+' g';const wanted=visualTilt(d-(noBox()?labX.moved:0),preparing);if(Math.abs(wanted-theta)>.0013||Math.abs(vel)>.009)pointerSettled=false;const closeEnough=!noBox()&&canReadNearBalance(w+state.rider);
+function sync(){invalidateFrame=true;state.mass=+$('#mass').value;state.rider=+$('#rider').value;let w=values.reduce((a,v,i)=>a+(active[i]?v:0),0),d=balanceDelta();$('#massOut').textContent=revealed?state.mass.toFixed(1)+' g':state.mass===0?'空盘':'待揭示';$('#weightOut').textContent=w+' g';$('#riderOut').textContent=state.rider.toFixed(Math.abs(state.rider*10-Math.round(state.rider*10))<1e-5?1:2)+' g';const wanted=visualTilt(d-(noBox()?labX.moved:0),preparing);if(Math.abs(wanted-theta)>.0013||Math.abs(vel)>.009)pointerSettled=false;const closeEnough=!noBox()&&canReadNearBalance(w+state.rider);
  const deflected=Math.abs(d)>=.051&&!closeEnough;
  $('#status').textContent=!pointerSettled&&!preparing&&state.mass>0?'指针正在摆动':deflected?(d>0?'左盘偏重':'右盘偏重'):closeEnough&&Math.abs(d)>=.051?'接近平衡，可以读数':'已平衡';
  $('#status').dataset.deflected=String(deflected);
- $('#eq').textContent=preparing?'':Math.abs(zeroBias())>.051?'请先重新调零':state.mass===0?'':'物左码右 · 先大后小';$('#eq').hidden=!$('#eq').textContent;weights.forEach((panWeight,i)=>{
+ $('#eq').textContent=preparing?'':!freeMode()&&Math.abs(zeroBias())>.051?'请先重新调零':state.mass===0?'':'物左码右 · 先大后小';$('#eq').hidden=!$('#eq').textContent;weights.forEach((panWeight,i)=>{
  const inTransit=transfer?.i===i&&!transfer.placed&&transfer.ghost.visible;
  panWeight.visible=active[i]&&!inTransit;
  storedWeights[i].visible=!active[i]&&!inTransit;
@@ -2565,7 +2668,7 @@ function tickMassReadings(lock){
  // allow a tenth-gram interpolation. Total accepted mass error ≤ 0.3 g.
  const choices=low===high?[low]:[low,high];
  if(estimateReadingsAllowed()&&low!==high)choices.push(Math.round(t*2)/2);
- return [...new Set(choices.map(i=>roundRead(weight+i/5)))].filter(v=>!Number.isFinite(lock.actualMass)||Math.abs(v-lock.actualMass)<=(lock.actualMass<5||isX()?MASS_TOTAL_TOLERANCE:Math.asin(insetMarkSpacing/(insetPivotY-insetTipY))*180/Math.PI/1.4+.2)+1e-8);
+ return [...new Set(choices.map(i=>roundRead(weight+i/5)))].filter(v=>freeMode()||!Number.isFinite(lock.actualMass)||Math.abs(v-lock.actualMass)<=(lock.actualMass<5||isX()?MASS_TOTAL_TOLERANCE:Math.asin(insetMarkSpacing/(insetPivotY-insetTipY))*180/Math.PI/1.4+.2)+1e-8);
 }
 $('#finish').onclick=()=>{
  if(transfer||motion||rockBusy()||xBusy()||preparing||isX()||lockedReading)return;
@@ -2582,6 +2685,7 @@ $('#finish').onclick=()=>{
 };
 $('#readingBack').onclick=()=>{newMeasurement();sync();$('#finish').focus()};$('#reveal').onclick=()=>{let raw=$('#reading').value,v=Number(raw);if(!lockedReading||raw.trim()===''||!Number.isFinite(v)||v<0){$('#result').textContent='请先填写有效的质量读数';return}if(liquidIs()||rockIs()){
   if(!tickMassReadings(lockedReading).some(m=>Math.abs(v-m)<1e-6)){$('#result').textContent=massReadingPrompt();return;}
+  saveFreeReading(v);
   if(saltIs()){salt.weighed=Number(g1(v));salt.note='已记下盐粒质量。可以把盐粒移回桌面准备倒入。';}
   else if(rockIs()){rockLab.log.mass=Number(g1(v));rockLab.log.lastMassWet=rockLab.wet;rockLab.log.massTiming=rockLab.everImmersed?'after':'before';rockLab.log[rockLab.wet?'wetTiming':'dryTiming']=rockLab.log.massTiming;rockLab.log[rockLab.wet?'wet':'dry']=rockLab.log.mass;rockLab.note='已记录'+(rockLab.wet?'带水':'干燥')+'样品的质量。';$('#rockAnswer').textContent=$('#rockErrorAnswer').textContent='';$('#rockError').hidden=true;}
   else{liquid.log[cupKind()]=Number(g1(v));if(liquid.onPan==='large')bigStage().mass=Number(g1(v));else if(liquid.kind!=='dry')smallStage().mass=Number(g1(v));liquid.note='已记下读数。点烧杯可从左盘取下。';}
@@ -2590,7 +2694,7 @@ $('#readingBack').onclick=()=>{newMeasurement();sync();$('#finish').focus()};$('
  if(!tickMassReadings(lockedReading).some(m=>Math.abs(v-m)<1e-6)){
   revealed=false;$('#result').textContent=massReadingPrompt();drawGuide();return;
  }
- revealed=true;$('#result').textContent='读数正确。';drawGuide();};
+ saveFreeReading(v);revealed=true;$('#result').textContent=freeMode()?'示数读取正确。可展开下方记录核对误差。':'读数正确。';drawGuide();};
 let currentViewMode="all";
 function refreshDialInset(){
  $('#dialInset').hidden=currentViewMode==='front'||!(dialAuto||currentViewMode==='dial');
@@ -2785,7 +2889,7 @@ canvas.onpointerup=e=>endPointer(e,true);
 canvas.onpointercancel=canvas.onlostpointercapture=e=>endPointer(e,false);
 canvas.onwheel=e=>{e.preventDefault();distance=clampDistance(distance*Math.exp(e.deltaY*.001));};
 function pose(t){beam.rotation.z=t;lower.rotation.z=t;for(let i=0;i<2;i++){let s=i===0?-1:1;pans[i].position.set(s*128*Math.cos(t),122+s*128*Math.sin(t),-8)}scene.updateMatrixWorld(true)}
-for(let i=-6;i<=6;i++){let l=document.createElementNS('http://www.w3.org/2000/svg','line');l.setAttribute('x1',100+i*insetMarkSpacing);l.setAttribute('x2',100+i*insetMarkSpacing);l.setAttribute('y1',i===0?28:38);l.setAttribute('y2',i===0?91:81);$('#insetTicks').append(l)}let last=performance.now();function frame(now){if(cueIndex>=0&&now>=cueUntil){scaleTicks[cueIndex].material=mats.cream;cueIndex=-1;}const dt0=Math.max(0,Math.min(.25,(now-last)/1000)),steps=Math.ceil(dt0/.025)||1,dt=dt0/steps;last=now;let delta=state.mass-(noBox()?labX.moved:0)-values.reduce((a,v,i)=>a+(active[i]?v:0),0)-state.rider+zeroBias(),wanted=visualTilt(delta,preparing);for(let j=0;j<steps;j++){vel+=(wanted-theta)*36*dt-vel*2.4*dt;theta+=vel*dt;}if(Math.abs(wanted-theta)<.00001&&Math.abs(vel)<.0001){theta=wanted;vel=0}const limit=(isX()&&stand.visible&&!preparing?3.1:7)*Math.PI/180;if(Math.abs(theta)>limit){theta=Math.sign(theta)*limit;if(theta*vel>0)vel=0;}const still=Math.abs(wanted-theta)<(pointerSettled?.0013:.0008)&&Math.abs(vel)<(pointerSettled?.009:.006);if(still!==pointerSettled){pointerSettled=still;sync();}completeZeroWhenStable(now);pose(theta);if(isX())animateExtension(now);animateLab(now);animateRock(now);animateSalt(now);$('#insetNeedle').setAttribute('transform','rotate('+(-theta*180/Math.PI)+' 100 '+insetPivotY+')');updateDialAtPointer(now);toolsFrame(now);camera.position.set(target.x+distance*Math.cos(pitch)*Math.sin(yaw),target.y+distance*Math.sin(pitch),target.z+distance*Math.cos(pitch)*Math.cos(yaw));camera.lookAt(target);camera.updateMatrixWorld();positionApparatusMenus();showLoupe();placeDatum();positionFillTags();placeHints();renderLab(now);requestAnimationFrame(frame)}function resize(){let w=stage.clientWidth,h=stage.clientHeight;if(!h||!w)return;invalidateFrame=true;initialDraws=0;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();if(!rockBusy()&&!motion&&['front','dial','all','rockMeasure'].includes(currentViewMode))view(currentViewMode,true)}new ResizeObserver(resize).observe(stage);// One operation panel. Reuse the experiment's inputs, records and validation.
+for(let i=-6;i<=6;i++){let l=document.createElementNS('http://www.w3.org/2000/svg','line');l.setAttribute('x1',100+i*insetMarkSpacing);l.setAttribute('x2',100+i*insetMarkSpacing);l.setAttribute('y1',i===0?28:38);l.setAttribute('y2',i===0?91:81);$('#insetTicks').append(l)}let last=performance.now();function frame(now){if(cueIndex>=0&&now>=cueUntil){scaleTicks[cueIndex].material=mats.cream;cueIndex=-1;}const dt0=Math.max(0,Math.min(.25,(now-last)/1000)),steps=Math.ceil(dt0/.025)||1,dt=dt0/steps;last=now;let delta=balanceDelta()-(noBox()?labX.moved:0),wanted=visualTilt(delta,preparing);for(let j=0;j<steps;j++){vel+=(wanted-theta)*36*dt-vel*2.4*dt;theta+=vel*dt;}if(Math.abs(wanted-theta)<.00001&&Math.abs(vel)<.0001){theta=wanted;vel=0}const limit=(isX()&&stand.visible&&!preparing?3.1:7)*Math.PI/180;if(Math.abs(theta)>limit){theta=Math.sign(theta)*limit;if(theta*vel>0)vel=0;}const still=Math.abs(wanted-theta)<(pointerSettled?.0013:.0008)&&Math.abs(vel)<(pointerSettled?.009:.006);if(still!==pointerSettled){pointerSettled=still;sync();}completeZeroWhenStable(now);pose(theta);if(isX())animateExtension(now);animateLab(now);animateRock(now);animateSalt(now);$('#insetNeedle').setAttribute('transform','rotate('+(-theta*180/Math.PI)+' 100 '+insetPivotY+')');updateDialAtPointer(now);toolsFrame(now);camera.position.set(target.x+distance*Math.cos(pitch)*Math.sin(yaw),target.y+distance*Math.sin(pitch),target.z+distance*Math.cos(pitch)*Math.cos(yaw));camera.lookAt(target);camera.updateMatrixWorld();positionApparatusMenus();showLoupe();placeDatum();positionFillTags();placeHints();renderLab(now);requestAnimationFrame(frame)}function resize(){let w=stage.clientWidth,h=stage.clientHeight;if(!h||!w)return;invalidateFrame=true;initialDraws=0;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();if(!rockBusy()&&!motion&&['front','dial','all','rockMeasure'].includes(currentViewMode))view(currentViewMode,true)}new ResizeObserver(resize).observe(stage);// One operation panel. Reuse the experiment's inputs, records and validation.
 const panel=$('#labPanel'),legacy=document.createElement('div');
 legacy.hidden=true;while(panel.firstChild)legacy.append(panel.firstChild);panel.append(legacy);
 $('header').insertBefore($('.lab-modes'),$('#restart'));
@@ -2807,12 +2911,57 @@ panel.insertAdjacentHTML('beforeend',`
  <button class="lab-full" id="alt"></button>
  <div id="history"></div>
  <div id="calculations"></div>
+ <details id="freeReview" hidden><summary>查看称量误差</summary><div id="reviewText"></div></details>
  <details id="extras"><summary>更多操作</summary><div id="extraList"></div></details>
  <details id="readingSettings"><summary>更多设置</summary><label class="estimate-setting"><input id="estimateReading" type="checkbox"> 允许估读</label><p class="note" id="estimateReadingHelp">默认：量筒按整数刻度读，游码按刻度读。</p></details>
  </div>
  <dialog id="options"><h2>选择实验材料</h2><div id="samples"></div><div id="rodPick"><label>压杆</label><div class="lab-row"><button data-rod="fine">细杆简便法</button><button data-rod="coarse">粗杆精确法</button></div></div>
  <div id="saltPick"><label>量筒内的介质</label><div id="medium"></div><label>滤纸放置</label><div id="papers"></div></div>
  <p id="configNote"></p><div id="sizes"><label>样品尺寸</label></div><button class="lab-full lab-primary" id="applySpec">完成</button></dialog>`);
+$('.toolbar').insertAdjacentHTML('beforeend','<button id="freeOpen" aria-haspopup="dialog">自由实验</button>');
+panel.insertAdjacentHTML('beforeend',`
+<dialog id="freeSetup" aria-labelledby="freeTitle">
+ <div class="freeHead"><h2 id="freeTitle">自由实验</h2><button id="freeClose">取消</button></div>
+ <h3>天平初始状态</h3>
+ <label class="freeLine">游码位置<select id="freeRider">${Array.from({length:26},(_,i)=>'<option value="'+(i/5)+'">'+(i/5).toFixed(1)+' g</option>').join('')}</select></label>
+ <label class="freeLine">游码归零时的指针<select id="freeBias"><option value="1">偏左</option><option value="0">居中</option><option value="-1">偏右</option></select></label>
+ <div class="freeHead"><h3>砝码状态</h3><button id="freeNormal">全部正常</button></div>
+ <div id="faultGrid">${values.map((v,i)=>'<label class="freeLine">'+v+' g'+(v===20?(i===2?' ①':' ②'):'')+'<select id="fault'+i+'"><option value="ok">正常</option><option value="rust">生锈</option><option value="missing">缺损</option></select></label>').join('')}</div>
+ <p>生锈砝码每枚模拟增重 1 g，缺损砝码每枚模拟减轻 1 g，两种均可取用。</p>
+ <p id="freeResetNote">开始新实验将清空本轮记录。</p>
+ <button id="freeApply" class="lab-primary lab-full">开始自由实验</button>
+ <button id="freeOff" class="lab-full" hidden>回到规范实验</button>
+</dialog>`);
+const faultFields=Array.from($('#faultGrid').querySelectorAll('select'));
+for(const f of faultFields)f.onchange=()=>f.dataset.flag=f.value;
+$('#freeOpen').onclick=()=>{
+ closeApparatusMenus();$('#freeRider').value=freeConfig.rider;$('#freeBias').value=freeConfig.bias;
+ faultFields.forEach((f,i)=>{f.value=freeConfig.faults[i];f.onchange()});
+ $('#freeOff').hidden=!freeMode();$('#freeSetup').showModal();
+};
+$('#freeNormal').onclick=()=>faultFields.forEach(f=>{f.value='ok';f.onchange()});
+$('#freeClose').onclick=()=>$('#freeSetup').close();
+function startFreeRound(enabled){
+ $('#freeSetup').close();freeConfig.enabled=enabled;
+ if(enabled){freeConfig.rider=+$('#freeRider').value;freeConfig.bias=+$('#freeBias').value;freeConfig.faults=faultFields.map(f=>f.value)}
+ generatePreparation('both');view('all');sync();
+}
+$('#freeApply').onclick=()=>startFreeRound(true);
+$('#freeOff').onclick=()=>startFreeRound(false);
+function saveFreeReading(v){
+ if(!freeMode())return;
+ const l=lockedReading;
+ if(l.logged&&l.logged.value===v)return;
+ const diff=roundRead(v-l.actualMass);
+ const text=[readingObjectName()+'　示数 '+g1(v)+' g', '实际 '+g1(l.actualMass)+' g，'+(Math.abs(diff)<.05?'示数与实际相同':(diff>0?'偏大 ':'偏小 ')+g1(Math.abs(diff))+' g')];
+ if(Math.abs(l.bias)>.001)text.push('空盘零点偏差 '+(l.bias>0?'+':'')+Number(l.bias.toFixed(2))+' g。');
+ if(l.rust)text.push('所用生锈砝码共增重 '+g1(l.rust)+' g，示数相应减小。');
+ if(l.damage)text.push('所用缺损砝码共减轻 '+g1(l.damage)+' g，示数相应增大。');
+ if(startRider>0)text.push('起始游码为 '+Number(startRider.toFixed(2))+' g。读数用最终游码示值。若用未归零的游码调平，零点也会偏移。');
+ const record={value:v,text:text.join('\n')};
+ if(l.logged)freeLog[freeLog.indexOf(l.logged)]=record;else freeLog.push(record);
+ l.logged=record;$('#reviewText').textContent=freeLog.map(x=>x.text).join('\n\n');
+}
 const place=(p,...ids)=>$('#'+p).append(...ids.map(id=>$('#'+id)));
 place('samples','rockSamples');
 for(const key of ['stone','marble','agate','wax','salt']){
@@ -2906,12 +3055,13 @@ function massSymbolDetail(symbol){
  const lock=isX()?labX.readLock:lockedReading;
  if(!lock)return '';
  if(symbol==='left'){
+  if(freeMode())return 'm示 是天平示数。按砝码标称值加游码示值读取，再与实际质量比较。';
   if(isX()&&route==='suspend'&&labX.step==='readB')return 'm左：左盘物体的质量。\n当前读出烧杯和水的天平示数，石块悬浸时对水的作用也计入示数。';
   return 'm左：左盘物体的质量。\n当前 m左 就是'+readingObjectName()+'的质量。';
  }
  if(symbol==='right'){
   const weight=lock.weight??(lock.total-lock.rider),onRight=values.filter((_,i)=>active[i]);
-  return 'm右：右盘中所有砝码质量和。\n'+(onRight.length===0?'当前右盘没有砝码，m右 = 0 g。':onRight.length===1?'当前右盘有 '+g1(weight).replace(/\.0$/,'')+' g 砝码，m右 = '+g1(weight).replace(/\.0$/,'')+' g。':'当前 m右 = '+onRight.map(v=>v+' g').join(' + ')+' = '+g1(weight).replace(/\.0$/,'')+' g。');
+  return 'm右：右盘中所有砝码标称值之和。\n'+(onRight.length===0?'当前右盘没有砝码，m右 = 0 g。':onRight.length===1?'当前右盘有 '+g1(weight).replace(/\.0$/,'')+' g 砝码，m右 = '+g1(weight).replace(/\.0$/,'')+' g。':'当前 m右 = '+onRight.map(v=>v+' g').join(' + ')+' = '+g1(weight).replace(/\.0$/,'')+' g。');
  }
  if(symbol==='rider'){
   const {low,high,nearest,exact,t}=riderGraduations(lock.rider),g=i=>g1(i/5)+' g';
@@ -2929,6 +3079,14 @@ for(const b of document.querySelectorAll('[data-mass-symbol]'))b.onclick=()=>{
  for(const button of $('#massFormula').querySelectorAll('[data-mass-symbol]'))button.setAttribute('aria-expanded',String(button.dataset.massSymbol===massFormulaSymbol));
 };
 function drawGuide(){
+ $('#freeOpen').hidden=isX();$('#freeOpen').disabled=!!(motion||transfer||rockBusy()||lockedReading);
+ $('#freeOpen').textContent=freeMode()?'自由实验 ▾':'自由实验';
+ $('#freeOpen').setAttribute('aria-pressed',String(freeMode()));
+ $('#freeReview').hidden=!freeMode()||!freeLog.length;
+ $('#weights').hidden=$('#weightsLabel').hidden=freeMode()&&preparing;
+ $('#massFormula .mass-formula-row').setAttribute('aria-label',freeMode()?'示数等于右盘砝码标称值与游码示值之和':'左盘物体的质量等于右盘砝码质量与游码示值之和');
+ $('[data-mass-symbol="left"]').innerHTML=freeMode()?'<i>m</i><sub>示</sub>':'<i>m</i><sub>左</sub>';
+
  $('#xPanel').hidden=!isX();$('#guide').classList.toggle('waterLab',isX());
  $('#xSelect').hidden=!isX();
  if(isX()&&!preparing){$('#liquidCylinderChoice').hidden=true;showExtension();return}
@@ -2977,7 +3135,17 @@ function drawGuide(){
  const change=()=>{view('all');$('#example').click()};
  const ready=canReadNearBalance(weightsMass()+state.rider);
  if(preparing){
-  if(state.rider!==0){
+  if(freeMode()){
+   task(0,'自由实验','可以直接开始，也可以先移动游码、调节平衡螺母。');
+   $('#nutRow').hidden=false;$('#turnL').classList.remove('lab-primary');$('#turnR').classList.remove('lab-primary');
+   $('#scaleControls').hidden=false;$('#riderPanel').hidden=false;
+   go('按当前状态开始测量',()=>{
+    if(!preparing||!freeMode())return;
+    startRider=state.rider;preparing=false;zeroSettledSince=null;selectedNut=-1;
+    $('#nutPanel').hidden=true;dialIntent=null;dialMutedKey=null;dialZeroPreview=true;
+    view('all');sync();
+   });
+  }else if(state.rider!==0){
    task(0,'游码归零','把游码左边缘对准标尺的零刻度线。');go('游码归零',()=>setRider(0,false,true));
   }else if(!canZero()){
    const left=zeroBias()>0;
@@ -3002,8 +3170,11 @@ function drawGuide(){
   const desc=motion?({lift:'取下'+cupName(motion.id),seat:'放上'+cupName(motion.id),fill:'向小烧杯加液',pour:'倒入量筒',bigPour:'大烧杯倒入量筒'})[motion.kind]:saltMode?({place:'移动粗盐',pour:'倒入粗盐',tap:'振实细沙'})[salt.motion?.kind]:probeMotion?(probeMotion.next?'放入压杆':'取出压杆'):({bench:'移回桌面',deep:'放入量筒',press:'压沉泡沫',float:'观察漂浮',pan:'放上左盘'})[r.motion?.to];
   task(motion?(['pour','bigPour'].includes(motion.kind)?2:1):saltMode?(salt.motion?.kind==='place'?1:2):r.motion?.to==='pan'?1:2,desc+'…',pressGuide?$('#pressGuideBanner').textContent:'操作完成后自动进入下一步。');
  }else if(weighing){
-  const gap=state.mass-weightsMass()-state.rider;
-  task(1,transfer?'镊子正在移动…':$('#status').textContent,transfer?'放稳后可继续取放砝码。':ready?'指针接近中央，可以读数。':!pointerSettled?'观察指针往复摆动，等待稳定。':gap>0?(state.mass-weightsMass()<=5?'向右移动游码，微调至平衡。':'点选砝码，先大后小。再点一次可取回。'):(state.mass<weightsMass()?'取回较大的砝码，换小砝码或用游码。':'向左移动游码，微调至平衡。'));
+  const gap=balanceDelta();
+  task(1,transfer?'镊子正在移动…':$('#status').textContent,transfer?'放稳后可继续取放砝码。':ready?'指针接近中央，可以读数。':!pointerSettled?'观察指针往复摆动，等待稳定。':gap>0?(gap+state.rider<=5?'向右移动游码，微调至平衡。':'点选砝码，先大后小。再点一次可取回。'):(state.mass<weightsMass()?'取回较大的砝码，换小砝码或用游码。':'向左移动游码，微调至平衡。'));
+  if(freeMode()&&!transfer&&!ready&&!canReachBalance()){
+    tip='按当前调平状态和砝码实际质量，无法精确配平。可更换样品，或在自由实验中调整条件。';
+   }
   if(ready||practice){go('开始读数',massView);$('#go').disabled=!!transfer||!ready}
   if(!transfer){
    extra('取下并重新称量',remove);
@@ -3080,7 +3251,7 @@ function drawGuide(){
  $('#extras').hidden=!$('#extraList .opt')&&$('#mass').hidden&&$('#saltBrineWhy').hidden;
  $('#task').textContent=title;$('#tip').textContent=tip;$('#tip').hidden=!tip;
  showMassFormula(lockedReading?mode+':mass':'');
- const names=practice?['调零','称量','读数','整理']:['调零','称量','测体积','计算'];
+ const names=practice?['调零','称量','读数','整理']:['调零','称量','测体积','计算'];if(freeMode())names[0]='准备';
  const n=practice&&lockedReading?2:step;
  $('#track').innerHTML=names.map((v,i)=>'<span class="'+(i<n?'past':i===n?'now':'')+'">'+v+'</span>').join('');
  key=[mode,step,!!lockedReading,weighing,!!vol,preparing?'prep':weighing?'mass':title].join('|');
@@ -3590,7 +3761,8 @@ function placeHints(){
  const go=()=>{const el=$(isX()&&!preparing?'#xNext':'#go');if(!el.hidden)el.click()};
  const riderPt=()=>rider.localToWorld(V(5,5,38));
  if(preparing){
-  if(state.rider)addHint(riderPt(),'游码归零：可拖动或点击',go,true);
+  if(freeMode()){addHint(riderPt(),'拖动游码，点击归零',()=>setRider(0,false,true),true);for(let i=0;i<2;i++)addHint(nuts[i].parts[0].getWorldPosition(V(0,0,0)),(i?'右':'左')+'螺母 ▾',()=>openNut(i));}
+  else if(state.rider)addHint(riderPt(),'游码归零：可拖动或点击',go,true);
   else if(!canZero())for(let i=0;i<2;i++)addHint(nuts[i].parts[0].getWorldPosition(V(0,0,0)),(i?'右':'左')+'螺母 ▾',()=>openNut(i));
  }else if(isX()){
   const k=labX.step;
@@ -3624,7 +3796,7 @@ $('#pickClose').onclick=()=>$('#weightPicker').close();
 $('#weightPicker').addEventListener('beforetoggle',e=>{if(e.newState==='open')refreshPick()});
 function refreshPick(){
  $('#pickGrid').replaceChildren();
- values.forEach((v,i)=>{const b=document.createElement('button');b.textContent=(active[i]?'收回 ':'加 ')+v+' g';b.classList.toggle('lab-primary',active[i]);b.disabled=practiceCleanupPending()&&!active[i];b.onclick=()=>{$('#weightPicker').close();takeWeight(i)};$('#pickGrid').append(b)});
+ values.forEach((v,i)=>{const b=document.createElement('button');b.innerHTML=(active[i]?'收回 ':'加 ')+weightCaption(i);b.dataset.flag=weightFault(i);b.classList.toggle('lab-primary',active[i]);b.disabled=practiceCleanupPending()&&!active[i];b.onclick=()=>{$('#weightPicker').close();takeWeight(i)};$('#pickGrid').append(b)});
 }
 refreshPick();
 stage.insertAdjacentHTML('beforeend','<div id="datum" hidden><span>原水面</span></div>');
