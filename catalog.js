@@ -892,7 +892,7 @@ window.MODEL_CATALOG = [
   },
   {
     "id": "tray-balance",
-    "title": "托盘天平 · 质量与密度",
+    "title": "质量与密度",
     "subtitle": "触屏称量、液体与固体密度、特殊法测量",
     "category": "力学实验",
     "summary": "通过点击器材完成调零、称量、量筒读数与密度计算，支持缺少量筒或砝码时借助水测量。可交互器材以闪烁圆点提示，分度盘在偏离平衡时放大显示。",
@@ -904,7 +904,7 @@ window.MODEL_CATALOG = [
       "砝码",
       "相对误差"
     ],
-    "path": "models/tray-balance.html?v=20261222-mass-density",
+    "path": "models/tray-balance.html?v=20261222-density-title",
     "cover": "assets/covers/tray-balance-scene.jpg?v=20261025-1",
     "symbol": "衡",
     "accent": "green"
