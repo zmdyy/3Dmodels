@@ -41,7 +41,7 @@ button:disabled{opacity:.4;cursor:default}#nutPanel{border-radius:9px;background
 .liquid-records li{display:flex;justify-content:space-between;gap:6px;margin:5px 0}
 .lab-field{font:inherit;width:100%;border:1px solid #bacfc4;border-radius:7px;padding:9px;margin:0 0 7px}
 .liquid-feedback{font-size:14px;margin:6px 0;line-height:1.35}
-#errorFeedback{white-space:pre-line}#errorQuestion legend{font-weight:600}#errorQuestion [data-result="correct"]{background:#dff3e7;border-color:#31915a;color:#16663c}#errorQuestion [data-result="incorrect"]{background:#fff0e5;border-color:#bf7037;color:#8a451c}
+#errorFeedback,#theoryFeedback{white-space:pre-line}#errorQuestion legend,#theoryQuestion legend{font-weight:600}#errorQuestion [data-result="correct"],#theoryQuestion [data-result="correct"]{background:#dff3e7;border-color:#31915a;color:#16663c}#errorQuestion [data-result="incorrect"],#theoryQuestion [data-result="incorrect"]{background:#fff0e5;border-color:#bf7037;color:#8a451c}
 #liquidScale{display:block;width:min(100%,195px);height:auto;margin:0 auto 6px}
 
 #labApparatus{margin-bottom:8px}
@@ -416,8 +416,9 @@ main{height:calc(100dvh - 68px);grid-template-columns:minmax(0,1fr) clamp(328px,
  <label for="densityAnswer">密度（g/cm³）</label><input class="lab-field" id="densityAnswer" type="number" min="0" step="any" inputmode="decimal">
  <button type="button" id="densityCheck" class="lab-primary lab-full">核对结果</button>
  <p class="liquid-feedback" id="densityFeedback" style="white-space:pre-line" aria-live="polite"></p>
- <fieldset id="errorQuestion" hidden><legend>请对比测量结果与真实值</legend><div class="lab-row lab-three"><button type="button" data-error="high">偏大</button><button type="button" data-error="low">偏小</button><button type="button" data-error="same">不变</button></div><p class="liquid-feedback" id="errorFeedback" aria-live="polite"></p></fieldset>
- <details id="compareLiquid"><summary>三种方法比较</summary><p>均需两次称量、一次量筒读数。大烧杯直接法只倒液一次，小烧杯两种方法都倒液两次。空杯法受原杯挂壁影响；倒液前后称量可抵消原杯挂壁，但油在量筒内壁的残留仍可能使读出的体积偏小。</p></details><button id="backToLiquid" class="lab-full" type="button">返回实验</button>
+ <fieldset id="errorQuestion" hidden><legend>1. 请对比测量结果与真实值</legend><div class="lab-row lab-three"><button type="button" data-error="high">偏大</button><button type="button" data-error="low">偏小</button><button type="button" data-error="same">不变</button></div><p class="liquid-feedback" id="errorFeedback" aria-live="polite"></p></fieldset>
+ <fieldset id="theoryQuestion" hidden><legend>2. 若忽略读数误差，仅考虑烧杯挂壁，密度理论上会怎样？</legend><div class="lab-row lab-three"><button type="button" data-theory-error="high">偏大</button><button type="button" data-theory-error="low">偏小</button><button type="button" data-theory-error="same">不变</button></div><p class="liquid-feedback" id="theoryFeedback" aria-live="polite"></p></fieldset>
+ <details id="compareLiquid" hidden><summary>三种方法比较</summary><p>均需两次称量、一次量筒读数。大烧杯直接法只倒液一次，小烧杯两种方法都倒液两次。空杯法受原杯挂壁影响；倒液前后称量可抵消原杯挂壁，但油在量筒内壁的残留仍可能使读出的体积偏小。</p></details><button id="backToLiquid" class="lab-full" type="button">返回实验</button>
 </section>
 <button type="button" id="reset" hidden>重新调零</button>
 </aside></main><script>console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
@@ -2039,8 +2040,9 @@ $('#methodDry').onclick=()=>selectMethod('dry');$('#methodWet').onclick=()=>sele
 $('#backToLiquid').onclick=()=>{liquid.analyse=false;view('all');sync();};
 let liquidComparison=null;
 function resetLiquidComparison(){
- liquidComparison=null;$('#errorQuestion').hidden=true;$('#errorFeedback').textContent='';
- for(const b of document.querySelectorAll('[data-error]')){b.setAttribute('aria-pressed','false');delete b.dataset.result;}
+ liquidComparison=null;$('#errorQuestion').hidden=$('#theoryQuestion').hidden=$('#compareLiquid').hidden=true;
+ $('#errorFeedback').textContent=$('#theoryFeedback').textContent='';$('#compareLiquid').open=false;
+ for(const b of document.querySelectorAll('[data-error],[data-theory-error]')){b.setAttribute('aria-pressed','false');delete b.dataset.result;}
 }
 for(const id of ['volumeAnswer','liquidMassAnswer','densityAnswer'])$('#'+id).addEventListener('input',()=>{$('#densityFeedback').textContent='';resetLiquidComparison();});
 $('#densityCheck').onclick=()=>{
@@ -2058,33 +2060,49 @@ $('#densityCheck').onclick=()=>{
  $('#densityFeedback').textContent='测得约 '+measured+' g/cm³；\n模拟液体真实密度 '+actual+' g/cm³。\n本轮记录 '+Object.values(liquid.log).filter(x=>x!=null).length+' 次称量、'+liquid.operations+' 次倒液。';
  $('#errorQuestion').hidden=false;$('#errorQuestion').scrollIntoView({block:'nearest'});
 };
+function markLiquidAnswer(button,selector,correct){
+ for(const option of document.querySelectorAll(selector)){
+  option.setAttribute('aria-pressed',String(option===button));delete option.dataset.result;
+  if(option===button)option.dataset.result=correct?'correct':'incorrect';
+ }
+}
+const errorLabels={high:'偏大',low:'偏小',same:'不变'};
 document.querySelectorAll('[data-error]').forEach(b=>b.onclick=()=>{
  if(!liquid.analyse||!liquidComparison)return;
- const {measured,actual,answer,mass,v}=liquidComparison,q=liquid.sample,dry=liquid.method==='dry',cyl=q.cylFilm>0;
- const label={high:'偏大',low:'偏小',same:'不变'}[answer];
+ const {measured,actual,answer}=liquidComparison,label=errorLabels[answer];
  const cmp=answer==='high'?' > ':answer==='low'?' < ':' = ';
- const reason=[];
- if(dry&&q.film>0)reason.push('空杯法把留在小烧杯壁上的液体也计入质量，但量筒读数不包含这部分液体，质量偏大。');
- else reason.push('倒液前后称同一个烧杯，原杯挂壁的液体在第二次称量中仍被计入，因此两次质量差不受原杯挂壁影响。');
- if(cyl)reason.push('量筒壁上还有油，这部分油计入了质量，却未计入液面刻度所示的体积，体积偏小，使密度偏大。');
- else reason.push('本例忽略量筒挂壁。');
- const idealMass=(q.to+q.cylFilm+(dry?q.film:0))*q.rho;
- const idealRho=idealMass/q.to;
- if(Math.abs(mass-idealMass)>.051||Math.abs(v-q.to)>.001){
-  const differences=[];
-  if(Math.abs(mass-idealMass)>.051)differences.push('称量读数使质量差'+(mass>idealMass?'偏大':'偏小'));
-  if(Math.abs(v-q.to)>.001)differences.push('量筒读数'+(v>q.to?'偏大':'偏小'));
-  reason.push('本轮还存在读数误差：'+differences.join('，')+'；最终以实际测得的质量和体积为准。');
+ const correct=b.dataset.error===answer;
+ markLiquidAnswer(b,'[data-error]',correct);
+ $('#errorFeedback').textContent=(correct?'判断正确！':'正确选项：'+label+'。')+'\n'+measured+cmp+actual+'，'+(answer==='same'?'保留两位小数后相同，不等于没有误差。':'本轮测量结果'+label+'。');
+ $('#theoryQuestion').hidden=false;
+ $('#theoryQuestion').scrollIntoView({block:'nearest'});
+});
+document.querySelectorAll('[data-theory-error]').forEach(b=>b.onclick=()=>{
+ if(!liquid.analyse||!liquidComparison||$('#theoryQuestion').hidden)return;
+ const q=liquid.sample,dry=liquid.method==='dry',cyl=q.cylFilm>0,{mass,v,answer}=liquidComparison;
+ // Isolate only the original beaker wall residue here: the graduated
+ // cylinder wall is a separate effect, even when the sample is oil.
+ const theory=dry&&q.film>0?'high':'same',correct=b.dataset.theoryError===theory;
+ markLiquidAnswer(b,'[data-theory-error]',correct);
+ const reason=[correct?'判断正确！':'正确选项：'+errorLabels[theory]+'。'];
+ if(theory==='high'){
+  reason.push('空杯法称出的质量对应倒液前的全部液体；烧杯挂壁使倒入量筒的液体体积偏小。根据 ρ = m/V，理论上密度偏大。');
+ }else if(dry){
+  reason.push('若烧杯内无挂壁残液，质量和体积属于同一份液体，仅考虑该因素时密度不变。');
+ }else{
+  reason.push('倒液前后两次称同一个烧杯，挂壁液体也留在第二次称量中，质量差恰好对应倒出的液体。仅考虑烧杯挂壁，密度不变。');
  }
- if(answer==='same')reason.push('本轮计算值与真实值保留两位小数后相同，不能说明所有误差都不存在。');
- else if(answer==='low'&&idealRho>q.rho+1e-9)reason.push('本轮读数误差抵消并超过了挂壁引起的偏大。');
- for(const option of document.querySelectorAll('[data-error]')){
-  option.setAttribute('aria-pressed',String(option===b));
-  delete option.dataset.result;
-  if(option===b)option.dataset.result=option.dataset.error===answer?'correct':'incorrect';
- }
- $('#errorFeedback').textContent=(b.dataset.error===answer?'判断正确！':'正确选项：'+label+'。')+'\n'+measured+cmp+actual+'，测量结果'+(answer==='same'?'与真实值在当前精度下相同。':label+'。')+'\n'+reason.join('');
- $('#errorQuestion').scrollIntoView({block:'nearest'});
+ if(cyl)reason.push('另一个因素：量筒内壁的油会使液面刻度读出的体积偏小，因此本轮还可能出现偏大的误差。');
+ const expectedMass=(q.to+q.cylFilm+(dry?q.film:0))*q.rho;
+ const changes=[];
+ if(Math.abs(mass-expectedMass)>.051)changes.push('质量差'+(mass>expectedMass?'偏大':'偏小'));
+ if(Math.abs(v-q.to)>.001)changes.push('量筒读数'+(v>q.to?'偏大':'偏小'));
+ if(changes.length)reason.push('本轮仪器读数也有误差：'+changes.join('、')+'，会影响实际结果。');
+ if(answer==='same'&&theory==='high')reason.push('本轮实际显示值虽然相同，挂壁导致的偏大仍可能被读数误差或四舍五入掩盖。');
+ else if(answer==='low'&&(theory==='high'||cyl))reason.push('本轮读数误差抵消并超过了挂壁引起的偏大。');
+ $('#theoryFeedback').textContent=reason.join('\n');
+ $('#compareLiquid').hidden=false;
+ $('#theoryQuestion').scrollIntoView({block:'nearest'});
 });
 
 function updateSidebar(){
