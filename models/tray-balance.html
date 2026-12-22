@@ -132,6 +132,12 @@ main{height:calc(100dvh - 68px);grid-template-columns:minmax(0,1fr) clamp(328px,
 #track span{font-size:.9em;flex:1;text-align:center;color:#68818a;white-space:nowrap;border-top:4px solid #dfe8eb;padding-top:8px}
 #track .now,#track .past{border-color:#81c1b6;color:var(--teal)}
 #track .now{font-weight:750;border-color:var(--teal)}
+#massFormula .mass-formula-row{display:flex;align-items:center;justify-content:flex-start;gap:5px;font-size:1.45em;font-weight:600;color:#173d46;white-space:nowrap}
+#massFormula .mass-formula-row button{font:inherit;min-width:44px;min-height:44px;padding:3px 8px;border:1px solid transparent;border-bottom-color:#8abfb9;border-radius:7px;background:#edf6f5;color:#086c69}
+#massFormula .mass-formula-row sub{font-size:.65em;line-height:0;vertical-align:-.25em}
+#massFormula .mass-formula-row button[aria-expanded="true"]{background:#d8eeea;border-color:#69a99e}
+#massFormulaExplain{white-space:pre-line;background:#edf6f5;border-radius:8px;margin-top:8px;padding:10px 12px;line-height:1.5;color:#244c45;font-size:.95em}
+
 #instruction{margin:0 0 17px}
 #task{font-size:1.45em;margin:0 0 7px;line-height:1.35}
 #tip,#configNote,#onScale{font-size:1em;line-height:1.55;color:#4a636e;margin:0}
@@ -371,7 +377,7 @@ main{height:calc(100dvh - 68px);grid-template-columns:minmax(0,1fr) clamp(328px,
 </div>
 <section id="readingPanel" class="lab-card" hidden>
  <h2>填写读数</h2><label for="reading" id="readingLabel">质量（g）</label>
- <input id="reading" type="number" min="0" step="0.1" placeholder="砝码总质量＋游码示值">
+ <input id="reading" type="number" min="0" step="0.1" placeholder="填写质量">
  <button type="button" id="reveal" class="lab-full lab-primary">提交读数</button>
  <div id="result" class="note" aria-live="polite"></div>
  <button type="button" id="readingBack" class="lab-full">返回称量</button>
@@ -2223,13 +2229,19 @@ function setRider(v,cue=false,userAdjustment=false){if(isX()&&!preparing&&!canUs
  $('#rider').value=after;sync();
 }
 $('#minus').onclick=()=>setRider(Math.round(state.rider*10-1)/10,true,true);$('#plus').onclick=()=>setRider(Math.round(state.rider*10+1)/10,true,true);$('#rzero').onclick=()=>setRider(0,false,true);$('#reset').onclick=()=>generatePreparation('both');$('#example').onclick=openPracticePicker;
+function riderGraduations(rider){
+ const t=Math.max(0,Math.min(25,rider*5)),nearest=Math.round(t);
+ const exact=Math.abs(t-nearest)<1e-7;
+ const low=exact?nearest:Math.floor(t),high=exact?nearest:Math.min(25,Math.ceil(t));
+ const middle=low!==high&&Math.abs(t-low-.5)<=.10+1e-8;
+ return {low,high,nearest,exact,middle,t};
+}
 function tickMassReadings(lock){
- const r=lock.rider,ticks=r*5,low=Math.floor(ticks+1e-8),high=Math.min(25,low+1);
- // The scale uses 0.2 g divisions; either neighbouring mark is valid when
- // the pointer sits in the small middle band (about a tenth of a division each side).
- const middle=low!==high&&Math.abs(ticks-low-.5)<=.10+1e-8;
- const choices=middle?[low+.5,low,high]:[Math.round(ticks)];
- const weight=lock.weight??(lock.total-r);
+ const {low,high,middle}=riderGraduations(lock.rider);
+ // Accept both tick marks that bound the actual left edge anywhere between
+ // them; exactly on a tick, use that tick. Retain the prior midpoint estimate.
+ const choices=low===high?[low]:middle?[low,high,low+.5]:[low,high];
+ const weight=lock.weight??(lock.total-lock.rider);
  return choices.map(i=>Math.round((weight+i/5)*10)/10);
 }
 $('#finish').onclick=()=>{
@@ -2240,18 +2252,21 @@ $('#finish').onclick=()=>{
  if(!canReadNearBalance(read.total)){
   $('#eq').hidden=false;$('#eq').textContent='指针仍有偏转，再微调游码后读数。';return;
  }
- hideRiderDial();lockedReading=read;revealed=false;view('front');sync();
- $('#result').textContent='每格 0.2 g，读最靠近的刻度；接近两格正中时，读相邻任一格也可以。';
+ hideRiderDial();showMassFormula('');lockedReading=read;revealed=false;view('front');sync();
+ $('#result').textContent='';
  focusEntry($('#reading'));
 };
 $('#readingBack').onclick=()=>{newMeasurement();sync();$('#finish').focus()};$('#reveal').onclick=()=>{let raw=$('#reading').value,v=Number(raw);if(!lockedReading||raw.trim()===''||!Number.isFinite(v)||v<0){$('#result').textContent='请先填写有效的质量读数';return}if(liquidIs()||rockIs()){
-  if(!tickMassReadings(lockedReading).some(m=>Math.abs(v-m)<1e-6)){$('#result').textContent='再核对右盘砝码，并把游码读到最靠近的刻度。';return;}
+  if(!tickMassReadings(lockedReading).some(m=>Math.abs(v-m)<1e-6)){$('#result').textContent='请再核对右盘砝码和游码左边缘的刻度。';return;}
   if(saltIs()){salt.weighed=Number(g1(v));salt.note='已记下盐粒质量。可以把盐粒移回桌面准备倒入。';}
   else if(rockIs()){rockLab.log.mass=Number(g1(v));rockLab.log[rockLab.wet?'wet':'dry']=rockLab.log.mass;rockLab.note='已记录'+(rockLab.wet?'带水':'干燥')+'样品的质量。';$('#rockAnswer').textContent=$('#rockErrorAnswer').textContent='';$('#rockError').hidden=true;}
   else{liquid.log[cupKind()]=Number(g1(v));liquid.note='已记下读数。点烧杯可从左盘取下。';}
   newMeasurement();sync();if(liquidIs())maybeCompleteLiquid();return;
  }
- revealed=true;$('#massOut').textContent=state.mass.toFixed(1)+' g';let err=Math.abs(v-state.mass)/state.mass*100;$('#result').textContent='你的读数：'+v.toFixed(1)+' g；按刻度可读：'+tickMassReadings(lockedReading).map(g1).join(' 或 ')+' g；真实质量：'+state.mass.toFixed(1)+' g；相对误差：'+err.toFixed(2)+'%。相对误差＝|测量值−真实值|÷真实值×100%。';};
+ if(!tickMassReadings(lockedReading).some(m=>Math.abs(v-m)<1e-6)){
+  revealed=false;$('#result').textContent='请再核对砝码和游码刻度。';drawGuide();return;
+ }
+ revealed=true;$('#result').textContent='读数正确。';drawGuide();};
 let currentViewMode="all";
 function refreshDialInset(){
  $('#dialInset').hidden=!dialAuto;
@@ -2451,7 +2466,12 @@ panel.insertAdjacentHTML('beforeend',`
  <div id="guide">
  <button id="spec"><span></span><b>更换 ▾</b></button>
  <div id="track"></div>
- <section id="instruction"><h2 id="task"></h2><p id="tip" role="status"></p></section>
+ <section id="instruction"><h2 id="task"></h2><p id="tip" role="status"></p>
+<div id="massFormula" hidden>
+ <div class="mass-formula-row" aria-label="左盘物体的质量等于右盘砝码质量与游码示值之和">
+ <button type="button" data-mass-symbol="left" aria-label="m左" aria-expanded="false" aria-controls="massFormulaExplain"><i>m</i><sub>左</sub></button><span>=</span><button type="button" data-mass-symbol="right" aria-label="m右" aria-expanded="false" aria-controls="massFormulaExplain"><i>m</i><sub>右</sub></button><span>+</span><button type="button" data-mass-symbol="rider" aria-label="m游" aria-expanded="false" aria-controls="massFormulaExplain"><i>m</i><sub>游</sub></button>
+ </div><div id="massFormulaExplain" role="status" hidden></div>
+</div></section>
  <div id="nutRow" class="lab-row"><button id="turnL">← 向左拧</button><button id="turnR">向右拧 →</button></div>
  <div id="scaleControls"></div>
  <div id="writeMass"><div id="onScale"></div></div>
@@ -2522,6 +2542,53 @@ function extra(name,fn){
  const b=document.createElement('button');b.className='opt';b.textContent=name;b.onclick=()=>{$('#extras').open=false;fn()};$('#extraList').append(b);
 }
 let lastStep='',lastScene='';
+let massFormulaKey='',massFormulaSymbol='';
+function showMassFormula(key=''){
+ const el=$('#massFormula');
+ if(!el)return;
+ el.hidden=!key;
+ if(key!==massFormulaKey){
+  massFormulaKey=key;massFormulaSymbol='';$('#massFormulaExplain').hidden=true;$('#massFormulaExplain').textContent='';
+  for(const b of el.querySelectorAll('[data-mass-symbol]'))b.setAttribute('aria-expanded','false');
+ }
+}
+function readingObjectName(){
+ if(isX()){
+  if(labX.step==='readM')return cutSpecs[mineralX].label;
+  if(route==='suspend'&&labX.step==='readB')return '烧杯和水（石块悬浸使天平示数增加）';
+  return route==='fill'&&labX.step==='readB'?'补水后的烧杯和水':'烧杯和水';
+ }
+ if(liquidIs())return ({dry:'空小烧杯',loaded:'装有液体的小烧杯',wet:'倒液后的小烧杯',bigBefore:'装有液体的大烧杯',bigAfter:'倒液后的大烧杯'})[cupKind()]||cupName();
+ if(saltIs())return '粗盐';
+ if(rockIs())return sampleName()+(rockLab.wet?'（带水）':'');
+ return practiceSample?practiceLabel(practiceSample.kind):'待测物';
+}
+function massSymbolDetail(symbol){
+ const lock=isX()?labX.readLock:lockedReading;
+ if(!lock)return '';
+ if(symbol==='left'){
+  if(isX()&&route==='suspend'&&labX.step==='readB')return 'm左：左盘物体的质量。\n当前读出烧杯和水的天平示数，石块悬浸时对水的作用也计入示数。';
+  return 'm左：左盘物体的质量。\n当前 m左 就是'+readingObjectName()+'的质量。';
+ }
+ if(symbol==='right'){
+  const weight=lock.weight??(lock.total-lock.rider),onRight=values.filter((_,i)=>active[i]);
+  return 'm右：右盘中所有砝码质量和。\n'+(onRight.length===0?'当前右盘没有砝码，m右 = 0 g。':onRight.length===1?'当前右盘有 '+g1(weight).replace(/\.0$/,'')+' g 砝码，m右 = '+g1(weight).replace(/\.0$/,'')+' g。':'当前 m右 = '+onRight.map(v=>v+' g').join(' + ')+' = '+g1(weight).replace(/\.0$/,'')+' g。');
+ }
+ if(symbol==='rider'){
+  const {low,high,nearest,exact,t}=riderGraduations(lock.rider),g=i=>g1(i/5)+' g';
+  const detail=exact?'当前游码左边缘正对 '+g(nearest)+' 刻度，读作 '+g(nearest)+'。':Math.abs(t-low-.5)<1e-7?'当前游码左边缘在 '+g(low)+' 与 '+g(high)+' 正中间，两侧刻度均可读。':'当前游码左边缘更靠近 '+g(nearest)+' 刻度，通常读作 '+g(nearest)+'。';
+  return 'm游：游码左侧对应的刻度质量。\n'+detail;
+ }
+ return '';
+}
+for(const b of document.querySelectorAll('[data-mass-symbol]'))b.onclick=()=>{
+ if(!massFormulaKey)return;
+ const symbol=b.dataset.massSymbol;
+ massFormulaSymbol=massFormulaSymbol===symbol?'':symbol;
+ $('#massFormulaExplain').textContent=massSymbolDetail(massFormulaSymbol);
+ $('#massFormulaExplain').hidden=!massFormulaSymbol;
+ for(const button of $('#massFormula').querySelectorAll('[data-mass-symbol]'))button.setAttribute('aria-expanded',String(button.dataset.massSymbol===massFormulaSymbol));
+};
 function drawGuide(){
  $('#xPanel').hidden=!isX();$('#guide').classList.toggle('waterLab',isX());
  $('#xSelect').hidden=!isX();
@@ -2550,8 +2617,7 @@ function drawGuide(){
  $('#liquidVolumeNote').textContent=liquid.volumeRead===null?'':('已记录 '+liquid.volumeRead+' mL');
  $('#history').querySelectorAll('li').forEach(item=>{if(item.textContent.includes('未记录'))item.remove()});
  $('#history').hidden=preparing||!$('#history li')||weighing||!!lockedReading||calcLiquid;
- $('#onScale').textContent='右盘砝码　'+weightText();
- $('#writeMass').hidden=!lockedReading;$('#scaleControls').hidden=!weighing;$('#nutRow').hidden=true;
+ $('#onScale').hidden=true;$('#writeMass').hidden=!lockedReading;$('#scaleControls').hidden=!weighing;$('#nutRow').hidden=true;
  $('#volControls').hidden=!vol;$('#rockScaleBox').hidden=!vol||saltMode;$('#saltScaleBox').hidden=!vol||!saltMode;
  $('#calculations').hidden=busy||preparing||!!lockedReading||weighing;
  $('#go').hidden=$('#alt').hidden=true;$('#go').disabled=false;
@@ -2576,7 +2642,7 @@ function drawGuide(){
    $('#nutRow').hidden=false;$('#turnL').classList.toggle('lab-primary',!left);$('#turnR').classList.toggle('lab-primary',left);
   }else task(0,'指针正在回中','稳定后自动进入称量。');
  }else if(lockedReading){
-  task(1,'读出质量','砝码总质量加上游码左边缘所对的示值。');
+  task(1,'读出质量');
   if(practice&&revealed)go('更换待测物',change);
  }else if(busy&&!transfer){
   const desc=motion?({lift:'取下'+cupName(motion.id),seat:'放上'+cupName(motion.id),fill:'向小烧杯加液',pour:'倒入量筒',bigPour:'大烧杯倒入量筒'})[motion.kind]:saltMode?({place:'移动粗盐',pour:'倒入粗盐',tap:'振实细沙'})[salt.motion?.kind]:probeMotion?(probeMotion.next?'放入压杆':'取出压杆'):({bench:'移回桌面',deep:'放入量筒',press:'压沉泡沫',float:'观察漂浮',pan:'放上左盘'})[r.motion?.to];
@@ -2654,6 +2720,7 @@ function drawGuide(){
  if(!preparing&&!busy&&rock&&step===2&&currentViewMode!=='rockMeasure')extra('平视刻度',()=>view('rockMeasure'));
  $('#extras').hidden=!$('#extraList .opt')&&$('#mass').hidden&&$('#saltBrineWhy').hidden;
  $('#task').textContent=title;$('#tip').textContent=tip;$('#tip').hidden=!tip;
+ showMassFormula(lockedReading?mode+':mass':'');
  const names=practice?['调零','称量','读数']:['调零','称量','测体积','计算'];
  const n=practice&&lockedReading?2:step;
  $('#track').innerHTML=names.map((v,i)=>'<span class="'+(i<n?'past':i===n?'now':'')+'">'+v+'</span>').join('');
@@ -3023,7 +3090,7 @@ function checkX(){
 function recordX(){
  const x=labX,k=x.step,vol=k[0]==='v',v=$('#xRead').value;
  const allowed=vol?Math.abs(+v-x.volume)<=.01:x.readLock&&tickMassReadings(x.readLock).some(m=>Math.abs(+v-m)<1e-6);
- if(!v.trim()||!Number.isFinite(+v)||!allowed)return xError(vol?'请平视凹液面的最低处，每小格 1 mL。':'砝码总质量加上游码读数；请读最靠近的刻度。');
+ if(!v.trim()||!Number.isFinite(+v)||!allowed)return xError(vol?'请平视凹液面的最低处，每小格 1 mL。':'请再核对右盘砝码和游码左边缘的刻度。');
  if(vol){
   x.log[k]=+v;
   if(k==='v0')xStep('pairReady','all');
@@ -3080,8 +3147,8 @@ function showExtension(){
    x.readLock=current;hideRiderDial();xStep(({mass:'readM',load1:'readA',load2:'readB'})[k],'front');
   }}
  }else if(reading){
-  set(k==='readM'?'读石块质量':k==='readA'?'记录 m₁':'记录 m₂','砝码总质量加上游码读数。读最靠近的刻度；接近两格正中时，两侧都可读。','记录质量',recordX);
-  status='右盘　'+weightText();
+  set(k==='readM'?'读石块质量':k==='readA'?'记录 m₁':'记录 m₂','','记录质量',recordX);
+  status='';
   buttons('xPrev','返回称量',()=>xStep(({readM:'mass',readA:'load1',readB:'load2'})[k],'all'));
  }else if(volume){
   set(({v0:'记录初始 V₀',v1:'入水前：读取剩余 V₁',v2:'记录浸没后 V₂'})[k],k==='v1'?'石块停在量筒口上方。先读凹液面最低处，每小格 1 mL；记录后才继续下放。':'平视凹液面最低处，每小格 1 mL。',k==='v1'?'记录 V₁ 并继续下放':'记录体积',recordX);
@@ -3109,6 +3176,7 @@ function showExtension(){
  }
  else if(k==='calc')set('计算'+n+'密度','取 ρ水 = 1.0 g/cm³，1 mL = 1 cm³。','核对计算',checkX);
  $('#task').textContent=title;$('#tip').textContent=help||'';$('#tip').hidden=!help;$('#xStatus').textContent=status;$('#xStatus').hidden=!status;
+ showMassFormula(reading&&!busy?'special:'+route+':'+k:'');
  buttons('xNext',action,fn);
  const phase=k==='calc'?3:rep?['v1','v2'].includes(k)?2:1:l.m!=null?2:1;
  $('#track').innerHTML=['调零','测质量','测体积','计算'].map((a,i)=>'<span class="'+(phase===i?'now':phase>i?'past':'')+'">'+a+'</span>').join('');
