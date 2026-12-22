@@ -150,6 +150,21 @@ main{height:calc(100dvh - 68px);grid-template-columns:minmax(0,1fr) clamp(328px,
 #guide .liquid-feedback,#guide .note,#labPanel #result,#guide .liquid-note,#guide fieldset{font-size:.96em;line-height:1.55}
 #guide fieldset{min-width:0;border:1px solid var(--line);border-radius:10px;margin:10px 0}
 #guide #readingBack,#backToLiquid,#liquidReadButtons{margin-top:10px}
+#fillLegend{display:flex;flex-wrap:wrap;gap:5px 12px;padding:6px 0;font-size:.91em}
+#fillLegend span::before{content:'';display:inline-block;width:15px;border-top:2px solid #086fae;vertical-align:middle;margin-right:5px}
+#fillLegend [data-mark="immersed"]::before{border-color:#d34a25}
+#fillLegend [data-mark="removed"]::before{border-top:2px dashed #59399c}
+#practicePicker{border:0;border-radius:18px;width:min(465px,94vw);max-height:88dvh;color:var(--ink);padding:15px 18px}
+#practicePicker::backdrop{background:#19344355}
+#practicePicker h2{margin:0 0 10px;font-size:1.25em}
+#practicePicker section{margin:0 0 8px}
+#practicePicker strong{font-size:.93em}
+.practice-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:4px}
+#practicePicker button{min-height:38px;padding:4px;font-size:.97em}
+#practicePicker button[aria-pressed=true]{background:var(--teal);color:white;border-color:var(--teal)}
+#practicePicker #practiceNote{font-size:.87em;margin:6px 0;color:#4a636e}
+#practicePicker #practiceNote:empty{display:none}
+#practicePicker details{margin-bottom:8px}
 #options{border:none;border-radius:20px;width:min(480px,94vw);max-height:92dvh;color:var(--ink);padding:24px}
 #options::backdrop{background:#0f263c60}
 #options h2{font-size:1.26em;margin:0 0 16px}
@@ -613,7 +628,7 @@ function weight(parent,value,x,y,z){
  return group;
 }
 values.forEach((v,i)=>weights.push(weight(pans[1],v,-25+(i%3)*24,54,-24+Math.floor(i/3)*24)));
-const chest=new THREE.Group();chest.position.set(300,0,0);scene.add(chest);box(chest,132,7,90,0,4,0,'wood');for(let z of [-42,42])box(chest,132,27,6,0,21,z,'wood');for(let x of [-63,63])box(chest,6,27,78,x,21,0,'wood');box(chest,120,4,76,0,31,0,'dark');let lid=new THREE.Group();lid.position.set(0,35,-43);lid.rotation.x=-.17;chest.add(lid);box(lid,132,83,6,0,40,0,'wood');box(lid,116,67,2,0,40,4,'gold');const storedWeights=values.map((value,index)=>{
+const chest=new THREE.Group();chest.position.set(300,0,0);scene.add(chest);box(chest,132,7,90,0,4,0,'wood');for(let z of [-42,42])box(chest,132,27,6,0,21,z,'wood');for(let x of [-63,63])box(chest,6,27,78,x,21,0,'wood');box(chest,120,4,76,0,31,0,'dark');let lid=new THREE.Group();lid.position.set(0,35,-43);lid.rotation.x=-.17;chest.add(lid);box(lid,132,83,6,0,40,0,'wood');const lidInsert=box(lid,116,67,2,0,40,4,'gold');const storedWeights=values.map((value,index)=>{
  const x=-42+(index%3)*42,z=index<3?-17:15;
  cyl(chest,5.7+Math.sqrt(value)*.7,.8,x,33.4,z,'black');
  return weight(chest,value,x,34,z);
@@ -799,10 +814,10 @@ const rockN=rockSides.length;
 const areaFactor=rockSides.reduce((a,r,i)=>a+r*rockSides[(i+1)%rockN],0)*Math.sin(2*Math.PI/rockN)*.5;
 const mlUnit=Math.PI*13*13*1.75;
 const clamp01=t=>Math.max(0,Math.min(1,t));
-function profileIntegral(y){
+function profileIntegral(y,profile=rockProfile){
  let sum=0;
- for(let i=1;i<rockProfile.length;i++){
-  const [a,r]=rockProfile[i-1],[b,s]=rockProfile[i],u=clamp01((y-a)/(b-a)),k=s-r;
+ for(let i=1;i<profile.length;i++){
+  const [a,r]=profile[i-1],[b,s]=profile[i],u=clamp01((y-a)/(b-a)),k=s-r;
   sum+=(b-a)*(r*r*u+r*k*u*u+k*k*u*u*u/3);
  }
  return sum;
@@ -1230,13 +1245,17 @@ function pickSaltMedium(m){
 for(const b of document.querySelectorAll('[data-salt-medium]'))b.onclick=()=>pickSaltMedium(b.dataset.saltMedium);
 function saltBusy(){return !!salt.motion;}
 function saltAnchor(p){return p==='pan'?onPanAnchor():saltBench.clone();}
+function saltCrystalRest(i){
+ const seed=(i*7%23)/22,col=(i%9)-4,row=(Math.floor(i/9)%5)-2;
+ return V(4*col,3.9+4.4*Math.floor(i/45)+seed*.8,3.5*row);
+}
 function renderSaltCrystals(progress=0,flight=false,placement=0,transferring=false){
  const boat=saltBoat;boat.updateMatrixWorld(true);
  for(let i=0;i<saltN;i++){
   const a=i*2.3999632,r=3.5+5.3*Math.sqrt((i%17)/16),seed=(i*7%23)/22;
   const delay=(i%21)*.018,t=clamp01((progress-delay)/.57);
-  const col=(i%9)-4,row=(Math.floor(i/9)%5)-2;
-  const src=boat.localToWorld(V(4.0*col,3.9+4.4*Math.floor(i/45)+seed*.8,3.5*row));
+  const row=(Math.floor(i/9)%5)-2;
+  const src=boat.localToWorld(saltCrystalRest(i));
   const bedY=13+(salt.apparentVol??saltCase.initial)*1.75;
  const exposed=i%7===0?1.1+(i%2)*.6:-4-(i%6)*4.8;
  const coverRadius=crystalScale*Math.sqrt(3)/2;
@@ -1249,7 +1268,7 @@ function renderSaltCrystals(progress=0,flight=false,placement=0,transferring=fal
     const lip=boat.localToWorld(V(-23,1.3,-1.1*row));
     grainObj.position.copy(t<.30?src.clone().lerp(lip,t/.30):lip.lerp(dst,((t-.30)/.70)**1.6));
   }else if(placement>0&&!flight){
-   const pad=saltFilters[0].localToWorld(V(4.0*col,3.9+4.4*Math.floor(i/45)+seed*.8,3.5*row));
+   const pad=saltFilters[0].localToWorld(saltCrystalRest(i));
    const offset=transferring?.11*(i%13)/12:0;
    const u=transferring?clamp01((placement-offset)/(1-offset)):placement;
    grainObj.position.copy(src).lerp(pad,u);
@@ -1414,10 +1433,10 @@ const mineralSizeDesign={
  agate:{s:[3,21],m:[5,26],l:[9,35]}
 };
 let activeSize='m',sampleEnvelope=null;
-function makeCase(){
- const m=cutSpecs[activePreset]??cutSpecs.stone,z=cutSizes[activeSize];
- const [ml,h]=mineralSizeDesign[activePreset]?.[activeSize]??[z.ml,z.h];
- return {mass:Math.round(m.density*ml*10)/10,ml,h,start:28,wet:activePreset==='wax'?Math.max(.1,z.wet-.2):z.wet,material:activePreset==='salt'?'stone':activePreset};
+function makeCase(preset=activePreset,size=activeSize){
+ const m=cutSpecs[preset]??cutSpecs.stone,z=cutSizes[size];
+ const [ml,h]=mineralSizeDesign[preset]?.[size]??[z.ml,z.h];
+ return {mass:Math.round(m.density*ml*10)/10,ml,h,start:28,wet:preset==='wax'?Math.max(.1,z.wet-.2):z.wet,material:preset==='salt'?'stone':preset};
 }
 const texCache=new Map();
 const rand2=(x,y)=>{const v=Math.sin(x*127.1+y*311.7+19.11)*43758.5453; return v-Math.floor(v);};
@@ -1466,11 +1485,11 @@ function tileTex(kind){
  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;
  t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());texCache.set(kind,t);return t;
 }
-function buildSample(s){
- const m=cutSpecs[s.material];rockProfile=m.profiles;
+function buildSample(s,display=rockMesh){
+ const m=cutSpecs[s.material],profile=m.profiles;
  const sides=m.rad,n=sides.length,area=sides.reduce((acc,v,i)=>acc+v*sides[(i+1)%n],0)*Math.sin(2*Math.PI/n)*.5;
- const maxI=profileIntegral(1),radius=Math.sqrt(s.ml*mlUnit/(area*s.h*.5*maxI));
- const rings=rockProfile.map(([y,r])=>sides.map((a,i)=>{
+ const maxI=profileIntegral(1,profile),radius=Math.sqrt(s.ml*mlUnit/(area*s.h*.5*maxI));
+ const rings=profile.map(([y,r])=>sides.map((a,i)=>{
   const theta=2*Math.PI*i/n,h=y*s.h*.5,shear=s.material==='stone'?.083:s.material==='marble'?-.052:0;
   return {theta,x:Math.cos(theta)*a*r*radius+shear*h,y:h,z:Math.sin(theta)*a*r*radius+.45*shear*h};
  }));
@@ -1485,7 +1504,10 @@ function buildSample(s){
    for(let i=0;i<n;i++){const k=(i+1)%n;vert({x:0,y:rings[j][i].y,z:0},.5);vert(rings[j][sign>0?i:k],i/n);vert(rings[j][sign>0?k:i],(i+1)/n);}
  }
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(ps,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.computeVertexNormals();
- rockMesh.geometry.dispose();rockMesh.geometry=g;rockMat.color.setHex(0xffffff);rockMat.map=tileTex(s.material);rockMat.roughness=m.rough;rockMat.needsUpdate=true;
+ display.geometry.dispose();display.geometry=g;
+ const material=display.material;material.color.setHex(0xffffff);material.map=tileTex(s.material);material.roughness=m.rough;material.needsUpdate=true;
+ if(display!==rockMesh)return;
+ rockProfile=profile;
  const radial=Math.max(...rings.flat().map(q=>Math.hypot(q.x,q.z)));
  sampleEnvelope={radius:radial,diameter:2*radial,height:s.h};
  while(drops.children.length){const o=drops.children[0];drops.remove(o);o.geometry.dispose();}
@@ -1689,6 +1711,79 @@ $('#graphMaterial').onchange=()=>{graphActiveKey='';$('#graphHover').textContent
 $('#graphReveal').onchange=$('#graphLine').onchange=renderDensityGraph;
 $('#graphUndo').onclick=()=>{const q=pointUndo.pop();if(!q)return;q.before?drawnPoints.set(q.key,q.before):drawnPoints.delete(q.key);graphActiveKey=q.key;renderDensityGraph();};
 $('#graphClear').onclick=()=>{for(const d of displayedDensityPoints())drawnPoints.delete(d.key);pointUndo.length=0;graphActiveKey='';renderDensityGraph();};
+
+// Independent weighing-only samples: reuse the density models without
+// changing their placements, records, or liquid/salt workflows.
+const practiceIs=()=>mode==='solid';
+const practiceRoot=new THREE.Group();practiceRoot.position.y=54.12;pans[0].add(practiceRoot);
+const practiceRock=mesh(new THREE.BufferGeometry(),rockMat.clone(),practiceRoot);
+const practiceCup=makeLabCup(small.rad,small.h,-1,V(0,0,0));
+practiceRoot.add(practiceCup.group);practiceCup.water.material=waterMat.clone();
+const practicePowder=new THREE.InstancedMesh(crystalGeo,grainMat,saltN);
+practicePowder.frustumCulled=false;practiceRoot.add(practicePowder);
+const practiceSand=mesh(new THREE.SphereGeometry(1,36,18,0,2*Math.PI,0,Math.PI/2),bedMat,practiceRoot,0,.55,0);
+practiceSand.scale.set(26,4.2,20);
+const practiceGrain=new THREE.Object3D();
+for(let i=0;i<saltN;i++){
+ const a=i*2.3999632,seed=(i*7%23)/22;
+ practiceGrain.position.copy(saltCrystalRest(i));
+ practiceGrain.rotation.set(seed*.9,a,seed*.65);practiceGrain.scale.setScalar(crystalScale);
+ practiceGrain.updateMatrix();practicePowder.setMatrixAt(i,practiceGrain.matrix);
+}
+practicePowder.instanceMatrix.needsUpdate=true;
+const practiceSizes={s:'小号',m:'中号',l:'大号'};
+const practiceData=[
+ ['固体',['stone','marble','agate']],['泡沫',['wax']],
+ ['液体',['liquid0','liquid1','liquid2','cup']],
+ ['粉末与颗粒',['salt','sand']]
+];
+const practiceLabels={liquid0:'装液小烧杯 A',liquid1:'装液小烧杯 B',liquid2:'装液小烧杯 C',cup:'空小烧杯',salt:'粗盐',sand:'细沙',block:'自由调质量的配重块'};
+const practiceLabel=k=>cutSpecs[k]?.label??practiceLabels[k];
+let practiceSample=null,practiceDraft='stone',practiceDraftSize='m';
+const practiceName=()=>practiceSample?(practiceLabel(practiceSample.kind)+(cutSpecs[practiceSample.kind]?' · '+practiceSizes[practiceSample.size]:'')):'';
+const practicePaper=()=>practiceIs()&&!!practiceSample&&['salt','sand'].includes(practiceSample.kind)&&state.mass>0;
+const practiceHeight=()=>practiceRock.visible&&practiceSample?.height?practiceSample.height:practiceCup.group.visible?small.h:practicePaper()?9:18;
+function syncPracticeModels(){
+ const k=practiceSample?.kind,live=practiceIs()&&state.mass>0&&!!k;
+ object.visible=live&&k==='block';
+ practiceRoot.visible=live&&k!=='block';
+ practiceRock.visible=live&&!!cutSpecs[k];
+ practiceCup.group.visible=live&&(k==='cup'||!!k?.startsWith('liquid'));
+ practicePowder.visible=live&&k==='salt';
+ practiceSand.visible=live&&k==='sand';
+}
+function setPracticeSample(kind,size){
+ if(!practiceIs()||preparing||transfer||!practiceLabel(kind))return;
+ if(cutSpecs[kind]&&!practiceSizes[size])return;
+ closeApparatusMenus();clearScale();
+ let mass,height;
+ if(cutSpecs[kind]){
+  const sample=makeCase(kind,size);buildSample(sample,practiceRock);
+  practiceRock.position.y=sample.h/2;height=sample.h;mass=sample.mass;
+ }else if(kind==='cup'||kind.startsWith('liquid')){
+  const sample=liquidSamples[kind==='cup'?1:Number(kind.at(-1))];
+  const amount=kind==='cup'?0:sample.to+sample.film;
+  mass=clean(sample.tare+amount*sample.rho);
+  level(practiceCup.water,practiceCup.rad-2.38,3.2,.72*amount);
+ }else if(kind==='salt')mass=saltCase.mass;
+ else if(kind==='sand')mass=19.2; // illustrative charge of fine sand
+ else mass=clean(30+Math.random()*160);
+ practiceSample={kind,size,mass,height};
+ $('#mass').value=mass;
+ view('all');sync();
+}
+function openPracticePicker(){
+ if(!practiceIs()||preparing||transfer)return;
+ closeApparatusMenus();
+ practiceDraft=practiceSample?.kind??'stone';practiceDraftSize=practiceSample?.size??'m';
+ updatePracticePicker();$('#practicePicker').showModal();
+}
+function updatePracticePicker(){
+ for(const button of document.querySelectorAll('[data-practice-kind]'))button.setAttribute('aria-pressed',String(button.dataset.practiceKind===practiceDraft));
+ for(const button of document.querySelectorAll('[data-practice-size]'))button.setAttribute('aria-pressed',String(button.dataset.practiceSize===practiceDraftSize));
+ $('#practiceSizes').hidden=!cutSpecs[practiceDraft];
+ $('#practiceNote').textContent=practiceDraft==='salt'||practiceDraft==='sand'?'两盘各垫一张等质量滤纸，读出的质量不含纸。':practiceDraft.startsWith('liquid')?'称量的是小烧杯和液体的总质量。':practiceDraft==='block'?'可在「更多操作」里调节配重块的质量。':'';
+}
 
 function settingsMode(next){
  if(mode===next||motion||rockBusy()||transfer||xBusy())return;mode=next;
@@ -1907,7 +2002,7 @@ function practiceScenario(kind='random',rng=Math.random){
  return {type,left,right,bias,rider:value,delta:bias-value};
 }
 function visualTilt(delta,prep){const bound=isX()&&stand.visible&&!prep?3.1:7;return Math.max(-bound,Math.min(bound,delta*(prep?3.2:.35)))*Math.PI/180;}
-function generatePreparation(kind){resetExtension();
+function generatePreparation(kind){practiceSample=null;resetExtension();
  for(const id of ['volumeAnswer','liquidMassAnswer','densityAnswer'])$('#'+id).value='';
  $('#extras').open=false;
  if(transfer){scene.remove(transfer.ghost);transfer=null;transferTongs.visible=false}
@@ -1949,8 +2044,8 @@ function sync(){invalidateFrame=true;state.mass=+$('#mass').value;state.rider=+$
  const inTransit=transfer?.i===i&&!transfer.placed&&transfer.ghost.visible;
  panWeight.visible=active[i]&&!inTransit;
  storedWeights[i].visible=!active[i]&&!inTransit;
- });object.visible=!liquidIs()&&!rockIs()&&state.mass>0;small.group.visible=large.group.visible=liquidIs();waterMat.opacity=rockIs()?.33:.57;cylinderModel.visible=liquidIs()||rockIs();solidRock.visible=rockIs()&&!saltIs();grains.visible=saltIs();saltBoat.visible=saltIs()&&salt.place!=='pan';sandBed.visible=sandCompare();saltFilters[0].visible=saltIs();saltFilters[1].visible=saltIs()&&saltPaperMode==='both';[...$('#weights').children].forEach((b,i)=>b.classList.toggle('active',active[i]));rider.position.x=-115+46*state.rider;if(isX())syncExtension();updatePreparation();return d}
-values.forEach((v,i)=>{let b=document.createElement('button');b.textContent=v+'g';b.onclick=()=>takeWeight(i);$('#weights').append(b)});for(let id of ['mass','rider'])$('#'+id).oninput=sync;$('#mass').oninput=()=>{if(+$('#mass').value===0)$('#mass').value=.2;newMeasurement();sync()};$('#rider').oninput=()=>setRider(Math.round(+$('#rider').value*10)/10,sidebarRiderDrag,true);
+ });syncPracticeModels();small.group.visible=large.group.visible=liquidIs();waterMat.opacity=rockIs()?.33:.57;cylinderModel.visible=liquidIs()||rockIs();solidRock.visible=rockIs()&&!saltIs();grains.visible=saltIs();saltBoat.visible=saltIs()&&salt.place!=='pan';sandBed.visible=sandCompare();saltFilters[0].visible=saltIs()||practicePaper();saltFilters[1].visible=saltIs()&&saltPaperMode==='both'||practicePaper();[...$('#weights').children].forEach((b,i)=>b.classList.toggle('active',active[i]));rider.position.x=-115+46*state.rider;if(isX())syncExtension();updatePreparation();return d}
+values.forEach((v,i)=>{let b=document.createElement('button');b.textContent=v+'g';b.onclick=()=>takeWeight(i);$('#weights').append(b)});for(let id of ['mass','rider'])$('#'+id).oninput=sync;$('#mass').oninput=()=>{if(!practiceIs()||practiceSample?.kind!=='block')return;if(+$('#mass').value===0)$('#mass').value=.2;newMeasurement();sync()};$('#rider').oninput=()=>setRider(Math.round(+$('#rider').value*10)/10,sidebarRiderDrag,true);
 $('#rider').addEventListener('keydown',e=>{
  const n={ArrowLeft:-1,ArrowDown:-1,ArrowRight:1,ArrowUp:1,PageDown:-5,PageUp:5};
  if(e.key in n){e.preventDefault();setRider(state.rider+n[e.key]*.2,true,true);}
@@ -1975,7 +2070,7 @@ function setRider(v,cue=false,userAdjustment=false){if(isX()&&!preparing&&!canUs
  }
  $('#rider').value=after;sync();
 }
-$('#minus').onclick=()=>setRider(Math.round(state.rider*10-1)/10,true,true);$('#plus').onclick=()=>setRider(Math.round(state.rider*10+1)/10,true,true);$('#rzero').onclick=()=>setRider(0,false,true);$('#reset').onclick=()=>generatePreparation('both');$('#example').onclick=()=>{if(liquidIs())return;newMeasurement();active.fill(false);$('#mass').value=(30+Math.random()*160).toFixed(1);$('#rider').value=0;sync()};
+$('#minus').onclick=()=>setRider(Math.round(state.rider*10-1)/10,true,true);$('#plus').onclick=()=>setRider(Math.round(state.rider*10+1)/10,true,true);$('#rzero').onclick=()=>setRider(0,false,true);$('#reset').onclick=()=>generatePreparation('both');$('#example').onclick=openPracticePicker;
 function tickMassReadings(lock){
  const r=lock.rider,ticks=r*5,low=Math.floor(ticks+1e-8),high=Math.min(25,low+1);
  // The scale uses 0.2 g divisions; either neighbouring mark is valid when
@@ -2070,6 +2165,12 @@ function riderAtPointer(){
  beam.worldToLocal(dragPoint);return (dragPoint.x+115)/46;
 }
 function pickLab(){if(isX())return pickSpecial();
+ if(practiceIs()){
+  if(preparing||transfer||!state.mass)return '';
+  const model=practiceSample?.kind==='block'?object:practiceRoot;
+  const parts=model.children.filter(n=>n.visible);
+  return ray.intersectObjects(parts,true).length?'practiceSample':'';
+ }
  if(rockIs()){
   if(preparing||rockBusy()||transfer||lockedReading)return '';
   if(saltIs()){if(!salt.sent&&(ray.intersectObject(salt.place==='pan'?saltFilters[0]:saltBoat,true).length||ray.intersectObject(grains,false).length))return 'salt';return ray.intersectObject(cylinderModel,true).length?'saltCylinder':'';}
@@ -2161,7 +2262,7 @@ function endPointer(e,allowTap){
  if(d.index>=0){pick(e);if(pickWeight()===d.index)takeWeight(d.index);return;}
  if(!d.lab){closeApparatusMenus();return;}
  if(d.lab){pick(e);if(pickLab()!==d.lab)return;
-   if(d.lab.startsWith('x:'))specialClick(d.lab.slice(2));else if(d.lab==='salt')saltToggle();else if(d.lab==='saltCylinder')saltRead();else if(d.lab.startsWith('rockRod'))toggleRodMenu(d.lab.includes('-')?d.lab.split('-')[1]:null);else if(d.lab==='rock'){rockMenuToggle();}else if(d.lab==='rockCylinder')openRockReading();else if(d.lab==='small')cupMenu();else if(d.lab==='large')startPour('fill');else if(liquid.kind==='loaded')startPour('pour');else openAnalysis();
+   if(d.lab==='practiceSample')openPracticePicker();else if(d.lab.startsWith('x:'))specialClick(d.lab.slice(2));else if(d.lab==='salt')saltToggle();else if(d.lab==='saltCylinder')saltRead();else if(d.lab.startsWith('rockRod'))toggleRodMenu(d.lab.includes('-')?d.lab.split('-')[1]:null);else if(d.lab==='rock'){rockMenuToggle();}else if(d.lab==='rockCylinder')openRockReading();else if(d.lab==='small')cupMenu();else if(d.lab==='large')startPour('fill');else if(liquid.kind==='loaded')startPour('pour');else openAnalysis();
  }
 }
 canvas.onpointerup=e=>endPointer(e,true);
@@ -2197,8 +2298,21 @@ place('volControls','rockScaleBox','saltScaleBox');place('calculations','rockCal
 place('extraList','mass','saltBrineWhy');
 $('#rockScaleHalfHint').textContent='每小格 1 mL，平视凹液面最低处。';
 $('#reading').inputMode='decimal';
-$('#spec').onclick=()=>{closeApparatusMenus();$('#options').showModal()};
+$('#spec').onclick=()=>{if(practiceIs()){openPracticePicker();return;}closeApparatusMenus();$('#options').showModal()};
 $('#applySpec').onclick=()=>$('#options').close();
+panel.insertAdjacentHTML('beforeend',`
+ <dialog id="practicePicker" aria-labelledby="practiceTitle">
+  <h2 id="practiceTitle">选择待测物</h2>
+  ${practiceData.map(([name,kinds])=>`<section><strong>${name}</strong><div class="practice-grid">${kinds.map(k=>`<button type="button" data-practice-kind="${k}">${practiceLabel(k)}</button>`).join('')}</div></section>`).join('')}
+  <details><summary>更多</summary><button type="button" data-practice-kind="block">${practiceLabel('block')}</button></details>
+  <section id="practiceSizes"><strong>样品大小</strong><div class="practice-grid">${Object.entries(practiceSizes).map(([k,n])=>`<button type="button" data-practice-size="${k}">${n}</button>`).join('')}</div></section>
+  <p id="practiceNote" aria-live="polite"></p>
+  <div class="lab-row"><button type="button" id="practiceCancel">取消</button><button type="button" class="lab-primary" id="practiceApply">放上左盘</button></div>
+ </dialog>`);
+for(const button of document.querySelectorAll('[data-practice-kind]'))button.onclick=()=>{practiceDraft=button.dataset.practiceKind;updatePracticePicker()};
+for(const button of document.querySelectorAll('[data-practice-size]'))button.onclick=()=>{practiceDraftSize=button.dataset.practiceSize;updatePracticePicker()};
+$('#practiceCancel').onclick=()=>$('#practicePicker').close();
+$('#practiceApply').onclick=()=>{setPracticeSample(practiceDraft,practiceDraftSize);$('#practicePicker').close()};
 $('#options').onclick=e=>{if(e.target===$('#options')&&e.clientX<e.target.getBoundingClientRect().left)e.target.close()};
 $('#modeDensitySolid').onclick=()=>settingsMode('densitySolid');
 $('#restart').onclick=()=>{if(!motion&&!rockBusy()&&!transfer&&!xBusy()){generatePreparation('both');view('all')}};
@@ -2241,8 +2355,8 @@ function drawGuide(){
  const vol=rock&&!busy&&!preparing&&!lockedReading&&(saltMode?salt.read&&!calcSalt: r.read&&!calcRock&&p!=='float');
  const rec=li?recorded():rock?$('#'+(saltMode?'saltRecords':'rockRecords')).innerHTML:'';
  for(const el of document.querySelectorAll('header button,#spec'))el.disabled=busy;
- $('#spec').hidden=!rock||!!lockedReading;
- $('#spec span').textContent=saltMode?'粗盐 · '+(sandCompare()?'细沙':'饱和盐水')+' · '+(saltPaperMode==='both'?'双盘垫纸':'左盘垫纸'):rock?sampleName()+' · '+graphSizeName[activeSize]+'号'+(foam?' · '+(thinFoamMethod()?'细压杆':'粗压杆'):''):'';
+ $('#spec').hidden=!(rock||practice&&!preparing&&state.mass>0)||!!lockedReading;
+ $('#spec span').textContent=practice?practiceName():saltMode?'粗盐 · '+(sandCompare()?'细沙':'饱和盐水')+' · '+(saltPaperMode==='both'?'双盘垫纸':'左盘垫纸'):rock?sampleName()+' · '+graphSizeName[activeSize]+'号'+(foam?' · '+(thinFoamMethod()?'细压杆':'粗压杆'):''):'';
  $('#sizes').hidden=!mineral;$('#saltPick').hidden=!saltMode;$('#rodPick').hidden=!foam;
  for(const b of document.querySelectorAll('[data-rod]')){b.setAttribute('aria-pressed',String(rodType===b.dataset.rod));b.disabled=busy||!!lockedReading;}
  $('#configNote').textContent=saltMode?(salt.place==='pan'?'请先把粗盐移回桌面，再更换介质或滤纸。':salt.sent?'更换介质会重新开始测量。':$('#saltFilterNote').textContent):foam?(thinFoamMethod()?'细杆排开的水很少，实验中忽略。':'用同一根粗杆，分别测量只放压杆和压沉泡沫时的液面。'):'换材料会重新调零。更换大小可保留调平状态。';
@@ -2255,7 +2369,7 @@ function drawGuide(){
  $('#calculations').hidden=busy||preparing||!!lockedReading||weighing;
  $('#go').hidden=$('#alt').hidden=true;$('#go').disabled=false;
  $('#extraList').querySelectorAll('.opt').forEach(b=>b.remove());
- $('#mass').hidden=!practice||!weighing;$('#saltBrineWhy').hidden=!saltMode||sandCompare();
+ $('#mass').hidden=!practice||!weighing||practiceSample?.kind!=='block';$('#saltBrineWhy').hidden=!saltMode||sandCompare();
  let step=0,title='',tip='',key='';
  const go=(name,fn)=>buttons('go',name,fn),alt=(name,fn)=>buttons('alt',name,fn);
  function task(n,t,help=''){step=n;title=t;tip=help}
@@ -2276,7 +2390,7 @@ function drawGuide(){
   }else task(0,'指针正在回中','稳定后自动进入称量。');
  }else if(lockedReading){
   task(1,'读出质量','砝码总质量加上游码左边缘所对的示值。');
-  if(practice&&revealed)go('换一个待测物',change);
+  if(practice&&revealed)go('更换待测物',change);
  }else if(busy&&!transfer){
   const desc=motion?({lift:'取下小烧杯',seat:'放上小烧杯',fill:'向小烧杯加液',pour:'倒入量筒'})[motion.kind]:saltMode?({place:'移动粗盐',pour:'倒入粗盐',tap:'振实细沙'})[salt.motion?.kind]:probeMotion?(probeMotion.next?'放入压杆':'取出压杆'):({bench:'移回桌面',deep:'放入量筒',press:'压沉泡沫',float:'观察漂浮',pan:'放上左盘'})[r.motion?.to];
   task(motion?(['pour'].includes(motion.kind)?2:1):saltMode?(salt.motion?.kind==='place'?1:2):r.motion?.to==='pan'?1:2,desc+'…',pressGuide?$('#pressGuideBanner').textContent:'操作完成后自动进入下一步。');
@@ -2285,11 +2399,11 @@ function drawGuide(){
   task(1,transfer?'镊子正在移动…':$('#status').textContent,transfer?'放稳后可继续取放砝码。':ready?'指针接近中央，可以读数。':gap>0?(state.mass-weightsMass()<=5?'向右移动游码，微调至平衡。':'点选砝码，先大后小。再点一次可取回。'):(state.mass<weightsMass()?'取回较大的砝码，换小砝码或用游码。':'向左移动游码，微调至平衡。'));
   if(ready||practice){go('开始读数',massView);$('#go').disabled=!!transfer||!ready}
   if(!transfer){
-   if(practice)extra('换待测物',change);else extra('取下并重新称量',remove);
+   if(practice&&practiceSample?.kind==='block')extra('换待测物',change);else extra('取下并重新称量',remove);
    if(weightsMass()||state.rider)extra('收回砝码和游码',()=>{clearScale();sync()});
   }
  }else if(practice){
-  task(1,'放置待测物','物体放左盘，砝码放右盘。');go('放到左盘',change);
+  task(1,'选择待测物','可选固体、泡沫、液体或粉末。');go('选择待测物',change);
  }else if(calcLiquid){
   task(3,'计算液体密度','平视凹液面的最低处，每格 1 mL。');
  }else if(weighed&&!pendingVolume){
@@ -2431,7 +2545,43 @@ const xHome=V(-114,0,145),cupHome=V(-219,0,151);
 const cupA=makeLabCup(19,69,-1,cupHome),cupB=makeLabCup(19,69,-1,V(105,0,150));
 const depthX=mlUnit/(Math.PI*16.62**2),baseWater=42,tareX=24,initialX=45;
 for(const c of [cupA,cupB])for(const m of c.group.children)if(m.material?.map)m.visible=false;
-const lineX=mesh(new THREE.TorusGeometry(19.15,.43,8,96),new THREE.MeshBasicMaterial({color:0xd53421}),cupA.group);lineX.rotation.x=Math.PI/2;
+const wetCarryMl=1; // illustrative retained film/droplets, not a property of the specimen
+function cupMark(radius,width,color,dashed=false){
+ const ring=new THREE.Group();cupA.group.add(ring);ring.visible=false;
+ const m=new THREE.MeshBasicMaterial({color,depthWrite:false});
+ for(const i of Array.from({length:dashed?28:1},(_,i)=>i)){
+  const arc=dashed?2*Math.PI/28*.57:2*Math.PI;
+  const o=mesh(new THREE.TorusGeometry(radius,width,8,dashed?5:96,arc),m,ring);
+  o.rotation.set(Math.PI/2,0,i*2*Math.PI/28);o.castShadow=false;o.receiveShadow=false;o.renderOrder=dashed?11:9;
+ }
+ return ring;
+}
+const fillMarks={
+ initial:cupMark(19.17,.44,0x086fae),
+ immersed:cupMark(19.17,.44,0xd34a25),
+ removed:cupMark(19.42,.46,0x59399c,true)
+};
+function markFill(kind,step){
+ const x=labX,mark=fillMarks[kind];x.marks[kind]=cupA.amount;
+ mark.position.y=zX(x.marks[kind]);mark.visible=true;
+ xStep(step);
+}
+function fillPhase(elapsed){
+ if(elapsed<1550)return 'restore';
+ if(elapsed<2650)return 'pause';
+ return 'raise';
+}
+function refillAmount(x,elapsed){
+ const low=x.marks.removed,mid=x.marks.initial,high=x.marks.immersed;
+ const phase=fillPhase(elapsed);
+ if(phase==='restore')return low+(mid-low)*ease(clamp01((elapsed-180)/1370));
+ if(phase==='pause')return mid;
+ return mid+(high-mid)*ease(clamp01((elapsed-2650)/4800));
+}
+function refillCaption(x,phase){
+ return phase==='restore'?(x.loss?'缓慢补到初始蓝线':'取出后水面与初始蓝线重合'):
+  phase==='pause'?'到达初始蓝线，停一下':'继续缓慢补到浸没橙线';
+}
 const stand=new THREE.Group();scene.add(stand);
 box(stand,74,6,70,-227,1,-62,'blue');cyl(stand,3.5,374,-227,191,-54,'steel');
 bar(stand,[-227,358,-54],[-128,358,-8],4,4,'steel');cyl(stand,7,13,-227,358,-54,'gold');cyl(stand,4,9,-128,358,-8,'dark');
@@ -2441,7 +2591,10 @@ mesh(lathe([[.6,0],[1.2,0],[1.9,12],[4.5,19],[4.5,69],[3,72],[2.5,80],[1.7,80]])
 const bulb=mesh(new THREE.SphereGeometry(7.3,24,16),new THREE.MeshStandardMaterial({color:0x155c73}),pip,0,91,0);bulb.scale.y=2.15;
 const pipWater=cyl(pip,3.7,1,0,20,0,new THREE.MeshStandardMaterial({color:0x32a4ce}));
 const flowX=mesh(new THREE.CylinderGeometry(.71,.93,1,10),new THREE.MeshBasicMaterial({color:0x40afd6}),scene);
-const extensionParts=[cupA.group,cupB.group,stand,pip,flowX];
+const dripBack=new THREE.Group();scene.add(dripBack);dripBack.visible=false;
+const dripShape=new THREE.SphereGeometry(1.25,10,8),dripLook=new THREE.MeshBasicMaterial({color:0x1aa9c5});
+for(let i=0;i<3;i++){const d=mesh(dripShape,dripLook,dripBack);d.scale.y=1.5;d.castShadow=false;}
+const extensionParts=[cupA.group,cupB.group,stand,pip,flowX,dripBack];
 const zX=(n)=>3.2+n*depthX;
 function fillX(c,v){
  if(c.amount!==undefined&&Math.abs(c.amount-v)<.00001)return;c.amount=v;level(c.water,16.62,3.2,v*depthX);
@@ -2451,10 +2604,10 @@ function tubeX(v){
 }
 function resetExtension(){
  for(const o of extensionParts)o.visible=false;
- chest.visible=true;lineX.visible=false;
+ chest.visible=true;for(const mark of Object.values(fillMarks))mark.visible=false;
  if(!isX()){labX=null;return}
  const s=mineralX==='stone'?{material:'stone',mass:27,h:36,ml:10}:{material:'marble',mass:22,h:33,ml:8};
- labX={kind:route,step:'start',s,log:{},stone:'bench',cup:'bench',volume:null,moved:0,inTube:false,move:null,water:baseWater};
+ labX={kind:route,step:'start',s,log:{},stone:'bench',cup:'bench',volume:null,moved:0,inTube:false,move:null,water:baseWater,marks:{},loss:0,refillPhase:null};
  makeRock(s);drops.visible=false;solidRock.position.copy(xHome).y=s.h/2;
  cupA.group.position.copy(cupHome);cupA.group.rotation.set(0,0,0);
  fillX(cupA,noBox()?0:baseWater);fillX(cupB,0);
@@ -2535,16 +2688,31 @@ function animateExtension(now){
  }else if(a==='drop'){
   transferDrops(q,t);
  }else if(a==='refill'){
-  const add=s.ml*ease((t-.06)/.86);
-  x.water=baseWater+add;fillX(cupA,x.water);
-  pip.visible=true;pip.position.copy(c).add(V(14,81,0));pipWater.visible=true;pipWater.scale.y=43*(1-add/s.ml)+.1;pipWater.position.y=18+pipWater.scale.y/2;
-  flowX.visible=t>.06&&t<.92;const height=81-zX(x.water);
+  const ms=now-q.start,phase=fillPhase(ms),prev=x.refillPhase;
+  x.refillPhase=phase;x.water=refillAmount(x,ms);fillX(cupA,x.water);
+  if(phase!==prev)$('#xStatus').textContent=refillCaption(x,phase);
+  const progress=clamp01((x.water-x.marks.removed)/(x.marks.immersed-x.marks.removed));
+  pip.visible=true;pip.position.copy(c).add(V(14,81,0));pipWater.visible=true;pipWater.scale.y=43*(1-progress)+.1;pipWater.position.y=18+pipWater.scale.y/2;
+  flowX.visible=(phase==='restore'&&x.loss>0&&ms>180)||(phase==='raise'&&ms<7450);
+  const height=81-zX(x.water);
   flowX.position.copy(pip.position).y-=height/2;flowX.scale.y=height;
  }else if(a==='out'){
   const top=c.clone().add(V(0,110,0));
-  const p=t<.62?q.from.clone().lerp(top,ease(t/.62)):xPath(top,bench,(t-.62)/.38,120);
+  const drain=q.amount===0,upEnd=drain?.39:.62,leave=drain?.69:.62;
+  const p=t<upEnd?q.from.clone().lerp(top,ease(t/upEnd)):t<leave?top:xPath(top,bench,(t-leave)/(1-leave),120);
+  dripBack.visible=drain&&t>=upEnd&&t<leave;
+  if(dripBack.visible){
+   const surface=c.y+zX(baseWater),bottom=p.y-h;
+   dripBack.children.forEach((d,i)=>{
+    const f=clamp01((t-upEnd-i*.036)/.17);
+    d.visible=f>0&&f<1;d.position.set(c.x+(i-1)*3,bottom-(bottom-surface)*f*f,c.z+i*2-2);
+   });
+  }
   solidRock.position.copy(p);setStringX(p.y+h+80);
-  fillX(cupA,baseWater+cupDisplaced(p.y-c.y,s));
+  const carried=q.amount*ease(clamp01((t-.36)/.29));
+  const leftWater=baseWater-carried;
+  drops.visible=q.amount>0&&t>.43;
+  fillX(cupA,leftWater+cupDisplaced(p.y-c.y,s,leftWater));
  }else if(['dip','suspend','tube'].includes(a)){
   const tube=a==='tube',susp=a==='suspend',origin=tube?cylinderBench:susp?V(-128,176,-8):cupHome;
   const high=origin.clone().add(V(0,tube?146:109,0));
@@ -2570,26 +2738,27 @@ function animateExtension(now){
   }
  }
  if(t<1)return;
- x.move=null;pip.visible=flowX.visible=false;
+ x.move=null;pip.visible=flowX.visible=dripBack.visible=false;
  if(a==='weigh'){x.stone='pan';loadX(s.mass);xStep('mass')}
  if(a==='pair'){x.stone='pair';loadX(s.mass);xStep('balance')}
  if(a==='home'){x.stone='bench';xStep('cupReady')}
  if(a==='cupOn'){x.cup='pan';loadX(tareX+x.water);xStep(x.log.a==null?'load1':'load2')}
- if(a==='cupOff'){x.cup='bench';xStep('dipReady','cupX')}
+ if(a==='cupOff'){x.cup='bench';xStep('markInitial','cupX')}
  if(a==='drop'){x.moved=q.before+q.amount;tubeX(initialX-x.moved);fillX(cupB,x.moved);xStep('balance')}
  if(a==='dip'){x.stone='cup';fillX(cupA,baseWater+s.ml);xStep('mark')}
- if(a==='out'){stringModel.visible=false;x.stone='bench';fillX(cupA,baseWater);xStep('addReady')}
- if(a==='refill'){x.water=baseWater+s.ml;fillX(cupA,x.water);xStep('weighAgain')}
+ if(a==='out'){stringModel.visible=false;x.stone='bench';x.loss=q.amount;x.water=baseWater-x.loss;fillX(cupA,x.water);xStep('markRemoved')}
+ if(a==='refill'){x.water=x.marks.immersed;fillX(cupA,x.water);x.refillPhase=null;xStep('weighAgain')}
  if(a==='suspend'){x.stone='suspended';setStringX(358);loadX(tareX+baseWater+s.ml);fillX(cupA,baseWater+s.ml);xStep('load2','all')}
  if(a==='tube'){x.inTube=true;x.stone='tube';tubeX(x.log.v1+s.ml);xStep('v2','rockMeasure')}
 }
-function cupDisplaced(y,s){
- let v=0;for(let i=0;i<15;i++)v=s.ml*profileIntegral((zX(baseWater+v)-y)/(s.h*.5))/profileTotal();return v;
+function cupDisplaced(y,s,water=baseWater){
+ let v=0;for(let i=0;i<15;i++)v=s.ml*profileIntegral((zX(water+v)-y)/(s.h*.5))/profileTotal();return v;
 }
 $('#guide').insertAdjacentHTML('afterbegin','<button hidden id="xSelect"></button>');
 $('#scaleControls').insertAdjacentHTML('afterend',`
 <section id="xPanel" hidden>
 <div id="xStatus"></div>
+<div id="fillLegend" hidden aria-label="水位线图例"><span data-mark="initial">初始</span><span data-mark="immersed">浸没时</span><span data-mark="removed">取出后</span></div>
 <div id="xDrops" class="lab-row lab-three"><button id="xBig">加一管</button><button id="xSmall">少量加</button><button id="xBack">吸回</button></div>
 <div id="xEntry"><label for="xRead" id="xLabel"></label><input type="number" min="0" step="any" id="xRead"></div>
 <ul id="xLog" class="liquid-records"></ul>
@@ -2634,7 +2803,7 @@ function checkX(){
  if(noBox()&&Math.abs(+$('#xM').value-mass)>.01)return xError('配平转移了多少水？用初始读数减去剩余读数，再乘水的密度。');
  if(Math.abs(+$('#xV').value-volume)>.01)return xError(noBox()?'石块的体积等于浸没后与浸没前两次读数之差。':'用两次称量的示数之差除以水的密度。');
  if(Math.abs(+$('#xR').value-mass/volume)>.0051)return xError('用石块质量除以石块体积，保留两位小数。');
- const note=noBox()?'移出的水与石块等质量，石块浸没后排开的水与它等体积。':route==='fill'?'补入的水刚好占据石块原来的体积。':'石块对水的向下作用力等于浮力，增加的示数等于排开水的质量。';
+ const note=noBox()?'移出的水与石块等质量，石块浸没后排开的水与它等体积。':route==='fill'?(labX.loss?'石块带走了 '+labX.loss.toFixed(1)+' mL 水。若把总补水量 '+(labX.s.ml+labX.loss).toFixed(1)+' mL 当作石块体积，密度会约低 '+(100*labX.loss/(labX.s.ml+labX.loss)).toFixed(1)+'%。本流程比较的是放石块前和补到浸没线后两次称量，带走的水已补回，不会使这两次称量差变大。':'水滴全部回流时，补入的水刚好占据石块原来的体积。'): '石块对水的向下作用力等于浮力，增加的示数等于排开水的质量。';
  $('#xMsg').className='ok';$('#xMsg').textContent='正确！'+mass+' g ÷ '+volume+' cm³ = '+(mass/volume).toFixed(2)+' g/cm³。'+note;
  buttons('xPrev','换一种方法',chooseX);$('#xMsg').scrollIntoView({block:'nearest'});
 }
@@ -2664,10 +2833,12 @@ function showExtension(){
  $('#xPanel').hidden=false;$('#scaleControls').hidden=!weighing;$('#xCalc').hidden=k!=='calc';$('#xM').hidden=$('label[for=xM]').hidden=!rep;
  $('#xDrops').hidden=k!=='balance'||busy;
  $('#xEntry').hidden=busy||(!volume&&!reading);
+ $('#fillLegend').hidden=!fill||!Object.keys(x.marks).length||weighing||reading;
+ for(const span of $('#fillLegend').children)span.hidden=x.marks[span.dataset.mark]===undefined;
  for(const b of document.querySelectorAll('header button,#xSelect'))b.disabled=busy;
  $('#xLabel').textContent=volume?'量筒读数（mL）':'天平读数（g）';
  $('#xHelp').hidden=busy||weighing||reading;
- $('#xExplain').textContent=rep?'ρ水 = 1.0 g/cm³。两杯等质量，游码在零点。平衡时 m石 = ρ水 × (V₀ − V₁)，V石 = V₂ − V₁。假设移水过程没有损失。':(fill?'取出石块，补水到原标线。假设水滴全部回流，不洒水、不吸水。':'细线由天平外的支架固定，石块完全浸没且不碰杯。天平示数的增加量等于排开水的质量。忽略细线的体积。')+' ρ水 = 1.0 g/cm³，V石 = (m₂ − m₁) / ρ水。';
+ $('#xExplain').textContent=rep?'ρ水 = 1.0 g/cm³。两杯等质量，游码在零点。平衡时 m石 = ρ水 × (V₀ − V₁)，V石 = V₂ − V₁。假设移水过程没有损失。':(fill?'比较放石块前和补到浸没线后的两次称量：V石＝(m₂−m₁)÷ρ水。若石块带走水，总补水量还包含补回的水，不能直接当作石块体积。':'细线由天平外的支架固定，石块完全浸没且不碰杯。天平示数的增加量等于排开水的质量。忽略细线的体积。')+' ρ水 = 1.0 g/cm³，V石 = (m₂ − m₁) / ρ水。';
  $('#xExplain').textContent+=' ρ石 = m石 / V石。';
  let title='',help='',action='',fn=null,status='';
  buttons('xPrev','');$('#xNext').disabled=false;
@@ -2675,7 +2846,10 @@ function showExtension(){
  const labels=rep?[['v0','量筒初始 V₀'],['v1','移水后 V₁'],['v2','浸没后 V₂']]:[['m','石块质量'],['a','杯和水 m₁'],['b',fill?'补水后 m₂':'悬浸时示数 m₂']];
  $('#xLog').innerHTML=labels.filter(([key])=>l[key]!=null).map(([key,label])=>'<li><span>'+label+'</span><strong>'+l[key]+(rep?' mL':' g')+'</strong></li>').join('');
  $('#xLog').hidden=!$('#xLog li')||weighing||reading||busy;
- if(busy&&!transfer)set(x.move.desc+'…',x.move.action==='tube'||x.move.action==='dip'||x.move.action==='suspend'?'观察液面从哪里开始上升。':'完成后自动进入下一步。');
+ if(busy&&!transfer){
+  set(x.move.desc+'…',x.move.action==='refill'?'先到初始蓝线，停一下，再继续补到浸没橙线。':x.move.action==='tube'||x.move.action==='dip'||x.move.action==='suspend'?'观察液面从哪里开始上升。':'完成后自动进入下一步。');
+  if(x.move.action==='refill')status=refillCaption(x,x.refillPhase??'restore');
+ }
  else if(k==='start'){
   if(rep)set('先读量筒','两盘放等质量空杯，游码保持在零点。用量筒里的水代替砝码。','平视初始水面',()=>xStep('v0','rockMeasure'));
   else set('先称'+n,'没有量筒，先用天平测出干燥石块的质量。','石块放到左盘',()=>moveX('weigh',1050,'放上石块'));
@@ -2701,10 +2875,14 @@ function showExtension(){
  }else if(k==='returnStone')set('收好干燥石块','同时收回右盘砝码并将游码归零。','取下石块',()=>{clearScale();loadX(0);moveX('home',1000,'取回石块')});
  else if(k==='cupReady')set('称量杯和水','烧杯没有刻度，水量要足以浸没石块。','水杯放到左盘',()=>moveX('cupOn',1120,'放上水杯'));
  else if(k==='returnCup')set('准备标记水面','取下水杯，在桌面完成浸没与补水。','取下水杯',()=>{clearScale();loadX(0);moveX('cupOff',1000,'取回水杯')});
- else if(k==='dipReady')set('让石块完全浸没','用细线缓慢放入，观察液面上升。','浸没石块',()=>moveX('dip',5800,'浸没石块'));
- else if(k==='mark')set('标记当前水面','在杯壁上标出凹液面最低处的高度。','画出标线',()=>{lineX.position.y=zX(cupA.amount);lineX.visible=true;xStep('marked')});
- else if(k==='marked')set('取出石块','让附着的水滴回杯中，保留红线。','提起石块',()=>moveX('out',3000,'取出石块'));
- else if(k==='addReady')set('补水到红线','想一想，补进去的水和石块有什么关系？','沿杯壁补水到线',()=>moveX('refill',3550,'补水到标线'));
+ else if(k==='markInitial')set('先标初始水位','尚未放入石块。平视水面，在杯壁画第一条线。','画初始蓝线',()=>markFill('initial','dipReady'));
+ else if(k==='dipReady')set('让石块完全浸没','用细线缓慢放入，观察水面相对蓝线怎么变。','浸没石块',()=>moveX('dip',5800,'浸没石块'));
+ else if(k==='mark')set('标记浸没水位','石块已完全浸没。在杯壁标出此时的水位。','画浸没橙线',()=>markFill('immersed','marked'));
+ else if(k==='marked'){
+  set('取出石块','试试水滴回流，或直接带水取出，比较液面。','等水滴回流再取出',()=>moveX('out',3300,'水滴回流后取出'));
+  buttons('xPrev','直接带水取出',()=>moveX('out',3000,'带水取出',wetCarryMl));
+ }else if(k==='markRemoved')set('标记取出后的水位',x.loss?'观察虚线会在初始蓝线的哪一侧。':'观察取出后水位与初始蓝线是否重合。','画取出后的虚线',()=>markFill('removed','addReady'));
+ else if(k==='addReady')set('分两段补水','先补到初始蓝线，停一下，再补到浸没橙线。','沿杯壁缓慢补水',()=>moveX('refill',7550,'沿杯壁缓慢补水'));
  else if(k==='weighAgain')set('再称杯和水','保持杯外壁干燥，比较补水前后的质量。','放回左盘',()=>moveX('cupOn',1050,'放回左盘'));
  else if(k==='immerse')set('用独立支架悬浸','保留砝码和游码位置。石块完全浸没，不碰杯壁和杯底。','悬挂并浸没石块',()=>moveX('suspend',5950,'悬浸石块'));
  else if(k==='pairReady')set('用水替代砝码','先将干燥的'+n+'放进左杯。','石块放入左杯',()=>moveX('pair',1250,'放入左杯'));
@@ -2728,7 +2906,7 @@ const spots=[],hintRoot=$('#partHints'),hintSwitch=$('#hintSwitch'),caption=$('#
 let hintOn=true,lastHints='',hintN=0;
 hintSwitch.onclick=()=>{hintOn=!hintOn;hintSwitch.setAttribute('aria-pressed',String(hintOn));hintSwitch.textContent=(hintOn?'● ':'○ ')+'操作提示';lastHints='';stage.classList.toggle('silent',!hintOn)};
 // Anchor the weight action on the inside face of the raised lid, above the weights.
-const weightBoxHintPoint=()=>lid.localToWorld(V(0,43,5.1));
+const weightBoxHintPoint=()=>lidInsert.localToWorld(V(0,0,1.06));
 function addHint(pos,name,fn,riderControl=false){
  const v=pos.clone().project(camera);
  if(v.z< -1||v.z>1||Math.abs(v.x)>1||Math.abs(v.y)>1)return;
@@ -2749,13 +2927,13 @@ function placeHints(){
  hintSwitch.hidden=slow||currentViewMode==='rockMeasure'||currentViewMode==='cupX';
  caption.hidden=!slow;
  if(slow){
-  const msg=isX()?(labX.move.action==='refill'?'观察水面接近红线':'观察石块浸入时的水面'):q.to==='float'?'观察泡沫露出水面的部分':q.to==='press'?'观察压沉时的水面变化':'观察石块入水前后的水面';
+  const msg=isX()?(labX.move.action==='refill'?refillCaption(labX,labX.refillPhase??'restore'):'观察石块浸入时的水面'):q.to==='float'?'观察泡沫露出水面的部分':q.to==='press'?'观察压沉时的水面变化':'观察石块入水前后的水面';
   if(caption.textContent!==msg)caption.textContent=msg;
  }
  const busy=!!(drag||gestureLock||rockBusy()||xBusy()||transfer||motion||lockedReading||!$('#nutPanel').hidden||!$('#rockOptions').hidden||!$('#rodChooser').hidden||!$('#saltMenu').hidden||liquidIs()&&liquid.analyse);
  const visible=hintOn&&!busy&&['all','front','sample'].includes(currentViewMode);
  hintRoot.hidden=!visible;if(!visible){lastHints='';return}
- const key=[stage.clientWidth,stage.clientHeight,currentViewMode,mode,preparing,state.mass,state.rider,active.join(''),Math.round(theta*530),yaw,pitch,distance,target.x,target.y,target.z,activePreset,activeSize,rockLab.position,liquid.kind,liquid.onPan,salt.place,salt.sent,labX?.step,labX?.moved,$('#dialInset').hidden,selectedNut].join('|');
+ const key=[stage.clientWidth,stage.clientHeight,currentViewMode,mode,preparing,state.mass,practiceSample?.kind,practiceSample?.size,state.rider,active.join(''),Math.round(theta*530),yaw,pitch,distance,target.x,target.y,target.z,activePreset,activeSize,rockLab.position,liquid.kind,liquid.onPan,salt.place,salt.sent,labX?.step,labX?.moved,$('#dialInset').hidden,selectedNut].join('|');
  lastHints=key;hintN=0;
  const go=()=>{const el=$(isX()&&!preparing?'#xNext':'#go');if(!el.hidden)el.click()};
  const riderPt=()=>rider.localToWorld(V(5,5,38));
@@ -2782,7 +2960,7 @@ function placeHints(){
   addHint(small.group.position.clone().add(V(0,54,0)),liquid.onPan?'取下小杯':'上盘称量',cupMenu);
   if(!liquid.onPan&&liquid.kind==='dry')addHint(bigBench.clone().add(V(0,69,0)),'加液',()=>startPour('fill'));
   if(!liquid.onPan&&liquid.kind==='loaded'&&liquid.log.loaded!=null)addHint(cylinderBench.clone().add(V(0,108,0)),'倒入量筒',()=>startPour('pour'));
- }else if(!state.mass)addHint(onPanAnchor().add(V(0,8,0)),'放入待测物',go);
+ }else if(practiceIs())addHint(onPanAnchor().add(V(0,state.mass?practiceHeight()*.75:8,0)),state.mass?'更换待测物':'选择待测物',openPracticePicker);
  if(!preparing&&!$('#scaleControls').hidden&&(!isX()||canUseWeights())){
   addHint(riderPt(),'游码微调',()=>{view('front');$('#rider').focus({preventScroll:true});$('#riderPanel').animate([{background:'#b5ebdf'},{background:'transparent'}],900)},true);
   addHint(weightBoxHintPoint(),'选砝码 ▾',()=>$('#weightPicker').showModal());
@@ -2880,7 +3058,7 @@ function specialTargets(){
  if(['start','pairReady','tubeReady','returnStone','immerse','dipReady','marked'].includes(k)){
   if(k==='start'&&noBox())offer(cylinderModel,'next');else offer(solidRock,'next');
  }
- if(['cupReady','returnCup','weighAgain','mark','addReady'].includes(k))offer(cupA.group,'next');
+ if(['cupReady','returnCup','weighAgain','mark','markInitial','markRemoved','addReady'].includes(k))offer(cupA.group,'next');
  if(['v0','v1','v2','tubeReady'].includes(k)&&noBox())offer(cylinderModel,'next');
  if(k==='balance'){
   offer(cylinderModel,labX.moved===labX.s.mass?'next':'water');
@@ -2979,7 +3157,7 @@ function sleeveFit(){
  frontLipGap:33.82-.38-32.7,topRetention:5-(2.92-.38),bottomRetention:(-14.42+.38)-(-17),
  backBridge:true};
 }
-window.balanceDemo={waterState:()=>isX()?{kind:labX.kind,stage:labX.step,records:{...labX.log},volume:labX.volume,moved:labX.moved,inTube:labX.inTube,busy:xBusy()}:null,sandGrainBounds(){
+window.balanceDemo={refillState:()=>isX()&&route==='fill'?{stage:labX.step,water:cupA.amount,marks:{...labX.marks},loss:labX.loss,phase:labX.refillPhase,stream:flowX.visible,show:Object.fromEntries(Object.entries(fillMarks).map(([k,v])=>[k,v.visible]))}:null,practiceState:()=>practiceIs()?{name:practiceName(),onPan:practiceRoot.visible,rock:practiceRock.visible,cup:practiceCup.group.visible,liquid:practiceCup.water.visible,powder:practicePowder.visible,sand:practiceSand.visible,papers:saltFilters.map(x=>x.visible),mass:state.mass}:null,waterState:()=>isX()?{kind:labX.kind,stage:labX.step,records:{...labX.log},volume:labX.volume,moved:labX.moved,inTube:labX.inTube,busy:xBusy()}:null,sandGrainBounds(){
  const matrix=new THREE.Matrix4(),v=new THREE.Vector3();
  let minY=Infinity,maxY=-Infinity,maxR=0;
  for(let i=0;i<saltN;i++){
