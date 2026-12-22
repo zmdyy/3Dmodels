@@ -122,7 +122,7 @@
 - [深中通道 E15 · 沉管浮运安装](https://zmdyy.github.io/3Dmodels/models/shenzhong-e15.html?v=20261026-v26) — 十阶段施工演示 · 分阶段自动跟随镜头 · [源码](./models/shenzhong-e15.html)
 - [浮力的测量](https://zmdyy.github.io/3Dmodels/models/buoyancy-measurement.html?v=20261212-direction) — 空气中称重 · 浸入液体 · [浮力的方向（倾斜容器观察乒乓球与细线）](https://zmdyy.github.io/3Dmodels/models/buoyancy-measurement.html?v=20261212-direction#direction) · [源码](./models/buoyancy-measurement.html)
 - [浮力与密度实验室](https://zmdyy.github.io/3Dmodels/models/buoyancy-density-lab.html?v=20261102-glass-b22) — 标准实验、溢水杯、剪绳、底部拴绳与套杯托起 · [源码](./models/buoyancy-density-lab.html)
-- [质量与密度](https://zmdyy.github.io/3Dmodels/models/tray-balance.html?v=20261222-refill-marks) — 触屏称量、液体与固体密度及特殊法测量 · [源码](./models/tray-balance.html)
+- [质量与密度](https://zmdyy.github.io/3Dmodels/models/tray-balance.html?v=20261222-before-immersion) — 触屏称量、液体与固体密度及特殊法测量 · [源码](./models/tray-balance.html)
 - [筒车灌田 · 机械能转化](https://zmdyy.github.io/3Dmodels/models/water-wheel.html?v=20261023-1) — 水流驱动、竹筒提水与梯田灌溉 · [源码](./models/water-wheel.html)
 - [阿基米德原理](https://zmdyy.github.io/3Dmodels/models/archimedes-principle.html?v=20261023-four-rows3) — 排水称重实验 · [源码](./models/archimedes-principle.html)
 - [微小压强计](https://zmdyy.github.io/3Dmodels/models/micro-pressure-gauge.html?v=20261020-ortho2) — 橡皮膜、开口玻璃管与气流侧向取压 · [源码](./models/micro-pressure-gauge.html)
