@@ -135,7 +135,8 @@ main{height:calc(100dvh - 68px);grid-template-columns:minmax(0,1fr) clamp(328px,
 #task{font-size:1.45em;margin:0 0 7px;line-height:1.35}
 #tip,#configNote,#onScale{font-size:1em;line-height:1.55;color:#4a636e;margin:0}
 #guide .lab-card{border:none;background:none;padding:0;margin:0}
-#guide .lab-card h2,#guide svg,#saltStageCue,#pressGuideBanner,#liquidMassRecords,#rockScaleHalfHint{display:none}
+#guide .lab-card h2,#guide svg,#saltStageCue,#pressGuideBanner,#rockScaleHalfHint{display:none}
+#guide #liquidMassRecords{display:block;margin:8px 0 10px}
 #labPanel #guide label,#labPanel #options label{font-size:1em;display:block;margin:12px 0 6px}
 #labPanel input[type=number],#labPanel #reading{font:inherit;font-size:1.14em;min-height:50px;width:100%;background:#f7fbfc;border:1.5px solid #adbec5;border-radius:9px;padding:8px 10px;margin:0 0 5px}
 #labPanel input[type=range]{height:40px;touch-action:pan-y;margin:0;width:100%;accent-color:var(--teal)}
@@ -1877,7 +1878,7 @@ function startPour(kind){
  if(id==='large'&&liquid.bigVolume<qty){addLabNote('大烧杯里的液体不足。');return;}
  if(!filling&&qty>50){addLabNote('倒入量可能超过量筒的 50 mL 量程。');return;}
  const initial=id==='large'?liquid.bigVolume:liquid.smallVolume;
- liquid.note='';motion={kind,id,initial,qty,start:performance.now(),duration:liquid.sample.id==='oil'?4100:2700};view('pour');sync();
+ liquid.note='';motion={kind,id,initial,qty,start:performance.now(),duration:liquid.sample.id==='oil'?7600:6200};view('pour');sync();
 }
 
 // Numerically integrate vertical slices of a tilted cylinder. The water plane stays horizontal.
@@ -1923,6 +1924,20 @@ function pouringShape(source,depth,dir,peak){
  return angle;
 }
 
+// Compute clearance against the receiving vessel's actual rim. The
+// source is positioned by its physical spout, not its center.
+function lipClearance(source,tilt,receiverRadius){
+ const sn=Math.sin(tilt),cs=Math.cos(tilt),lip=source.lip;
+ const shell=source.group.children.find(o=>o.isMesh&&o.material===glassMat);
+ const p=shell.geometry.attributes.position;
+ let min=0;
+ for(let i=0;i<p.count;i++){
+  const dx=p.getX(i)-lip.x,dy=p.getY(i)-lip.y,dz=p.getZ(i)-lip.z;
+  const x=dx*cs-dy*sn,y=dx*sn+dy*cs;
+  if(x*x+dz*dz<=(receiverRadius+2.5)**2)min=Math.min(min,y);
+ }
+ return -min;
+}
 function animateLab(now){
  if(!liquidIs())return;
  const q=motion;
@@ -1937,19 +1952,36 @@ function animateLab(now){
   return;
  }
  const filling=q.kind==='fill',receiver=filling?smallBench:cylinderBench;
- const peak=ease(Math.min(t/.30,(1-t)/.29,1)),v=ease((t-.31)/.39),remaining=q.initial-q.qty*v;
- const tilt=pouringShape(source,cupLevel(source,remaining),filling?-1:1,peak);
- const lipTarget=receiver.clone().add(V(0,filling?small.h+22:128,0));
- const end=lipTarget.clone().sub(source.lip.clone().applyAxisAngle(V(0,0,1),tilt));
- source.group.position.copy(home).lerp(end,peak);source.group.position.y+=32*Math.sin(Math.PI*peak);
- source.group.rotation.z=tilt;source.group.updateMatrixWorld(true);
- if(filling)level(small.water,small.rad-2.38,3.2,cupLevel(small,q.qty*v));
+ const mouth=filling?small.h+.55:108.5,radius=filling?small.rad:15.3;
+ const dir=source===large?-1:1; // each spout always tips downward
+ const up=.14,carry=.29,tip=.41,done=.73,straight=.84,back=.94;
+ const peak=t<carry?0:t<tip?ease((t-carry)/(tip-carry)):t<done?1:t<straight?1-ease((t-done)/(straight-done)):0;
+ const v=ease(clamp01((t-tip)/(done-tip))),remaining=q.initial-q.qty*v;
+ const tilt=peak>0?pouringShape(source,cupLevel(source,remaining),dir,peak):0;
+ if(!peak&&t>=straight&&!q.uprightSettled){q.uprightSettled=true;level(source.water,source.rad-2.38,3.2,cupLevel(source,remaining));}
+ const carryY=124,highLip=carryY+source.lip.y;
+ const rotatedLip=source.lip.clone().applyAxisAngle(V(0,0,1),tilt);
+ // The entire source clears every vessel while translating; lower the
+ // lip only after it is above the receiver and tilted in the correct direction.
+ const liftHome=home.clone().add(V(0,carryY,0));
+ const upright=receiver.clone().add(V(0,highLip,0)).sub(source.lip);
+ let position;
+ if(t<up)position=home.clone().lerp(liftHome,ease(t/up));
+ else if(t<carry)position=liftHome.clone().lerp(upright,ease((t-up)/(carry-up)));
+ else if(t<straight){
+  const lipY=Math.max(highLip+(mouth+20-highLip)*peak,mouth+5+lipClearance(source,tilt,radius));
+  position=receiver.clone().add(V(0,lipY,0)).sub(rotatedLip);
+ }else if(t<back)position=upright.clone().lerp(liftHome,ease((t-straight)/(back-straight)));
+ else position=liftHome.clone().lerp(home,ease((t-back)/(1-back)));
+ source.group.position.copy(position);source.group.rotation.z=tilt;source.group.updateMatrixWorld(true);
+ if(filling){if(v!==q.lastFill)level(small.water,small.rad-2.38,3.2,cupLevel(small,q.qty*v));}
  else{
-  level(fillBody,12.7,13,1.75*liquid.sample.to*v);
+  if(v!==q.lastFill)level(fillBody,12.7,13,1.75*liquid.sample.to*v);
   if(v>.15&&liquid.sample.cylFilm)cylinderFilm.visible=true;
   if(v>.85){if(q.id==='large')largeFilm.visible=liquid.sample.id==='oil';else film.visible=true;}
  }
- if(t>.31&&t<.70)streamEnds(source.group.localToWorld(source.lip.clone()),receiver.clone().add(V(0,filling?3.2+cupLevel(small,q.qty*v):roomY(liquid.sample.to*v),0)));
+ q.lastFill=v;
+ if(t>tip&&t<done)streamEnds(source.group.localToWorld(source.lip.clone()),receiver.clone().add(V(0,filling?3.2+cupLevel(small,q.qty*v):roomY(liquid.sample.to*v),0)));
  else stream.visible=false;
  if(t>=1){
   source.group.position.copy(home);source.group.rotation.z=0;stream.visible=false;level(source.water,source.rad-2.38,3.2,cupLevel(source,remaining));
@@ -1971,10 +2003,13 @@ function recordLiquidVolume(){
  if(!liquid.poured||motion||transfer)return;
  const raw=$('#liquidVolumeEntry').value,v=Number(raw);
  if(!raw.trim()||!Number.isFinite(v)||Math.abs(v-liquid.sample.to)>.51){$('#liquidVolumeNote').textContent='平视凹液面最低处，再核对分度。';return;}
- liquid.volumeRead=liquid.sample.to;liquid.note='已记录量筒读数。';sync();
+ liquid.volumeRead=liquid.sample.to;liquid.note='已记录量筒读数。';sync();maybeCompleteLiquid();
+}
+function maybeCompleteLiquid(){
+ if(liquidIs()&&!liquid.analyse&&!lockedReading&&!motion&&!transfer&&liquid.volumeRead!==null&&['dry','wet','big'].some(liquidMethodAvailable))openAnalysis();
 }
 function openAnalysis(){
- if(preparing||motion||transfer||liquid.onPan)return;
+ if(!liquidIs()||preparing||motion||transfer||lockedReading)return;
  if(!liquid.poured){addLabNote('先倒一份液体进入量筒。');return;}
  const methods=['wet','dry','big'].filter(liquidMethodAvailable);
  if(!methods.length){addLabNote('尚缺有效的两次称量。可以补称倒液后的同一烧杯；若遗漏倒液前质量，需要重做。');return;}
@@ -1986,7 +2021,7 @@ function selectMethod(m){
  for(const [k,id] of [['dry','methodDry'],['wet','methodWet'],['big','methodBig']]){
   $('#'+id).disabled=!liquidMethodAvailable(k);$('#'+id).hidden=k==='big'?liquid.poured!=='large':liquid.poured==='large';$('#'+id).setAttribute('aria-pressed',String(m===k));
  }
- $('#liquidMassRecords').innerHTML=recorded();
+ $('#liquidMassRecords').innerHTML=recorded()+(liquid.volumeRead!==null?'<li><span>量筒读数</span><strong>'+liquid.volumeRead+' mL</strong></li>':'');
  $('#liquidKnownMass').textContent=m==='dry'?'比较空杯和装液小杯。':m==='big'?'比较倒液前后的同一个大烧杯。':'比较倒液前后的同一个小烧杯。';
  for(const id of ['liquidMassAnswer','densityAnswer'])$('#'+id).value='';
  $('#densityFeedback').textContent='';$('#errorFeedback').textContent='';$('#errorQuestion').hidden=true;
@@ -2180,7 +2215,7 @@ $('#readingBack').onclick=()=>{newMeasurement();sync();$('#finish').focus()};$('
   if(saltIs()){salt.weighed=Number(g1(v));salt.note='已记下盐粒质量。可以把盐粒移回桌面准备倒入。';}
   else if(rockIs()){rockLab.log.mass=Number(g1(v));rockLab.log[rockLab.wet?'wet':'dry']=rockLab.log.mass;rockLab.note='已记录'+(rockLab.wet?'带水':'干燥')+'样品的质量。';$('#rockAnswer').textContent=$('#rockErrorAnswer').textContent='';$('#rockError').hidden=true;}
   else{liquid.log[cupKind()]=Number(g1(v));liquid.note='已记下读数。点烧杯可从左盘取下。';}
-  newMeasurement();sync();return;
+  newMeasurement();sync();if(liquidIs())maybeCompleteLiquid();return;
  }
  revealed=true;$('#massOut').textContent=state.mass.toFixed(1)+' g';let err=Math.abs(v-state.mass)/state.mass*100;$('#result').textContent='你的读数：'+v.toFixed(1)+' g；按刻度可读：'+tickMassReadings(lockedReading).map(g1).join(' 或 ')+' g；真实质量：'+state.mass.toFixed(1)+' g；相对误差：'+err.toFixed(2)+'%。相对误差＝|测量值−真实值|÷真实值×100%。';};
 let currentViewMode="all";
@@ -2238,7 +2273,11 @@ function massReadingCamera(){
  camera.filmOffset=-leftEdge.x/distance*camera.getFilmWidth();
  camera.updateProjectionMatrix();
 }
-function view(v,resizeOnly=false){currentViewMode=v;if(v!=='front'&&camera.filmOffset!==0){camera.filmOffset=0;camera.updateProjectionMatrix();}if(!resizeOnly&&v!=='front')hideRiderDial();refreshDialInset();yaw=0;pitch=.14;if(v==='all'&&isX()&&stand.visible){target.set(49,163,22);distance=Math.max(720,1150/camera.aspect);pitch=.225;yaw=-.145}else if(v==='cupX'&&isX()){target.copy(cupA.group.position).add(V(0,37,0));distance=Math.max(192,133/camera.aspect);pitch=.04;yaw=.04}else if(v==='pour'&&liquidIs()){target.set(-130,78,150);distance=Math.max(335,450/camera.aspect);pitch=.15;yaw=-.04}else if(v==='sample'&&rockIs()&&!saltIs()){target.copy(solidRock.position);distance=105;pitch=.29;yaw=.10}else if(v==='rockMeasure'&&(rockIs()||liquidIs()||noBox())){eyeLevelCylinder(noBox()&&labX.step==='v1')}else if(v==='film'&&liquidIs()){target.copy(small.group.position).add(V(0,24,0));distance=158;pitch=.25;yaw=.26}else if(v==='liquid'||v==='all'&&(liquidIs()||rockIs()||isX())){target.set(36,112,34);distance=Math.max(640,1085/camera.aspect);pitch=.315;yaw=-.165}else if(v==='joint'){target.set(0,124,0);distance=230;pitch=.18;yaw=-.65}else if(v==='front'){massReadingCamera()}else{target.set(65,121,0);distance=Math.max(604,988/camera.aspect);pitch=.27;yaw=-.20}if(liquidIs()&&$('#liquidVolumeBlock'))drawGuide()}document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>view(b.dataset.view));
+function view(v,resizeOnly=false){currentViewMode=v;if(v!=='front'&&camera.filmOffset!==0){camera.filmOffset=0;camera.updateProjectionMatrix();}if(!resizeOnly&&v!=='front')hideRiderDial();refreshDialInset();yaw=0;pitch=.14;if(v==='all'&&isX()&&stand.visible){target.set(49,163,22);distance=Math.max(720,1150/camera.aspect);pitch=.225;yaw=-.145}else if(v==='cupX'&&isX()){target.copy(cupA.group.position).add(V(0,37,0));distance=Math.max(192,133/camera.aspect);pitch=.04;yaw=.04}else if(v==='pour'&&liquidIs()){
+ const receiver=motion?.kind==='fill'?smallBench:cylinderBench;
+ target.set(receiver.x+(motion?.id==='large'?-35:35),140,receiver.z);
+ distance=Math.max(495,610/camera.aspect);pitch=.13;yaw=.035
+ }else if(v==='sample'&&rockIs()&&!saltIs()){target.copy(solidRock.position);distance=105;pitch=.29;yaw=.10}else if(v==='rockMeasure'&&(rockIs()||liquidIs()||noBox())){eyeLevelCylinder(noBox()&&labX.step==='v1')}else if(v==='film'&&liquidIs()){target.copy(small.group.position).add(V(0,24,0));distance=158;pitch=.25;yaw=.26}else if(v==='liquid'||v==='all'&&(liquidIs()||rockIs()||isX())){target.set(36,112,34);distance=Math.max(640,1085/camera.aspect);pitch=.315;yaw=-.165}else if(v==='joint'){target.set(0,124,0);distance=230;pitch=.18;yaw=-.65}else if(v==='front'){massReadingCamera()}else{target.set(65,121,0);distance=Math.max(604,988/camera.aspect);pitch=.27;yaw=-.20}if(liquidIs()&&$('#liquidVolumeBlock'))drawGuide()}document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>view(b.dataset.view));
 const ray=new THREE.Raycaster(),mouse=new THREE.Vector2();
 function pickWeight(){if(isX()&&!canUseWeights())return -1;
  const visible=weights.map((panWeight,i)=>active[i]?panWeight:storedWeights[i]).filter(weight=>weight.visible);
@@ -2523,11 +2562,12 @@ function drawGuide(){
  }else if(weighed&&!pendingVolume){
   task(1,'已记录 '+g1(logged)+' g','取下时会一并收回砝码，游码归零。');
   go(li?'取下'+cupName():saltMode?'取回粗盐':'取下'+sampleName(),remove);
+  if(li&&liquid.volumeRead!==null&&['dry','wet','big'].some(liquidMethodAvailable))alt('开始计算',openAnalysis);
   extra('重新称量',()=>{if(li)liquid.log[cupKind()]=null;else if(saltMode)salt.weighed=null;else{l[r.wet?'wet':'dry']=null;l.mass=l.wet??l.dry}newMeasurement();sync()});
  }else if(li){
   const readyCalc=['dry','wet','big'].some(liquidMethodAvailable);
   task(liquid.poured?2:1,liquid.poured?'继续测量或计算':'自主选择器材',liquid.note||'点击烧杯选择称量或倒液，自主确定顺序。');
-  if(readyCalc)go('平视量筒并计算',openAnalysis);
+  if(readyCalc)go(liquid.volumeRead!==null?'开始计算':'平视量筒并计算',openAnalysis);
   if(!liquid.onPan){
     if(liquid.poured){alt('选择倒液后的'+cupName(liquid.poured),()=>{view('all');cupMenu(liquid.poured)});if(!readyCalc){if(liquid.volumeRead!==null){go('选择倒液后的'+cupName(liquid.poured),()=>{view('all');cupMenu(liquid.poured)});alt('平视量筒读数',openLiquidCylinder);}else go('平视量筒读数',openLiquidCylinder);}extra('选择小烧杯',()=>{view('all');cupMenu('small')});extra('选择大烧杯',()=>{view('all');cupMenu('large')});}
     else{alt('选择大烧杯',()=>{view('all');cupMenu('large')});if(!readyCalc)go('选择小烧杯',()=>{view('all');cupMenu('small')});}
@@ -3306,7 +3346,7 @@ function sleeveFit(){
  frontLipGap:33.82-.38-32.7,topRetention:5-(2.92-.38),bottomRetention:(-14.42+.38)-(-17),
  backBridge:true};
 }
-window.balanceDemo={massShot:()=>({mode:currentViewMode,yaw,pitch,cameraX:camera.position.x,edgeX:rider.localToWorld(V(.02,-.5,35.5)).x,offset:camera.filmOffset}),liquidState:()=>liquidIs()?{...liquid,bodyMass:state.mass,wall:cylinderFilm.visible,smallWall:film.visible,bigWall:largeFilm.visible}:null,preDipState:()=>isX()?{phase:labX.step,position:labX.stone,bottom:solidRock.position.y-labX.s.h/2,source:labX.volume,action:labX.move?.action??null,labels:[...fillMarkTags.children].filter(e=>!e.hidden&&!fillMarkTags.hidden).map(e=>e.dataset.kind)}:null,refillState:()=>isX()&&route==='fill'?{stage:labX.step,water:cupA.amount,marks:{...labX.marks},loss:labX.loss,phase:labX.refillPhase,stream:flowX.visible,show:Object.fromEntries(Object.entries(fillMarks).map(([k,v])=>[k,v.visible]))}:null,practiceState:()=>practiceIs()?{name:practiceName(),onPan:practiceRoot.visible,rock:practiceRock.visible,cup:practiceCup.group.visible,liquid:practiceCup.water.visible,powder:practicePowder.visible,sand:practiceSand.visible,papers:saltFilters.map(x=>x.visible),mass:state.mass}:null,waterState:()=>isX()?{kind:labX.kind,stage:labX.step,records:{...labX.log},volume:labX.volume,moved:labX.moved,inTube:labX.inTube,busy:xBusy()}:null,sandGrainBounds(){
+window.balanceDemo={pourShot:()=>motion&&['fill','pour','bigPour'].includes(motion.kind)?{kind:motion.kind,t:clamp01((performance.now()-motion.start)/motion.duration),stream:stream.visible,angle:(motion.id==='large'?large:small).group.rotation.z,lip:(motion.id==='large'?large:small).group.localToWorld((motion.id==='large'?large:small).lip.clone()).toArray()}:null,massShot:()=>({mode:currentViewMode,yaw,pitch,cameraX:camera.position.x,edgeX:rider.localToWorld(V(.02,-.5,35.5)).x,offset:camera.filmOffset}),liquidState:()=>liquidIs()?{...liquid,bodyMass:state.mass,wall:cylinderFilm.visible,smallWall:film.visible,bigWall:largeFilm.visible}:null,preDipState:()=>isX()?{phase:labX.step,position:labX.stone,bottom:solidRock.position.y-labX.s.h/2,source:labX.volume,action:labX.move?.action??null,labels:[...fillMarkTags.children].filter(e=>!e.hidden&&!fillMarkTags.hidden).map(e=>e.dataset.kind)}:null,refillState:()=>isX()&&route==='fill'?{stage:labX.step,water:cupA.amount,marks:{...labX.marks},loss:labX.loss,phase:labX.refillPhase,stream:flowX.visible,show:Object.fromEntries(Object.entries(fillMarks).map(([k,v])=>[k,v.visible]))}:null,practiceState:()=>practiceIs()?{name:practiceName(),onPan:practiceRoot.visible,rock:practiceRock.visible,cup:practiceCup.group.visible,liquid:practiceCup.water.visible,powder:practicePowder.visible,sand:practiceSand.visible,papers:saltFilters.map(x=>x.visible),mass:state.mass}:null,waterState:()=>isX()?{kind:labX.kind,stage:labX.step,records:{...labX.log},volume:labX.volume,moved:labX.moved,inTube:labX.inTube,busy:xBusy()}:null,sandGrainBounds(){
  const matrix=new THREE.Matrix4(),v=new THREE.Vector3();
  let minY=Infinity,maxY=-Infinity,maxR=0;
  for(let i=0;i<saltN;i++){
