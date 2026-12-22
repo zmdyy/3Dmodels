@@ -289,7 +289,7 @@ main{height:calc(100dvh - 68px);grid-template-columns:minmax(0,1fr) clamp(328px,
 .partSpot:before{width:16px!important;height:16px!important;background:#00b9a0!important;border:3px solid #fff!important;box-sizing:border-box;animation:strongDot 1.15s ease-in-out infinite!important}
 @keyframes strongDot{0%,100%{opacity:1;box-shadow:0 0 0 2px #065e58,0 0 0 6px #00b9a033}50%{opacity:.65;box-shadow:0 0 0 2px #065e58,0 0 0 9px #00b9a011}}
 </style><header><h1>质量与密度</h1><button id="restart">重新开始</button></header><main><section id="stage"><div class="toolbar"><button data-view="all">全景</button><button data-view="front">正视读数</button><button data-view="joint">中央支点</button><button data-view="sample" id="sampleView" hidden>样品特写</button></div><div id="dialInset" hidden style="position:absolute;right:14px;top:14px;width:285px;background:#fffffff0;border:1px solid #c7d4cc;border-radius:10px;padding:9px;pointer-events:none"><div style="font-size:12px;text-align:center">分度盘 · 同步读数</div><svg viewBox="28 15 144 84" style="width:100%;display:block"><rect x="16" y="12" width="168" height="100" rx="3" fill="#d8c18a"/><g id="insetTicks" stroke="#343731" stroke-width="2"></g><g id="insetNeedle"><path d="M100 260V53" stroke="#c92320" stroke-width="3"/><path d="M100 42L95 60H105Z" fill="#c92320"/></g></svg><div id="dialInsetNote" style="font-size:11px;text-align:center;color:#64766e">随横梁实时变化</div></div></section><aside id="labPanel" aria-label="天平操作">
-<div class="lab-modes" aria-label="实验模式"><button type="button" id="modeSolid" aria-pressed="true">天平练习</button><button type="button" id="modeLiquid" aria-pressed="false">液体密度</button><button type="button" id="modeDensitySolid" aria-pressed="false">固体密度</button><button id="modeWater" aria-pressed="false">特殊法</button></div>
+<div class="lab-modes" aria-label="实验模式"><button type="button" id="modeSolid" aria-pressed="true">质量测量</button><button type="button" id="modeLiquid" aria-pressed="false">液体密度</button><button type="button" id="modeDensitySolid" aria-pressed="false">固体密度</button><button id="modeWater" aria-pressed="false">特殊法</button></div>
 <ol class="lab-steps" aria-label="称量流程">
  <li id="stepPrep" aria-current="step">① 调零</li><li id="stepWeigh">② 称量</li><li id="stepRead">③ 读数</li>
 </ol>
@@ -1824,8 +1824,8 @@ function updatePracticePicker(){
  $('#practiceNote').textContent=practiceDraft==='salt'||practiceDraft==='sand'?'两盘各垫一张等质量滤纸，读出的质量不含纸。':practiceDraft.startsWith('liquid')?'称量的是小烧杯和液体的总质量。':practiceDraft==='block'?'可在「更多操作」里调节配重块的质量。':'';
 }
 
-function settingsMode(next){
- if(mode===next||motion||rockBusy()||transfer||xBusy())return;mode=next;
+function settingsMode(next,initialize=false){
+ if((mode===next&&!initialize)||motion||rockBusy()||transfer||xBusy())return;mode=next;
  for(const [key,id] of [['solid','modeSolid'],['liquid','modeLiquid'],['densitySolid','modeDensitySolid'],['water','modeWater']])$('#'+id).setAttribute('aria-pressed',String(mode===key));
  generatePreparation('both');view('all');
 }
@@ -3357,7 +3357,7 @@ pickLab=function(){
  return best?.key||'';
 };
 
-active.fill(false);$('#mass').value=0;$('#rider').value=0;resize();settingsMode('densitySolid');requestAnimationFrame(frame);
+active.fill(false);$('#mass').value=0;$('#rider').value=0;resize();settingsMode('solid',true);requestAnimationFrame(frame);
 function tongClearance(t,v){
  const old=rider.position.x;
  rider.position.x=-115+46*v;pose(t);
