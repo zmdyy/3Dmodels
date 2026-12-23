@@ -905,7 +905,7 @@ window.MODEL_CATALOG = [
     "title": "质量与密度",
     "subtitle": "质量测量 · 液体/固体密度 · 特殊法 · 自由实验",
     "category": "力学实验",
-    "summary": "四个实验模块：用托盘天平调零、称量并亲自读数，测清水、食用油、盐水及多种固体的密度；支持泡沫压沉、粗盐拓展和缺量筒/砝码的特殊法。自由实验可设置游码、指针和砝码异常，比较多次测量，观察生锈、缺损及零点偏差的右盘等效并判断误差方向。支持单/双平衡螺母、读数放大和触屏操作。",
+    "summary": "四个引导实验与独立自由实验：质量测量、液体密度、固体密度和特殊法。支持按住倾倒与挂壁滴流、粗细沙对照、泡沫压沉、学生自主读数和三列式计算；自由实验随机样品及游码、指针、砝码误差等效探究。各实验完成后显示模拟真实值，支持触屏操作。",
     "tags": [
       "托盘天平",
       "质量测量",
@@ -927,8 +927,8 @@ window.MODEL_CATALOG = [
       "零点偏差",
       "单平衡螺母"
     ],
-    "path": "models/tray-balance.html?v=20261223-zero-equivalence&gallery=20261223-catalog-refresh",
-    "cover": "assets/covers/tray-balance-20261223.jpg?v=20261223-catalog-refresh",
+    "path": "models/tray-balance.html?v=20261223-mass-density-complete",
+    "cover": "assets/covers/tray-balance-density-20261223.jpg",
     "symbol": "衡",
     "accent": "green"
   },

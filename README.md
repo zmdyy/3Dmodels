@@ -22,7 +22,7 @@
 
 | **质量与密度** | **眼睛的调节 · 成像、矫正与视角** | **电磁继电器 · 常开控灯** |
 | --- | --- | --- |
-| [![质量与密度](./assets/covers/tray-balance-20261223.jpg)](https://zmdyy.github.io/3Dmodels/models/tray-balance.html?v=20261223-zero-equivalence&gallery=20261223-catalog-refresh) | [![眼睛的调节 · 成像、矫正与视角](./assets/covers/eye-accommodation-20261223.jpg)](https://zmdyy.github.io/3Dmodels/models/eye-accommodation.html?v=20261223-catalog-refresh) | [![电磁继电器 · 常开控灯](./assets/covers/electromagnetic-relay.jpg)](https://zmdyy.github.io/3Dmodels/models/electromagnetic-relay.html) |
+| [![质量与密度](./assets/covers/tray-balance-density-20261223.jpg)](https://zmdyy.github.io/3Dmodels/models/tray-balance.html?v=20261223-mass-density-complete) | [![眼睛的调节 · 成像、矫正与视角](./assets/covers/eye-accommodation-20261223.jpg)](https://zmdyy.github.io/3Dmodels/models/eye-accommodation.html?v=20261223-catalog-refresh) | [![电磁继电器 · 常开控灯](./assets/covers/electromagnetic-relay.jpg)](https://zmdyy.github.io/3Dmodels/models/electromagnetic-relay.html) |
 
 | **轮船吃水与浮力实验室** | **声音与振动实验室** | **冰箱把热送到哪里？** |
 | --- | --- | --- |
@@ -32,7 +32,7 @@
 
 | 案例 | 教学与交互特点 |
 |:---|:---|
-| [质量与密度](https://zmdyy.github.io/3Dmodels/models/tray-balance.html?v=20261223-zero-equivalence&gallery=20261223-catalog-refresh) | 四个实验模块：用托盘天平调零、称量并亲自读数，测清水、食用油、盐水及多种固体的密度；支持泡沫压沉、粗盐拓展和缺量筒/砝码的特殊法。自由实验可设置游码、指针和砝码异常，比较多次测量，观察生锈、缺损及零点偏差的右盘等效并判断误差方向。支持单/双平衡螺母、读数放大和触屏操作。 |
+| [质量与密度](https://zmdyy.github.io/3Dmodels/models/tray-balance.html?v=20261223-mass-density-complete) | 四个引导实验与独立自由实验：质量测量、液体密度、固体密度和特殊法。支持按住倾倒与挂壁滴流、粗细沙对照、泡沫压沉、学生自主读数和三列式计算；自由实验随机样品及游码、指针、砝码误差等效探究。各实验完成后显示模拟真实值，支持触屏操作。 |
 | [轮船吃水与浮力实验室](https://zmdyy.github.io/3Dmodels/models/ship-draft-buoyancy.html?v=20261207-clay&gallery=20261223-catalog-refresh) | 十个三维场景：装载吃水、国际载重线点击解读、淡海水对比、排水体积、钢铁浮沉、橡皮泥实心球与敞口船的溢水杯对照、船体平衡、压载水、波浪响应及船长挑战。浮力按几何积分计算，波浪响应采用教学近似；支持双指缩放和平移、单文件离线。 |
 | [眼睛的调节 · 成像、矫正与视角](https://zmdyy.github.io/3Dmodels/models/eye-accommodation.html?v=20261223-catalog-refresh) | 旋转眼球半剖模型，改变观察距离，比较晶状体真实比例变化与放大形变；观察睫状肌及悬韧带、视网膜成像和理论像面。切换正常、近视或远视，选择凸透镜/凹透镜并调至清晰，比较矫正前后。另用同尺度图和感光采样探究近处与远处物体的可辨细节。 |
 | [凸透镜成像规律](https://zmdyy.github.io/3Dmodels/models/convex-lens.html?v=20261113-view-screen&gallery=20261223-catalog-refresh) | 调节物距、透镜焦距、光屏位置和遮挡比例，比较实像、虚像与清晰程度；支持物像高度测量、物与光屏对调、正视或立体观察，以及独立缩放二维光路。矫正拓展中固定光屏，选择前置凸透镜或凹透镜并调节强度，使像重新清晰落在光屏上。 |
@@ -131,7 +131,7 @@
 - [深中通道 E15 · 沉管浮运安装](https://zmdyy.github.io/3Dmodels/models/shenzhong-e15.html?v=20261026-v26) — 十阶段施工演示 · 分阶段自动跟随镜头 · [源码](./models/shenzhong-e15.html)
 - [浮力的测量](https://zmdyy.github.io/3Dmodels/models/buoyancy-measurement.html?v=20261223-glass-four) — 空气/液体中称量 · 示数差 · 浮力方向 · [浮力的方向（倾斜容器观察乒乓球与细线）](https://zmdyy.github.io/3Dmodels/models/buoyancy-measurement.html?v=20261223-glass-four#direction) · [源码](./models/buoyancy-measurement.html)
 - [浮力与密度实验室](https://zmdyy.github.io/3Dmodels/models/buoyancy-density-lab.html?v=20261102-glass-b22) — 标准实验、溢水杯、剪绳、底部拴绳与套杯托起 · [源码](./models/buoyancy-density-lab.html)
-- [质量与密度](https://zmdyy.github.io/3Dmodels/models/tray-balance.html?v=20261223-zero-equivalence&gallery=20261223-catalog-refresh) — 质量测量 · 液体/固体密度 · 特殊法 · 自由实验 · [源码](./models/tray-balance.html)
+- [质量与密度](https://zmdyy.github.io/3Dmodels/models/tray-balance.html?v=20261223-mass-density-complete) — 质量测量 · 液体/固体密度 · 特殊法 · 自由实验 · [源码](./models/tray-balance.html)
 - [筒车灌田 · 机械能转化](https://zmdyy.github.io/3Dmodels/models/water-wheel.html?v=20261023-1) — 水流驱动、竹筒提水与梯田灌溉 · [源码](./models/water-wheel.html)
 - [阿基米德原理](https://zmdyy.github.io/3Dmodels/models/archimedes-principle.html?v=20261223-glass-four) — 排水称重实验 · [源码](./models/archimedes-principle.html)
 - [微小压强计](https://zmdyy.github.io/3Dmodels/models/micro-pressure-gauge.html?v=20261020-ortho2) — 橡皮膜、开口玻璃管与气流侧向取压 · [源码](./models/micro-pressure-gauge.html)
