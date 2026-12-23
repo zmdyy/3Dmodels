@@ -673,7 +673,7 @@ window.MODEL_CATALOG = [
     "path": "models/light-spectrum-color-vision.html?v=20261204-prism-touch",
     "symbol": "谱",
     "accent": "blue",
-    "cover": "assets/covers/light-spectrum-color-vision-scene.jpg?v=20261123-retina-anatomy"
+    "cover": "assets/covers/light-spectrum-prism-20261223.jpg?v=20261223-prism-cover"
   },
   {
     "id": "specific-heat-water-oil",
