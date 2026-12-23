@@ -289,10 +289,12 @@ const spout=tube(.055,spoutLen,.009,glass,vessel,spoutCx,spoutCy,0);spout.rotati
 const spoutRim=ring(.055,.008,rimMat,vessel,spoutOx,spoutOy,0,false);spoutRim.rotation.set(0,Math.PI/2,-spoutAng);
 const water=cyl(.621,1.12,waterMat,vessel,0,.62,0);water.castShadow=false;water.receiveShadow=false;water.renderOrder=2;
 const waterSurface=mesh(new THREE.CircleGeometry(.62,80),surfaceMat,vessel,0,1.181,0);waterSurface.rotation.x=-Math.PI/2;waterSurface.castShadow=false;waterSurface.renderOrder=3;
+const meniscus=ring(.62,.007,new THREE.MeshBasicMaterial({color:0x147f9c,transparent:true,opacity:.85,depthWrite:false}),vessel,0,1.181,0);
+meniscus.renderOrder=9;meniscus.castShadow=false;glass.opacity=.12;surfaceMat.opacity=.54;
 const INIT_LEVEL=1.18;
 const dropMat=new THREE.MeshBasicMaterial({color:'#e23b32',transparent:true,opacity:.46,depthWrite:false,side:THREE.DoubleSide});dropMat.userData.noMaterialFinish=true;
 const sliceEdgeMat=new THREE.MeshBasicMaterial({color:'#c9222b',depthWrite:false});
-const waterDrop=cyl(.621,1,dropMat,vessel,0,INIT_LEVEL,0);waterDrop.castShadow=false;waterDrop.receiveShadow=false;waterDrop.renderOrder=6;
+const waterDrop=mesh(new THREE.CylinderGeometry(.621,.621,1,80,1,true),dropMat,vessel,0,INIT_LEVEL,0);dropMat.opacity=.19;dropMat.side=THREE.FrontSide;waterDrop.castShadow=false;waterDrop.receiveShadow=false;waterDrop.renderOrder=6;
 const initSliceRing=ring(.621,.012,sliceEdgeMat,vessel,0,INIT_LEVEL,0);initSliceRing.castShadow=false;initSliceRing.renderOrder=8;
 const waterSliceRing=ring(.621,.01,sliceEdgeMat,vessel,0,INIT_LEVEL,0);waterSliceRing.castShadow=false;waterSliceRing.renderOrder=7;
 // A small batch of etched calibration lines establishes the vessel scale without crowding it.
@@ -417,8 +419,8 @@ function tick(now){requestAnimationFrame(tick);let dt=Math.min((now-last)/1000,.
  bracket.position.set(bx,by+1.18,0);bracket.scale.x=state.phase===3?2.25:1; // rail slides on the upright while lowering
  if(state.phase<0){bucket.position.set(1.10,0,0);mass.position.set(-1.24,.315,.50);thread.visible=false;}else if(state.phase===0||state.phase===3){bucket.position.set(bx,by+hookLocal-1.005,0);mass.position.set(-1.24,.315,.50);thread.visible=false;}else{bucket.position.set(1.10,0,0);mass.position.set(-.45,state.phase===1?2.092:phys.cy,0);thread.visible=true;const bottom=mass.position.y+.391,top=by+hookLocal+.018;thread.position.set(-.45,(bottom+top)/2,0);thread.scale.y=Math.max(.01,top-bottom);}
  const vh=state.caught/1000/(Math.PI*.285**2);bucketWater.visible=state.caught>.01;bucketWater.scale.y=Math.max(.0001,vh);bucketWater.position.y=.078+vh/2;
- let level=state.phase===3?INIT_LEVEL-state.peak/area*.1:state.phase===2?state.water:INIT_LEVEL;water.scale.y=(level-.06)/1.12;water.position.y=(level+.06)/2;waterSurface.position.y=level+.001;
- const drop=Math.max(0,INIT_LEVEL-level),dropH=Math.max(drop,.012);waterDrop.scale.y=dropH;waterDrop.position.y=drop>.012?(level+INIT_LEVEL)/2:INIT_LEVEL+.006;waterSliceRing.position.y=level+.002;waterSliceRing.visible=drop>.02;
+ let level=state.phase===3?INIT_LEVEL-state.peak/area*.1:state.phase===2?state.water:INIT_LEVEL;water.scale.y=(level-.06)/1.12;water.position.y=(level+.06)/2;waterSurface.position.y=level+.001;meniscus.position.y=level+.001;
+ const drop=Math.max(0,INIT_LEVEL-level),dropH=Math.max(drop,.00001);waterDrop.visible=drop>.00001;initSliceRing.visible=drop>.00001;waterDrop.scale.y=dropH;waterDrop.position.y=(level+INIT_LEVEL)/2;waterSliceRing.position.y=level+.002;waterSliceRing.visible=false;
  stream.visible=flowing;innerFlow.visible=flowing;for(let i=0;i<droplets.length;i++){let q=(simTime*1.45+i/droplets.length)%1;droplets[i].position.set(vessel.position.x+spoutOx+.16*q,spoutOy-.62*q*q,.005);}
  const host=document.querySelector('.stage'),w=host.clientWidth,h=host.clientHeight;if(canvas.width!==Math.round(w*renderer.getPixelRatio())||canvas.height!==Math.round(h*renderer.getPixelRatio())){renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
  const responsive=window.innerWidth<=800?1.02:1;const target=new THREE.Vector3(-.25+panX,2.45+panY,0);camera.position.set(target.x+distance*responsive*Math.cos(pitch)*Math.sin(yaw),target.y+distance*responsive*Math.sin(pitch),distance*responsive*Math.cos(pitch)*Math.cos(yaw));camera.lookAt(target);

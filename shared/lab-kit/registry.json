@@ -194,7 +194,9 @@
           "commit": "429d9502b2fb70adbe0ada23398c3d74c4ffbf81",
           "repository": "zmdyy/3Dmodel2",
           "locator": "glass / waterMat / surfaceMat / vessel / lights",
-          "sha256": "1cb452698a4b294ea5d81382ee327efcb9b01b8a310ec8583700d6c68dfdd170"
+          "extraction_sha256": "1cb452698a4b294ea5d81382ee327efcb9b01b8a310ec8583700d6c68dfdd170",
+          "sha256": "b7143e00db51b2a179b36f9078b77e610e2bad7766d226b7d402919159cfdf4b",
+          "source_revision_note": "Current case updated 2026-12-23; commit and extraction_sha256 identify original extraction, not a re-extraction of shared geometry."
         }
       ],
       "limits": [
@@ -252,7 +254,9 @@
           "commit": "429d9502b2fb70adbe0ada23398c3d74c4ffbf81",
           "repository": "zmdyy/3Dmodel2",
           "locator": "stand / bracket",
-          "sha256": "1cb452698a4b294ea5d81382ee327efcb9b01b8a310ec8583700d6c68dfdd170"
+          "extraction_sha256": "1cb452698a4b294ea5d81382ee327efcb9b01b8a310ec8583700d6c68dfdd170",
+          "sha256": "b7143e00db51b2a179b36f9078b77e610e2bad7766d226b7d402919159cfdf4b",
+          "source_revision_note": "Current case updated 2026-12-23; commit and extraction_sha256 identify original extraction, not a re-extraction of shared geometry."
         }
       ],
       "limits": [

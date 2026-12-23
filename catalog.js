@@ -638,7 +638,7 @@ window.MODEL_CATALOG = [
       "PBR",
       "React"
     ],
-    "path": "models/water-boiling.html?v=20261029-v12",
+    "path": "models/water-boiling.html?v=20261223-glass-four",
     "symbol": "沸",
     "accent": "amber",
     "cover": "assets/covers/water-boiling-scene.jpg?v=20261101-crane-cover"
@@ -875,7 +875,7 @@ window.MODEL_CATALOG = [
       "示数差",
       "方向探究"
     ],
-    "path": "models/buoyancy-measurement.html?v=20261212-direction&gallery=20261223-catalog-refresh",
+    "path": "models/buoyancy-measurement.html?v=20261223-glass-four",
     "cover": "assets/covers/buoyancy-measurement-20261223.jpg?v=20261223-catalog-refresh",
     "symbol": "浮",
     "accent": "blue"
@@ -1046,7 +1046,7 @@ window.MODEL_CATALOG = [
       "测力计",
       "溢水杯"
     ],
-    "path": "models/archimedes-principle.html?v=20261023-four-rows3",
+    "path": "models/archimedes-principle.html?v=20261223-glass-four",
     "symbol": "浮",
     "accent": "green"
   },
@@ -1872,7 +1872,7 @@ window.MODEL_CATALOG = [
       "气体压缩",
       "装配剖视"
     ],
-    "path": "models/flask-submarine.html?v=20261102-glass-section-v5",
+    "path": "models/flask-submarine.html?v=20261223-glass-four",
     "cover": "assets/covers/flask-submarine-scene.jpg?v=20261102-glass-section-v5",
     "symbol": "潜",
     "accent": "blue"

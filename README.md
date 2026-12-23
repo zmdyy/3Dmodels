@@ -39,7 +39,7 @@
 | [安培定则](https://zmdyy.github.io/3Dmodels/models/ampere-rule.html?v=20261223-catalog-refresh) | 观察匝数较少、两端沿切线引出的通电螺线管，利用电流箭头、机器人右手四指和拇指判断 N 极。反向电流时磁极与手势同步变化；可切换教材、立体及两端视角，显示或隐藏磁感线、标注与电流箭头。 |
 | [电磁继电器 · 常开控灯](https://zmdyy.github.io/3Dmodels/models/electromagnetic-relay.html) | 闭合实验单刀开关，观察线圈吸引衔铁、常开触点接通和灯泡点亮；断电后观察弹簧复位。两路各由一节干电池供电，可慢放、俯视接线或查看触点特写。 |
 | [纸筒照相机 · 伸缩调焦](https://zmdyy.github.io/3Dmodels/models/paper-tube-camera.html?v=20261026-v1&gallery=20261223-catalog-refresh) | 固定盆景，移动照相机改变物距；调节透镜焦距并观察透镜形状变化，伸缩纸筒调整透镜与薄膜间距。支持剖开外壳但保留拍摄场景、薄膜正视、光路观察及带物距、像距、像高和厘米刻度的同尺度对比卡，可导出 PNG 或 SVG。 |
-| [浮力的测量](https://zmdyy.github.io/3Dmodels/models/buoyancy-measurement.html?v=20261212-direction&gallery=20261223-catalog-refresh) | 用弹簧测力计比较物体在空气中与浸入液体时的示数，可升降物体、放大刻度并记录读数。方向探究中用细线把乒乓球系在杯底，倾斜容器后观察细线、液面和浮力方向，按需显示受力箭头。 |
+| [浮力的测量](https://zmdyy.github.io/3Dmodels/models/buoyancy-measurement.html?v=20261223-glass-four) | 用弹簧测力计比较物体在空气中与浸入液体时的示数，可升降物体、放大刻度并记录读数。方向探究中用细线把乒乓球系在杯底，倾斜容器后观察细线、液面和浮力方向，按需显示受力箭头。 |
 | [螺口灯泡装配与接线](https://zmdyy.github.io/3Dmodels/models/e27-bulb.html?v=20261018-nav1&gallery=20261223-catalog-refresh) | 模拟灯泡拧入灯座，观察底部中心触点、螺纹金属壳和火线、零线的连接关系；操作开关，比较正确接线和危险接线的教学示意。支持半剖切、透明/实体切换、接点与电流方向标注，以及灯座底部接线特写。 |
 | [力与平衡实验室](https://zmdyy.github.io/3Dmodels/models/force-balance-lab.html) | 七组交互力学实验，涵盖微小形变、弹簧测力计、重力、运动与惯性、二力平衡、摩擦力与二力的合成。支持触屏与单文件离线打开。 |
 | [声音与振动实验室](https://zmdyy.github.io/3Dmodels/models/sound-vibration-lab.html) | 六组交互实验，从用乒乓球观察音叉微振动，到逐线超声成像。包含真空罩、音调与响度、共振、声呐测深和行车回波。单文件可离线使用。 |
@@ -82,7 +82,7 @@
 - [干湿球温度计 · 蒸发吸热与空气湿度](https://zmdyy.github.io/3Dmodels/models/wet-dry-bulb-psychrometer.html?v=20261030-v11) — 双温度计 · 蒸发降温 · 湿度估算 · 放大读数 · [源码](./models/wet-dry-bulb-psychrometer.html)
 - [温度计与热膨胀 · 九种结构探究](https://zmdyy.github.io/3Dmodels/models/thermometers-thermal-expansion.html?v=20261108-nav) — 水银狭道 · 双金属直片 · 波登管 · 金属杆 · 空气温度计 · [源码](./models/thermometers-thermal-expansion.html)
 - [海波与石蜡 · 熔化与凝固实验室](https://zmdyy.github.io/3Dmodels/models/melting-freezing-lab.html?v=20261030-v12) — 水浴加热 · 物态显色 · 熔化平台 · 手动开始凝固 · [源码](./models/melting-freezing-lab.html)
-- [观察水沸腾 · 三维精密实验室](https://zmdyy.github.io/3Dmodels/models/water-boiling.html?v=20261029-v12) — 酒精灯加热 · 气泡演化 · 分层水温 · 余热冷却 · [源码](./models/water-boiling.html)
+- [观察水沸腾 · 三维精密实验室](https://zmdyy.github.io/3Dmodels/models/water-boiling.html?v=20261223-glass-four) — 酒精灯加热 · 气泡演化 · 分层水温 · 余热冷却 · [源码](./models/water-boiling.html)
 - [水与食用油 · 比较吸热能力](https://zmdyy.github.io/3Dmodels/models/specific-heat-water-oil.html?v=20261027-v9) — 双杯同步加热 · 温度—时间图像 · 吃包子大赛 · [源码](./models/specific-heat-water-oil.html)
 
 </details>
@@ -129,11 +129,11 @@
 - [绿豆密度 · 等体积替代](https://zmdyy.github.io/3Dmodels/models/mung-bean-density.html?v=20261026-1) — 四步实验、四次称量与物理量总览 · [源码](./models/mung-bean-density.html)
 - [弹簧测力计 · 三种结构](https://zmdyy.github.io/3Dmodels/models/spring-force-meters.html?v=20261128-v10) — 圆筒式、条形盒式与开放式 · [源码](./models/spring-force-meters.html)
 - [深中通道 E15 · 沉管浮运安装](https://zmdyy.github.io/3Dmodels/models/shenzhong-e15.html?v=20261026-v26) — 十阶段施工演示 · 分阶段自动跟随镜头 · [源码](./models/shenzhong-e15.html)
-- [浮力的测量](https://zmdyy.github.io/3Dmodels/models/buoyancy-measurement.html?v=20261212-direction&gallery=20261223-catalog-refresh) — 空气/液体中称量 · 示数差 · 浮力方向 · [浮力的方向（倾斜容器观察乒乓球与细线）](https://zmdyy.github.io/3Dmodels/models/buoyancy-measurement.html?v=20261212-direction&gallery=20261223-catalog-refresh#direction) · [源码](./models/buoyancy-measurement.html)
+- [浮力的测量](https://zmdyy.github.io/3Dmodels/models/buoyancy-measurement.html?v=20261223-glass-four) — 空气/液体中称量 · 示数差 · 浮力方向 · [浮力的方向（倾斜容器观察乒乓球与细线）](https://zmdyy.github.io/3Dmodels/models/buoyancy-measurement.html?v=20261223-glass-four#direction) · [源码](./models/buoyancy-measurement.html)
 - [浮力与密度实验室](https://zmdyy.github.io/3Dmodels/models/buoyancy-density-lab.html?v=20261102-glass-b22) — 标准实验、溢水杯、剪绳、底部拴绳与套杯托起 · [源码](./models/buoyancy-density-lab.html)
 - [质量与密度](https://zmdyy.github.io/3Dmodels/models/tray-balance.html?v=20261223-zero-equivalence&gallery=20261223-catalog-refresh) — 质量测量 · 液体/固体密度 · 特殊法 · 自由实验 · [源码](./models/tray-balance.html)
 - [筒车灌田 · 机械能转化](https://zmdyy.github.io/3Dmodels/models/water-wheel.html?v=20261023-1) — 水流驱动、竹筒提水与梯田灌溉 · [源码](./models/water-wheel.html)
-- [阿基米德原理](https://zmdyy.github.io/3Dmodels/models/archimedes-principle.html?v=20261023-four-rows3) — 排水称重实验 · [源码](./models/archimedes-principle.html)
+- [阿基米德原理](https://zmdyy.github.io/3Dmodels/models/archimedes-principle.html?v=20261223-glass-four) — 排水称重实验 · [源码](./models/archimedes-principle.html)
 - [微小压强计](https://zmdyy.github.io/3Dmodels/models/micro-pressure-gauge.html?v=20261020-ortho2) — 橡皮膜、开口玻璃管与气流侧向取压 · [源码](./models/micro-pressure-gauge.html)
 - [水从哪里喷得更远？](https://zmdyy.github.io/3Dmodels/models/water-jet-range.html?v=20261126-drain) — 液体压强 · 三孔喷水 · 出水速度与射程 · [源码](./models/water-jet-range.html)
 - [手压抽水机](https://zmdyy.github.io/3Dmodels/models/piston-pump.html?v=20261018-ui1) — 引水、密封与两个单向阀的自由探究 · [源码](./models/piston-pump.html)
@@ -145,7 +145,7 @@
 - [古代杠杆工坊](https://zmdyy.github.io/3Dmodels/models/ancient-levers.html?v=20261018-nav1) — 桔槔、踏碓与单碓／四碓水力机械 · [源码](./models/ancient-levers.html)
 - [潜水钟 · 空气与水压](https://zmdyy.github.io/3Dmodels/models/diving-bell.html?v=20261018-nav1) — 前海傍晚海岸中的存气、补气与水压观察 · [源码](./models/diving-bell.html)
 - [滑轮实验室](https://zmdyy.github.io/3Dmodels/models/pulley-lab.html?v=20261018-nav1) — 定滑轮、动滑轮、滑轮组与等效杠杆 · [源码](./models/pulley-lab.html)
-- [烧瓶潜水艇](https://zmdyy.github.io/3Dmodels/models/flask-submarine.html?v=20261102-glass-section-v5) — 双管烧瓶的进排水与浮沉 · [源码](./models/flask-submarine.html)
+- [烧瓶潜水艇](https://zmdyy.github.io/3Dmodels/models/flask-submarine.html?v=20261223-glass-four) — 双管烧瓶的进排水与浮沉 · [源码](./models/flask-submarine.html)
 - [重力输液 · 玻璃瓶与软袋](https://zmdyy.github.io/3Dmodels/models/gravity-infusion.html?v=20261102-material-v4) — 独立进气、袋壁收缩与压差驱动 · [源码](./models/gravity-infusion.html)
 
 </details>
