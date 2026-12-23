@@ -17,11 +17,13 @@ window.MODEL_CATALOG = [
       "压载水",
       "海浪",
       "Three.js",
-      "离线"
+      "离线",
+      "船舶稳性"
     ],
-    "path": "models/ship-draft-buoyancy.html?v=20261207-clay",
+    "path": "models/ship-draft-buoyancy.html?v=20261207-clay&gallery=20261223-catalog-refresh",
     "symbol": "船",
-    "accent": "blue"
+    "accent": "blue",
+    "cover": "assets/covers/ship-draft-buoyancy-20261223.jpg?v=20261223-catalog-refresh"
   },
   {
     "id": "force-balance-lab",
@@ -48,7 +50,7 @@ window.MODEL_CATALOG = [
   {
     "id": "sound-vibration-lab",
     "title": "声音与振动实验室",
-    "subtitle": "声音的产生、传播、特性与超声应用",
+    "subtitle": "声音产生与传播 · 真空罩 · 声音特性 · 共振与回声应用",
     "category": "声学与电磁",
     "summary": "六组交互探究，从音叉与乒乓球、空气微元和真空罩，到钢尺、琴弦与共振，再到山谷回声、声呐测深、超声成像和行车测量。支持播放、暂停、记录及三维视角操作，单文件可离线使用。",
     "tags": [
@@ -699,9 +701,9 @@ window.MODEL_CATALOG = [
   {
     "id": "paper-tube-camera",
     "title": "纸筒照相机 · 伸缩调焦",
-    "subtitle": "靠近与远离拍摄 · 像高测量与同尺度对比",
+    "subtitle": "伸缩调焦 · 可变焦距 · 薄膜上的像 · 同尺度对照",
     "category": "光学仪器",
-    "summary": "固定盆景，移动照相机改变物距；伸缩纸筒恢复清晰，保存带厘米刻度、物距、像距和像高的同尺度对比卡。支持剖面光路、薄膜正视及对比图片导出。",
+    "summary": "固定盆景，移动照相机改变物距；调节透镜焦距并观察透镜形状变化，伸缩纸筒调整透镜与薄膜间距。支持剖开外壳但保留拍摄场景、薄膜正视、光路观察及带物距、像距、像高和厘米刻度的同尺度对比卡，可导出 PNG 或 SVG。",
     "tags": [
       "照相机",
       "凸透镜",
@@ -711,10 +713,15 @@ window.MODEL_CATALOG = [
       "物距",
       "像距",
       "像高",
-      "对比实验"
+      "对比实验",
+      "焦距",
+      "透镜形变",
+      "纸筒",
+      "薄膜",
+      "同尺度"
     ],
-    "path": "models/paper-tube-camera.html?v=20261026-v1",
-    "cover": "assets/covers/paper-tube-camera-scene.jpg?v=20261026-v1",
+    "path": "models/paper-tube-camera.html?v=20261026-v1&gallery=20261223-catalog-refresh",
+    "cover": "assets/covers/paper-tube-camera-20261223.jpg?v=20261223-catalog-refresh",
     "symbol": "像",
     "accent": "blue"
   },
@@ -845,9 +852,9 @@ window.MODEL_CATALOG = [
   {
     "id": "buoyancy-measurement",
     "title": "浮力的测量",
-    "subtitle": "空气中称重 · 浸入液体 · 浮力的方向",
+    "subtitle": "空气/液体中称量 · 示数差 · 浮力方向",
     "category": "力学实验",
-    "summary": "用弹簧测力计比较重物在空气中和浸入液体时的示数。将浸没的乒乓球用细线系在杯底，左右倾斜容器，观察细线与水面的方向。可切换正视、斜视，按需显示浮力箭头。",
+    "summary": "用弹簧测力计比较物体在空气中与浸入液体时的示数，可升降物体、放大刻度并记录读数。方向探究中用细线把乒乓球系在杯底，倾斜容器后观察细线、液面和浮力方向，按需显示受力箭头。",
     "tags": [
       "浮力",
       "浮力的测量",
@@ -863,10 +870,13 @@ window.MODEL_CATALOG = [
       "玻璃容器",
       "Three.js",
       "SVG",
-      "离线"
+      "离线",
+      "称量",
+      "示数差",
+      "方向探究"
     ],
-    "path": "models/buoyancy-measurement.html?v=20261212-direction",
-    "cover": "assets/covers/buoyancy-measurement-scene.jpg?v=20261128-vector-v4",
+    "path": "models/buoyancy-measurement.html?v=20261212-direction&gallery=20261223-catalog-refresh",
+    "cover": "assets/covers/buoyancy-measurement-20261223.jpg?v=20261223-catalog-refresh",
     "symbol": "浮",
     "accent": "blue"
   },
@@ -893,19 +903,32 @@ window.MODEL_CATALOG = [
   {
     "id": "tray-balance",
     "title": "质量与密度",
-    "subtitle": "触屏称量、液体与固体密度、特殊法测量",
+    "subtitle": "质量测量 · 液体/固体密度 · 特殊法 · 自由实验",
     "category": "力学实验",
-    "summary": "通过点击器材完成调零、称量、量筒读数与密度计算，支持缺少量筒或砝码时借助水测量。可交互器材以闪烁圆点提示，分度盘在偏离平衡时放大显示。",
+    "summary": "四个实验模块：用托盘天平调零、称量并亲自读数，测清水、食用油、盐水及多种固体的密度；支持泡沫压沉、粗盐拓展和缺量筒/砝码的特殊法。自由实验可设置游码、指针和砝码异常，比较多次测量，观察生锈、缺损及零点偏差的右盘等效并判断误差方向。支持单/双平衡螺母、读数放大和触屏操作。",
     "tags": [
       "托盘天平",
       "质量测量",
       "调零",
       "游码",
       "砝码",
-      "相对误差"
+      "相对误差",
+      "密度",
+      "液体密度",
+      "固体密度",
+      "泡沫",
+      "粗盐",
+      "量筒",
+      "特殊法",
+      "自由实验",
+      "误差探究",
+      "生锈砝码",
+      "缺损砝码",
+      "零点偏差",
+      "单平衡螺母"
     ],
-    "path": "models/tray-balance.html?v=20261223-zero-equivalence",
-    "cover": "assets/covers/tray-balance-scene.jpg?v=20261025-1",
+    "path": "models/tray-balance.html?v=20261223-zero-equivalence&gallery=20261223-catalog-refresh",
+    "cover": "assets/covers/tray-balance-20261223.jpg?v=20261223-catalog-refresh",
     "symbol": "衡",
     "accent": "green"
   },
@@ -1214,17 +1237,23 @@ window.MODEL_CATALOG = [
   },
   {
     "id": "e27-bulb",
-    "cover": "assets/covers/e27-bulb.png?v=20261006",
+    "cover": "assets/covers/e27-bulb-20261223.jpg?v=20261223-catalog-refresh",
     "title": "螺口灯泡装配与接线",
-    "subtitle": "E27 灯泡、灯座与家庭电路",
+    "subtitle": "灯泡与灯座 · 拧入/拧出 · 通断电与正确接线",
     "category": "家庭电路",
-    "summary": "动态演示灯泡拧入灯座、内部触点接触以及火线与零线的正确接法，可进行透明与剖切观察。",
+    "summary": "模拟灯泡拧入灯座，观察底部中心触点、螺纹金属壳和火线、零线的连接关系；操作开关，比较正确接线和危险接线的教学示意。支持半剖切、透明/实体切换、接点与电流方向标注，以及灯座底部接线特写。",
     "tags": [
       "家庭电路",
       "安全用电",
-      "装配"
+      "装配",
+      "螺口灯泡",
+      "火线",
+      "零线",
+      "灯座",
+      "单刀开关",
+      "接线"
     ],
-    "path": "models/e27-bulb.html?v=20261018-nav1",
+    "path": "models/e27-bulb.html?v=20261018-nav1&gallery=20261223-catalog-refresh",
     "symbol": "☼",
     "accent": "orange"
   },
@@ -1319,19 +1348,22 @@ window.MODEL_CATALOG = [
   },
   {
     "id": "ampere-rule",
-    "cover": "assets/covers/ampere-rule.png?v=20261007",
+    "cover": "assets/covers/ampere-rule-20261223.jpg?v=20261223-catalog-refresh",
     "title": "安培定则",
-    "subtitle": "机器人右手握持与螺线管磁极判断",
+    "subtitle": "右手螺旋定则 · 相切引线与电流方向 · 磁极判断",
     "category": "声学与电磁",
-    "summary": "用机器人右手对应螺线管中的电流方向与 N 极。改变电流方向，观察四指、拇指和磁极同步切换；可显示磁感线、调节手部透明度，并从两端观察。",
+    "summary": "观察匝数较少、两端沿切线引出的通电螺线管，利用电流箭头、机器人右手四指和拇指判断 N 极。反向电流时磁极与手势同步变化；可切换教材、立体及两端视角，显示或隐藏磁感线、标注与电流箭头。",
     "tags": [
       "安培定则",
       "右手螺旋定则",
       "通电螺线管",
       "电生磁",
-      "磁感线"
+      "磁感线",
+      "相切引线",
+      "磁极",
+      "右手定则"
     ],
-    "path": "models/ampere-rule.html",
+    "path": "models/ampere-rule.html?v=20261223-catalog-refresh",
     "symbol": "N",
     "accent": "violet"
   },
@@ -1500,16 +1532,19 @@ window.MODEL_CATALOG = [
     "id": "refracting-telescope",
     "cover": "assets/covers/refracting-telescope.png?v=20261016-scene",
     "title": "折射式天文望远镜",
-    "subtitle": "开普勒式 · 焦平面实像与目镜调焦",
+    "subtitle": "开普勒式 · 分步光路 · 入眼视角推导与远处 3D 目标",
     "category": "光学仪器",
-    "summary": "比较裸眼与望远镜的入眼视角，逐步观察物镜成像和目镜出射，查看几何推导。支持剖视、调焦与远处 3D 目标观察，模拟凸透镜的玻璃透射与反光。",
+    "summary": "观察物镜成实像、目镜调焦及裸眼和望远镜的入眼视角差异；可分步显示入射、物镜成像和目镜与人眼的完整光路，切换裸眼/望远镜视场，结合几何推导解释远处目标细节为何更易辨认。支持外观、半剖、拆解及镜组组合。",
     "tags": [
       "折射式望远镜",
       "凸透镜",
       "焦平面",
       "倒立实像",
       "调焦",
-      "光路"
+      "光路",
+      "入眼视角",
+      "目镜视场",
+      "几何推导"
     ],
     "path": "models/refracting-telescope.html?v=20261201-telescope-glass",
     "symbol": "🔭",
@@ -1591,11 +1626,11 @@ window.MODEL_CATALOG = [
   },
   {
     "id": "eye-accommodation",
-    "cover": "assets/covers/eye-accommodation.png?v=20261006",
-    "title": "眼睛的调节与视角",
-    "subtitle": "晶状体调焦、视网膜成像与可辨细节",
+    "cover": "assets/covers/eye-accommodation-20261223.jpg?v=20261223-catalog-refresh",
+    "title": "眼睛的调节 · 成像、矫正与视角",
+    "subtitle": "晶状体连续调焦 · 近视与远视矫正 · 视角和感光采样",
     "category": "光与视觉",
-    "summary": "可旋转的眼球半剖模型与箭头光线；固定晶状体观察视网膜前后成像，用独立近看区辨认像的位置。高清矢量视角图和同尺度感光采样说明远处细节为何难辨。",
+    "summary": "旋转眼球半剖模型，改变观察距离，比较晶状体真实比例变化与放大形变；观察睫状肌及悬韧带、视网膜成像和理论像面。切换正常、近视或远视，选择凸透镜/凹透镜并调至清晰，比较矫正前后。另用同尺度图和感光采样探究近处与远处物体的可辨细节。",
     "tags": [
       "眼睛",
       "角膜",
@@ -1604,9 +1639,18 @@ window.MODEL_CATALOG = [
       "晶状体",
       "调节",
       "成像",
-      "视角"
+      "视角",
+      "近视",
+      "远视",
+      "视力矫正",
+      "凸透镜",
+      "凹透镜",
+      "睫状肌",
+      "悬韧带",
+      "调焦",
+      "感光采样"
     ],
-    "path": "models/eye-accommodation.html",
+    "path": "models/eye-accommodation.html?v=20261223-catalog-refresh",
     "symbol": "👁",
     "accent": "blue"
   },
@@ -1731,11 +1775,11 @@ window.MODEL_CATALOG = [
   },
   {
     "id": "convex-lens",
-    "cover": "assets/covers/convex-lens.png",
+    "cover": "assets/covers/convex-lens-20261223.jpg?v=20261223-catalog-refresh",
     "title": "凸透镜成像规律",
-    "subtitle": "3D光具座与2D光路联动实验",
+    "subtitle": "3D/2D 联动 · 对调物屏 · 遮挡与成像 · 视力矫正拓展",
     "category": "光学现象",
-    "summary": "调节物距、焦距、光屏及遮光板，联动观察三维光具座与二维光路；支持物像高度测量。新增视力矫正拓展：固定光屏，选择前置凸透镜或凹透镜并调节强度，让像重新清晰落在光屏上。",
+    "summary": "调节物距、透镜焦距、光屏位置和遮挡比例，比较实像、虚像与清晰程度；支持物像高度测量、物与光屏对调、正视或立体观察，以及独立缩放二维光路。矫正拓展中固定光屏，选择前置凸透镜或凹透镜并调节强度，使像重新清晰落在光屏上。",
     "tags": [
       "凸透镜",
       "光具座",
@@ -1746,9 +1790,13 @@ window.MODEL_CATALOG = [
       "视力矫正",
       "近视模型",
       "远视模型",
-      "双透镜"
+      "双透镜",
+      "光路作图",
+      "遮挡透镜",
+      "物屏对调",
+      "2D缩放"
     ],
-    "path": "models/convex-lens.html?v=20261113-view-screen",
+    "path": "models/convex-lens.html?v=20261113-view-screen&gallery=20261223-catalog-refresh",
     "symbol": "↔",
     "accent": "violet"
   },

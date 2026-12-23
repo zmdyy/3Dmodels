@@ -4,7 +4,7 @@
 
 面向初中物理课堂、实验教学、跨学科实践与学生自主探究的浏览器交互资源库。项目从教材实验出发，延伸到生活器具、工程技术和真实应用，将三维结构、动态过程、实验操作、物理量与图像联系起来。
 
-**当前正式目录：89 个案例 · 14 个分类**（2026-11-28，依据 `catalog.js` 逐项统计；多实验页面按一个入口计。）
+**当前正式目录：91 个案例 · 14 个分类**（2026-12-23，依据 `catalog.js` 逐项统计；多实验页面按一个入口计。）
 
 [在线体验 · 无需安装](https://zmdyy.github.io/3Dmodels/) · [完整案例目录](#完整案例目录) · [离线使用](#离线使用) · [开发与资源复用](#开发与资源复用) · [问题反馈](https://github.com/zmdyy/3Dmodels/issues)
 
@@ -18,20 +18,29 @@
 
 ## 场景预览
 
-以下图片来自仓库现有案例封面，点击可直接进入在线交互页面。
+以下图片均来自仓库案例的实际运行画面，点击进入对应的在线交互页面。
 
-| **运动与能量探究实验室** | **彩虹与霓 · 从一颗水滴到天空** | **浮沉子 · 定量探究实验** |
+| **质量与密度** | **眼睛的调节 · 成像、矫正与视角** | **电磁继电器 · 常开控灯** |
 | --- | --- | --- |
-| [![运动与能量探究实验室](./assets/covers/motion-energy-lab.jpg)](https://zmdyy.github.io/3Dmodels/models/motion-energy-lab.html?v=20261128-parallel) | [![彩虹与霓 · 从一颗水滴到天空](./assets/covers/rainbow-and-secondary-scene.jpg)](https://zmdyy.github.io/3Dmodels/models/rainbow-and-secondary.html) | [![浮沉子 · 定量探究实验](./assets/covers/cartesian-diver-scene.jpg)](https://zmdyy.github.io/3Dmodels/models/cartesian-diver.html?v=20261125-v9-touch) |
+| [![质量与密度](./assets/covers/tray-balance-20261223.jpg)](https://zmdyy.github.io/3Dmodels/models/tray-balance.html?v=20261223-zero-equivalence&gallery=20261223-catalog-refresh) | [![眼睛的调节 · 成像、矫正与视角](./assets/covers/eye-accommodation-20261223.jpg)](https://zmdyy.github.io/3Dmodels/models/eye-accommodation.html?v=20261223-catalog-refresh) | [![电磁继电器 · 常开控灯](./assets/covers/electromagnetic-relay.jpg)](https://zmdyy.github.io/3Dmodels/models/electromagnetic-relay.html) |
 
-| **冰箱把热送到哪里？** | **家庭电路** | **深中通道 E15 · 沉管浮运安装** |
+| **轮船吃水与浮力实验室** | **声音与振动实验室** | **冰箱把热送到哪里？** |
 | --- | --- | --- |
-| [![冰箱把热送到哪里？](./assets/covers/refrigerator-refrigeration-scene.jpg)](https://zmdyy.github.io/3Dmodels/models/refrigerator-refrigeration.html) | [![家庭电路](./assets/covers/energy-meter-scene.jpg)](https://zmdyy.github.io/3Dmodels/models/energy-meter.html?v=20261125-household-circuit) | [![深中通道 E15 · 沉管浮运安装](./assets/covers/shenzhong-e15-scene.jpg)](https://zmdyy.github.io/3Dmodels/models/shenzhong-e15.html?v=20261026-v26) |
+| [![轮船吃水与浮力实验室](./assets/covers/ship-draft-buoyancy-20261223.jpg)](https://zmdyy.github.io/3Dmodels/models/ship-draft-buoyancy.html?v=20261207-clay&gallery=20261223-catalog-refresh) | [![声音与振动实验室](./assets/covers/sound-vibration-lab.jpg)](https://zmdyy.github.io/3Dmodels/models/sound-vibration-lab.html) | [![冰箱把热送到哪里？](./assets/covers/refrigerator-refrigeration-scene.jpg)](https://zmdyy.github.io/3Dmodels/models/refrigerator-refrigeration.html) |
 
 ## 近期新增与重点案例
 
 | 案例 | 教学与交互特点 |
 |:---|:---|
+| [质量与密度](https://zmdyy.github.io/3Dmodels/models/tray-balance.html?v=20261223-zero-equivalence&gallery=20261223-catalog-refresh) | 四个实验模块：用托盘天平调零、称量并亲自读数，测清水、食用油、盐水及多种固体的密度；支持泡沫压沉、粗盐拓展和缺量筒/砝码的特殊法。自由实验可设置游码、指针和砝码异常，比较多次测量，观察生锈、缺损及零点偏差的右盘等效并判断误差方向。支持单/双平衡螺母、读数放大和触屏操作。 |
+| [轮船吃水与浮力实验室](https://zmdyy.github.io/3Dmodels/models/ship-draft-buoyancy.html?v=20261207-clay&gallery=20261223-catalog-refresh) | 十个三维场景：装载吃水、国际载重线点击解读、淡海水对比、排水体积、钢铁浮沉、橡皮泥实心球与敞口船的溢水杯对照、船体平衡、压载水、波浪响应及船长挑战。浮力按几何积分计算，波浪响应采用教学近似；支持双指缩放和平移、单文件离线。 |
+| [眼睛的调节 · 成像、矫正与视角](https://zmdyy.github.io/3Dmodels/models/eye-accommodation.html?v=20261223-catalog-refresh) | 旋转眼球半剖模型，改变观察距离，比较晶状体真实比例变化与放大形变；观察睫状肌及悬韧带、视网膜成像和理论像面。切换正常、近视或远视，选择凸透镜/凹透镜并调至清晰，比较矫正前后。另用同尺度图和感光采样探究近处与远处物体的可辨细节。 |
+| [凸透镜成像规律](https://zmdyy.github.io/3Dmodels/models/convex-lens.html?v=20261113-view-screen&gallery=20261223-catalog-refresh) | 调节物距、透镜焦距、光屏位置和遮挡比例，比较实像、虚像与清晰程度；支持物像高度测量、物与光屏对调、正视或立体观察，以及独立缩放二维光路。矫正拓展中固定光屏，选择前置凸透镜或凹透镜并调节强度，使像重新清晰落在光屏上。 |
+| [安培定则](https://zmdyy.github.io/3Dmodels/models/ampere-rule.html?v=20261223-catalog-refresh) | 观察匝数较少、两端沿切线引出的通电螺线管，利用电流箭头、机器人右手四指和拇指判断 N 极。反向电流时磁极与手势同步变化；可切换教材、立体及两端视角，显示或隐藏磁感线、标注与电流箭头。 |
+| [电磁继电器 · 常开控灯](https://zmdyy.github.io/3Dmodels/models/electromagnetic-relay.html) | 闭合实验单刀开关，观察线圈吸引衔铁、常开触点接通和灯泡点亮；断电后观察弹簧复位。两路各由一节干电池供电，可慢放、俯视接线或查看触点特写。 |
+| [纸筒照相机 · 伸缩调焦](https://zmdyy.github.io/3Dmodels/models/paper-tube-camera.html?v=20261026-v1&gallery=20261223-catalog-refresh) | 固定盆景，移动照相机改变物距；调节透镜焦距并观察透镜形状变化，伸缩纸筒调整透镜与薄膜间距。支持剖开外壳但保留拍摄场景、薄膜正视、光路观察及带物距、像距、像高和厘米刻度的同尺度对比卡，可导出 PNG 或 SVG。 |
+| [浮力的测量](https://zmdyy.github.io/3Dmodels/models/buoyancy-measurement.html?v=20261212-direction&gallery=20261223-catalog-refresh) | 用弹簧测力计比较物体在空气中与浸入液体时的示数，可升降物体、放大刻度并记录读数。方向探究中用细线把乒乓球系在杯底，倾斜容器后观察细线、液面和浮力方向，按需显示受力箭头。 |
+| [螺口灯泡装配与接线](https://zmdyy.github.io/3Dmodels/models/e27-bulb.html?v=20261018-nav1&gallery=20261223-catalog-refresh) | 模拟灯泡拧入灯座，观察底部中心触点、螺纹金属壳和火线、零线的连接关系；操作开关，比较正确接线和危险接线的教学示意。支持半剖切、透明/实体切换、接点与电流方向标注，以及灯座底部接线特写。 |
 | [力与平衡实验室](https://zmdyy.github.io/3Dmodels/models/force-balance-lab.html) | 七组交互力学实验，涵盖微小形变、弹簧测力计、重力、运动与惯性、二力平衡、摩擦力与二力的合成。支持触屏与单文件离线打开。 |
 | [声音与振动实验室](https://zmdyy.github.io/3Dmodels/models/sound-vibration-lab.html) | 六组交互实验，从用乒乓球观察音叉微振动，到逐线超声成像。包含真空罩、音调与响度、共振、声呐测深和行车回波。单文件可离线使用。 |
 | [运动与能量探究实验室](https://zmdyy.github.io/3Dmodels/models/motion-energy-lab.html?v=20261128-parallel) | 六阶段自主探究：阻力对运动的影响、动能与质量及速度、U形轨道、机械能转化、阻力与能量、过山车拓展。支持坡底测速、车载砝码、滑块位移色带、等时运动记录、可拖动对比浮窗及单次/连续播放。 |
@@ -42,13 +51,12 @@
 | [冰箱把热送到哪里？](https://zmdyy.github.io/3Dmodels/models/refrigerator-refrigeration.html) | 跟随制冷剂经过毛细管、蒸发器、压缩机和冷凝器，观察汽化吸热与液化放热。原位剖视可看活塞和进排气簧片开合，点击管内物态图可对照三种制冷剂的压强、沸点和熔点。 |
 | [家庭电路](https://zmdyy.github.io/3Dmodels/models/energy-meter.html?v=20261125-household-circuit) | 操作照明、插座与空调支路，比较各负载功率与总功率。切换两种电能表，观察红色脉冲指示、铝盘转动、白炽灯升温与元件内部接线。 |
 | [光的反射与折射](https://zmdyy.github.io/3Dmodels/models/reflection-refraction.html?v=20261201-ray-diagrams) | 逐步演示反射与折射光路，分别显示光线、法线和角度。切换透明介质、翻折刻度盘，还可探究光路可逆、全反射与空间光路。 |
-| [光与光谱实验室 · 色散、显色与视觉](https://zmdyy.github.io/3Dmodels/models/light-spectrum-color-vision.html?v=20261123-retina-anatomy) | 观察三棱镜色散、可见与不可见光、滤光和 RGB 像素显色。从眼球剖面逐级放大到视网膜与三维感光细胞，演示来光、信号传递和光转导，并可对照人体切片。 |
+| [光与光谱实验室 · 色散、显色与视觉](https://zmdyy.github.io/3Dmodels/models/light-spectrum-color-vision.html?v=20261204-prism-touch) | 观察三棱镜色散、可见与不可见光、滤光和 RGB 像素显色。从眼球剖面逐级放大到视网膜与三维感光细胞，演示来光、信号传递和光转导，并可对照人体切片。 |
 | [自行车 · 链传动、碟刹与简单机械](https://zmdyy.github.io/3Dmodels/models/bicycle-v346.html?v=20261101-controls-overview-v2) | 基于原始自行车 CAD 网格的高保真三维教学案例。演示脚踏曲柄与牙盘、链条和后飞轮、前叉转向、刹车把手与碟刹的联动，另含后轮浸水飞溅和摩擦力方向示意。提供演示、操作、视角、显示四个页签；部分铰接与水动力为教学重建近似模型。 |
 | [汽车起重机 · 简单机械实验室](https://zmdyy.github.io/3Dmodels/models/mobile-crane-simple-machines.html?v=20261031-v20) | 汽车起重机三维交互教学：运输收拢、缓慢展开支腿、起重准备时挂住重物，以及卷扬起吊四阶段。可调回转、变幅、伸缩、卷扬和承重绳股数，结合滑轮组、杠杆、轮轴与支腿压强进行初中物理探究。内嵌模型数据，支持离线单文件运行。 |
 | [生活中的杠杆 · 九种实物观察](https://zmdyy.github.io/3Dmodels/models/life-levers.html?v=20261108-contact-first) | 从九种生活物品观察支点、转轴、动力与阻力作用处，支持慢动作、进度拖动、蓝色操作点及实物照片对照。新增双手抬竿与双翼开瓶器旋入、拔塞过程。锤头滚动、瓶盖形变和机械联动均为定性教学演示，不用于真实力值计算。 |
 | [浮力与密度实验室](https://zmdyy.github.io/3Dmodels/models/buoyancy-density-lab.html?v=20261102-glass-b22) | 五种实验联动三维装置、SVG曲线、测力计读数和重心受力图；支持液面升高层观察、点击放大、剖切、释放动画和液体密度对比。 |
 | [深中通道 E15 · 沉管浮运安装](https://zmdyy.github.io/3Dmodels/models/shenzhong-e15.html?v=20261026-v26) | 演示船管协同浮运、受控沉放、着床精调、GINA 水力压接、内部止水、脱缆及回填；支持半透明海水、水下近景、局部剖视和手动接管镜头。 |
-| [纸筒照相机 · 伸缩调焦](https://zmdyy.github.io/3Dmodels/models/paper-tube-camera.html?v=20261026-v1) | 固定盆景，移动照相机改变物距；伸缩纸筒恢复清晰，保存带厘米刻度、物距、像距和像高的同尺度对比卡。支持剖面光路、薄膜正视及对比图片导出。 |
 
 ## 完整案例目录
 
@@ -57,9 +65,9 @@
 | 分类 | 数量 | 分类 | 数量 |
 |:---|---:|:---|---:|
 | 热学实验 | 9 | 光学现象 | 11 |
-| 光学仪器 | 3 | 力学实验 | 30 |
+| 光学仪器 | 3 | 力学实验 | 31 |
 | 综合应用 | 11 | 电学元件 | 7 |
-| 电学实验 | 3 | 声学与电磁 | 6 |
+| 电学实验 | 3 | 声学与电磁 | 7 |
 | 能源与发电 | 3 | 家庭电路 | 2 |
 | 通信与信息 | 1 | 精密机械 | 1 |
 | 光与视觉 | 1 | 生活中的物理 | 1 |
@@ -84,13 +92,13 @@
 
 - [逆反射 · 自行车与高速公路](https://zmdyy.github.io/3Dmodels/models/retroreflection.html?v=20261125-v9-touch) — 反光片、护栏轮廓标与两次／三次反射 · [源码](./models/retroreflection.html)
 - [光的折射 · 一池两世界](https://zmdyy.github.io/3Dmodels/models/refraction-island.html?v=20261110-water-surface) — 海湾观测站 · 水面上下 · 叉鱼挑战 · 弯折的铅笔 · [源码](./models/refraction-island.html)
-- [光与光谱实验室 · 色散、显色与视觉](https://zmdyy.github.io/3Dmodels/models/light-spectrum-color-vision.html?v=20261123-retina-anatomy) — 三棱镜色散 · 可见与不可见光 · 滤光 · 显示器显色 · 视杆与视锥 · [源码](./models/light-spectrum-color-vision.html)
+- [光与光谱实验室 · 色散、显色与视觉](https://zmdyy.github.io/3Dmodels/models/light-spectrum-color-vision.html?v=20261204-prism-touch) — 三棱镜色散 · 可见与不可见光 · 滤光 · 显示器显色 · 视杆与视锥 · [源码](./models/light-spectrum-color-vision.html)
 - [凹透镜成像规律](https://zmdyy.github.io/3Dmodels/models/concave-lens.html?v=20261021-1) — 正立缩小虚像与三条特殊光线 · [源码](./models/concave-lens.html)
 - [彩虹与霓 · 从一颗水滴到天空](https://zmdyy.github.io/3Dmodels/models/rainbow-and-secondary.html) — 水滴光路 · 彩虹与霓光锥 · 观察者对照 · [源码](./models/rainbow-and-secondary.html)
 - [光的反射与折射](https://zmdyy.github.io/3Dmodels/models/reflection-refraction.html?v=20261201-ray-diagrams) — 平面实验、光路可逆与空间拓展 · [源码](./models/reflection-refraction.html)
 - [海市蜃楼](https://zmdyy.github.io/3Dmodels/models/mirage.html?v=20261018-nav1) — 上蜃、下蜃与弯曲光路 · [源码](./models/mirage.html)
 - [平面镜成像规律](https://zmdyy.github.io/3Dmodels/models/plane-mirror.html?v=20261109-block-demo) — 玻璃板、等大蜡烛、像的位置与课本挡镜 · [源码](./models/plane-mirror.html)
-- [凸透镜成像规律](https://zmdyy.github.io/3Dmodels/models/convex-lens.html?v=20261113-view-screen) — 3D光具座与2D光路联动实验 · [源码](./models/convex-lens.html)
+- [凸透镜成像规律](https://zmdyy.github.io/3Dmodels/models/convex-lens.html?v=20261113-view-screen&gallery=20261223-catalog-refresh) — 3D/2D 联动 · 对调物屏 · 遮挡与成像 · 视力矫正拓展 · [源码](./models/convex-lens.html)
 - [小孔成像 · 自由探究](https://zmdyy.github.io/3Dmodels/models/pinhole-camera.html?v=20261123-pinhole-center-rays) — 开孔面积、孔形、物距与像距的三维观察 · [源码](./models/pinhole-camera.html)
 - [月光下的积水 · 光的反射](https://zmdyy.github.io/3Dmodels/models/moonlight-puddle.html?v=20261026-b4) — 迎月与背月 · 镜面反射和漫反射 · [源码](./models/moonlight-puddle.html)
 
@@ -99,15 +107,16 @@
 <details>
 <summary><strong>光学仪器（3）</strong></summary>
 
-- [纸筒照相机 · 伸缩调焦](https://zmdyy.github.io/3Dmodels/models/paper-tube-camera.html?v=20261026-v1) — 靠近与远离拍摄 · 像高测量与同尺度对比 · [源码](./models/paper-tube-camera.html)
-- [折射式天文望远镜](https://zmdyy.github.io/3Dmodels/models/refracting-telescope.html?v=20261201-telescope-glass) — 开普勒式 · 分步光路、入眼视角推导与远处 3D 目标 · [源码](./models/refracting-telescope.html)
+- [纸筒照相机 · 伸缩调焦](https://zmdyy.github.io/3Dmodels/models/paper-tube-camera.html?v=20261026-v1&gallery=20261223-catalog-refresh) — 伸缩调焦 · 可变焦距 · 薄膜上的像 · 同尺度对照 · [源码](./models/paper-tube-camera.html)
+- [折射式天文望远镜](https://zmdyy.github.io/3Dmodels/models/refracting-telescope.html?v=20261201-telescope-glass) — 开普勒式 · 分步光路 · 入眼视角推导与远处 3D 目标 · [源码](./models/refracting-telescope.html)
 - [牛顿式反射望远镜](https://zmdyy.github.io/3Dmodels/models/reflecting-telescope.html?v=20261018-nav1) — 凹面主镜 · 45°副镜 · 侧置目镜 · [源码](./models/reflecting-telescope.html)
 
 </details>
 
 <details>
-<summary><strong>力学实验（30）</strong></summary>
+<summary><strong>力学实验（31）</strong></summary>
 
+- [轮船吃水与浮力实验室](https://zmdyy.github.io/3Dmodels/models/ship-draft-buoyancy.html?v=20261207-clay&gallery=20261223-catalog-refresh) — 载重线 · 排水体积 · 橡皮泥浮沉 · 船舶稳性 · [源码](./models/ship-draft-buoyancy.html)
 - [浮沉子 · 定量探究实验](https://zmdyy.github.io/3Dmodels/models/cartesian-diver.html?v=20261125-v9-touch) — 气体压缩 · 进出水 · 浮力与排水体积 · [源码](./models/cartesian-diver.html)
 - [机翼升力 · 流速与压强](https://zmdyy.github.io/3Dmodels/models/wing-lift.html) — 文丘里管 · 鼓风机 · 正置与倒置机翼 · [源码](./models/wing-lift.html)
 - [热气球与飞艇 · 三维浮力实验室](https://zmdyy.github.io/3Dmodels/models/hot-air-balloon-airship.html) — 地面起飞 · 受力变化 · 尾舵特写 · [源码](./models/hot-air-balloon-airship.html)
@@ -120,16 +129,16 @@
 - [绿豆密度 · 等体积替代](https://zmdyy.github.io/3Dmodels/models/mung-bean-density.html?v=20261026-1) — 四步实验、四次称量与物理量总览 · [源码](./models/mung-bean-density.html)
 - [弹簧测力计 · 三种结构](https://zmdyy.github.io/3Dmodels/models/spring-force-meters.html?v=20261128-v10) — 圆筒式、条形盒式与开放式 · [源码](./models/spring-force-meters.html)
 - [深中通道 E15 · 沉管浮运安装](https://zmdyy.github.io/3Dmodels/models/shenzhong-e15.html?v=20261026-v26) — 十阶段施工演示 · 分阶段自动跟随镜头 · [源码](./models/shenzhong-e15.html)
-- [浮力的测量](https://zmdyy.github.io/3Dmodels/models/buoyancy-measurement.html?v=20261212-direction) — 空气中称重 · 浸入液体 · [浮力的方向（倾斜容器观察乒乓球与细线）](https://zmdyy.github.io/3Dmodels/models/buoyancy-measurement.html?v=20261212-direction#direction) · [源码](./models/buoyancy-measurement.html)
+- [浮力的测量](https://zmdyy.github.io/3Dmodels/models/buoyancy-measurement.html?v=20261212-direction&gallery=20261223-catalog-refresh) — 空气/液体中称量 · 示数差 · 浮力方向 · [浮力的方向（倾斜容器观察乒乓球与细线）](https://zmdyy.github.io/3Dmodels/models/buoyancy-measurement.html?v=20261212-direction&gallery=20261223-catalog-refresh#direction) · [源码](./models/buoyancy-measurement.html)
 - [浮力与密度实验室](https://zmdyy.github.io/3Dmodels/models/buoyancy-density-lab.html?v=20261102-glass-b22) — 标准实验、溢水杯、剪绳、底部拴绳与套杯托起 · [源码](./models/buoyancy-density-lab.html)
-- [质量与密度](https://zmdyy.github.io/3Dmodels/models/tray-balance.html?v=20261223-zero-equivalence) — 触屏称量、液体与固体密度及特殊法测量 · [源码](./models/tray-balance.html)
+- [质量与密度](https://zmdyy.github.io/3Dmodels/models/tray-balance.html?v=20261223-zero-equivalence&gallery=20261223-catalog-refresh) — 质量测量 · 液体/固体密度 · 特殊法 · 自由实验 · [源码](./models/tray-balance.html)
 - [筒车灌田 · 机械能转化](https://zmdyy.github.io/3Dmodels/models/water-wheel.html?v=20261023-1) — 水流驱动、竹筒提水与梯田灌溉 · [源码](./models/water-wheel.html)
 - [阿基米德原理](https://zmdyy.github.io/3Dmodels/models/archimedes-principle.html?v=20261023-four-rows3) — 排水称重实验 · [源码](./models/archimedes-principle.html)
 - [微小压强计](https://zmdyy.github.io/3Dmodels/models/micro-pressure-gauge.html?v=20261020-ortho2) — 橡皮膜、开口玻璃管与气流侧向取压 · [源码](./models/micro-pressure-gauge.html)
 - [水从哪里喷得更远？](https://zmdyy.github.io/3Dmodels/models/water-jet-range.html?v=20261126-drain) — 液体压强 · 三孔喷水 · 出水速度与射程 · [源码](./models/water-jet-range.html)
 - [手压抽水机](https://zmdyy.github.io/3Dmodels/models/piston-pump.html?v=20261018-ui1) — 引水、密封与两个单向阀的自由探究 · [源码](./models/piston-pump.html)
 - [测量小车的平均速度](https://zmdyy.github.io/3Dmodels/models/car-speed.html?v=20261018-nav1) — 斜面小车、机械秒表与误差探究 · [源码](./models/car-speed.html)
-- [力与平衡实验室](https://zmdyy.github.io/3Dmodels/models/force-balance-lab.html) — 力的作用 · 测力与重力 · 惯性 · 平衡 · 摩擦 · 合力 · [源码](./models/force-balance-lab.html) · [案例说明](./docs/reuse/cases/force-balance-lab.md)
+- [力与平衡实验室](https://zmdyy.github.io/3Dmodels/models/force-balance-lab.html) — 力与形变 · 重力 · 惯性 · 二力平衡 · 摩擦力 · 合力 · [源码](./models/force-balance-lab.html) · [案例说明](./docs/reuse/cases/force-balance-lab.md)
 - [运动与能量探究实验室](https://zmdyy.github.io/3Dmodels/models/motion-energy-lab.html?v=20261128-parallel) — 阻力与运动 · 动能影响因素 · 机械能转化 · [源码](./models/motion-energy-lab.html)
 - [滑动摩擦力演示仪](https://zmdyy.github.io/3Dmodels/models/friction-belt.html?v=20261016-pointer-zoom-v2) — 传送带 · 二力平衡 · 弹簧测力计 · [源码](./models/friction-belt.html)
 - [探究滑动摩擦力 · 手动拉动](https://zmdyy.github.io/3Dmodels/models/friction-manual-step.html?v=20261018-nav1) — Blender V9 · 弹簧测力计 · 静止到滑动 · [源码](./models/friction-manual-step.html)
@@ -181,11 +190,12 @@
 </details>
 
 <details>
-<summary><strong>声学与电磁（6）</strong></summary>
+<summary><strong>声学与电磁（7）</strong></summary>
 
-- [声音与振动实验室](https://zmdyy.github.io/3Dmodels/models/sound-vibration-lab.html) — 声音的产生和传播 · 真空罩 · 声音特性 · 共振 · 回声与超声 · [源码](./models/sound-vibration-lab.html) · [案例说明](./docs/reuse/cases/sound-vibration-lab.md)
+- [电磁继电器 · 常开控灯](https://zmdyy.github.io/3Dmodels/models/electromagnetic-relay.html) — 小电流控制另一条独立电路 · [源码](./models/electromagnetic-relay.html)
+- [声音与振动实验室](https://zmdyy.github.io/3Dmodels/models/sound-vibration-lab.html) — 声音产生与传播 · 真空罩 · 声音特性 · 共振与回声应用 · [源码](./models/sound-vibration-lab.html) · [案例说明](./docs/reuse/cases/sound-vibration-lab.md)
 - [地球磁场 · 指南针探究](https://zmdyy.github.io/3Dmodels/models/earth-magnetism.html?v=20261024-1) — 任意位置安放指南针，观察磁偏角与磁倾角 · [源码](./models/earth-magnetism.html)
-- [安培定则](https://zmdyy.github.io/3Dmodels/models/ampere-rule.html) — 机器人右手握持与螺线管磁极判断 · [源码](./models/ampere-rule.html)
+- [安培定则](https://zmdyy.github.io/3Dmodels/models/ampere-rule.html?v=20261223-catalog-refresh) — 右手螺旋定则 · 相切引线与电流方向 · 磁极判断 · [源码](./models/ampere-rule.html)
 - [电动机原理 · 四个3D实验](https://zmdyy.github.io/3Dmodels/models/motor-principles.html?v=20261018-nav1) — 导体受力、手动换向、刮漆与换向器 · [源码](./models/motor-principles.html)
 - [扬声器结构与振动](https://zmdyy.github.io/3Dmodels/models/speaker.html) — 纸盆、音圈与磁隙的装配关系 · [源码](./models/speaker.html)
 - [动圈式话筒](https://zmdyy.github.io/3Dmodels/models/dynamic-microphone.html) — 金属网罩、膜片与动圈拾音单元 · [源码](./models/dynamic-microphone.html)
@@ -205,7 +215,7 @@
 <summary><strong>家庭电路（2）</strong></summary>
 
 - [家庭电路](https://zmdyy.github.io/3Dmodels/models/energy-meter.html?v=20261125-household-circuit) — 分支功率 · 电子式与机械式电能表 · 氖管式试电笔 · [源码](./models/energy-meter.html)
-- [螺口灯泡装配与接线](https://zmdyy.github.io/3Dmodels/models/e27-bulb.html?v=20261018-nav1) — E27 灯泡、灯座与家庭电路 · [源码](./models/e27-bulb.html)
+- [螺口灯泡装配与接线](https://zmdyy.github.io/3Dmodels/models/e27-bulb.html?v=20261018-nav1&gallery=20261223-catalog-refresh) — 灯泡与灯座 · 拧入/拧出 · 通断电与正确接线 · [源码](./models/e27-bulb.html)
 
 </details>
 
@@ -226,7 +236,7 @@
 <details>
 <summary><strong>光与视觉（1）</strong></summary>
 
-- [眼睛的调节与视角](https://zmdyy.github.io/3Dmodels/models/eye-accommodation.html) — 晶状体调焦、视网膜成像与可辨细节 · [源码](./models/eye-accommodation.html)
+- [眼睛的调节 · 成像、矫正与视角](https://zmdyy.github.io/3Dmodels/models/eye-accommodation.html?v=20261223-catalog-refresh) — 晶状体连续调焦 · 近视与远视矫正 · 视角和感光采样 · [源码](./models/eye-accommodation.html)
 
 </details>
 
