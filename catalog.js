@@ -1863,7 +1863,7 @@ window.MODEL_CATALOG = [
     "title": "烧瓶潜水艇",
     "subtitle": "双管烧瓶的进排水与浮沉",
     "category": "力学实验",
-    "summary": "通过吸气进水、吹气排水改变总重力，比较漂浮、悬浮与下沉；观察双孔塞、独立气水玻璃管及乳胶管套接，支持装配剖视、拆解、浮沉数据记录与离线使用。",
+    "summary": "通过吸气进水、吹气排水改变总重力，比较漂浮、悬浮与下沉；气体粒子自由运动，排空后继续吹气可观察短管冒泡；支持装配剖视、拆解、自然缓冲浮沉与数据记录。",
     "tags": [
       "浮力",
       "重力",
@@ -1872,8 +1872,8 @@ window.MODEL_CATALOG = [
       "气体压缩",
       "装配剖视"
     ],
-    "path": "models/flask-submarine.html?v=20261223-glass-four",
-    "cover": "assets/covers/flask-submarine-scene.jpg?v=20261102-glass-section-v5",
+    "path": "models/flask-submarine.html?v=20261223-natural-damping",
+    "cover": "assets/covers/flask-submarine-20261223.jpg?v=20261223-natural-damping",
     "symbol": "潜",
     "accent": "blue"
   },

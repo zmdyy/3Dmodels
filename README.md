@@ -145,7 +145,7 @@
 - [古代杠杆工坊](https://zmdyy.github.io/3Dmodels/models/ancient-levers.html?v=20261018-nav1) — 桔槔、踏碓与单碓／四碓水力机械 · [源码](./models/ancient-levers.html)
 - [潜水钟 · 空气与水压](https://zmdyy.github.io/3Dmodels/models/diving-bell.html?v=20261018-nav1) — 前海傍晚海岸中的存气、补气与水压观察 · [源码](./models/diving-bell.html)
 - [滑轮实验室](https://zmdyy.github.io/3Dmodels/models/pulley-lab.html?v=20261018-nav1) — 定滑轮、动滑轮、滑轮组与等效杠杆 · [源码](./models/pulley-lab.html)
-- [烧瓶潜水艇](https://zmdyy.github.io/3Dmodels/models/flask-submarine.html?v=20261223-glass-four) — 双管烧瓶的进排水与浮沉 · [源码](./models/flask-submarine.html)
+- [烧瓶潜水艇](https://zmdyy.github.io/3Dmodels/models/flask-submarine.html?v=20261223-natural-damping) — 双管烧瓶的进排水与浮沉 · [源码](./models/flask-submarine.html)
 - [重力输液 · 玻璃瓶与软袋](https://zmdyy.github.io/3Dmodels/models/gravity-infusion.html?v=20261102-material-v4) — 独立进气、袋壁收缩与压差驱动 · [源码](./models/gravity-infusion.html)
 
 </details>
