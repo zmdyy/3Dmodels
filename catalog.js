@@ -1939,11 +1939,11 @@ window.MODEL_CATALOG = [
   },
   {
     "id": "moonlight-puddle",
-    "cover": "assets/covers/moonlight-puddle.svg?v=20261026-b4",
+    "cover": "assets/covers/moonlight-puddle-20261223.jpg?v=20261223-moon-unified",
     "title": "月光下的积水 · 光的反射",
     "subtitle": "迎月与背月 · 镜面反射和漫反射",
     "category": "光学现象",
-    "summary": "固定月亮、道路和两名观察者，分七阶段展示月光入射、水面镜面反射、干地漫反射与迎月、背月明暗差异；含教材式光线、虚线法线、连续镜头和双视角对照。",
+    "summary": "固定月亮、道路和两名观察者，分七阶段展示月光入射、水面镜面反射、干地漫反射与迎月、背月明暗差异；含教材式光线、虚线法线、连续镜头和双视角对照，支持鼠标与触屏旋转、平移和缩放。",
     "tags": [
       "月光",
       "积水",
@@ -1954,7 +1954,7 @@ window.MODEL_CATALOG = [
       "反射角",
       "生活中的物理"
     ],
-    "path": "models/moonlight-puddle.html?v=20261026-b4",
+    "path": "models/moonlight-puddle.html?v=20261223-moon-unified",
     "symbol": "☾",
     "accent": "blue"
   }

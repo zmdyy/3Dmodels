@@ -100,7 +100,7 @@
 - [平面镜成像规律](https://zmdyy.github.io/3Dmodels/models/plane-mirror.html?v=20261109-block-demo) — 玻璃板、等大蜡烛、像的位置与课本挡镜 · [源码](./models/plane-mirror.html)
 - [凸透镜成像规律](https://zmdyy.github.io/3Dmodels/models/convex-lens.html?v=20261113-view-screen&gallery=20261223-catalog-refresh) — 3D/2D 联动 · 对调物屏 · 遮挡与成像 · 视力矫正拓展 · [源码](./models/convex-lens.html)
 - [小孔成像 · 自由探究](https://zmdyy.github.io/3Dmodels/models/pinhole-camera.html?v=20261123-pinhole-center-rays) — 开孔面积、孔形、物距与像距的三维观察 · [源码](./models/pinhole-camera.html)
-- [月光下的积水 · 光的反射](https://zmdyy.github.io/3Dmodels/models/moonlight-puddle.html?v=20261026-b4) — 迎月与背月 · 镜面反射和漫反射 · [源码](./models/moonlight-puddle.html)
+- [月光下的积水 · 光的反射](https://zmdyy.github.io/3Dmodels/models/moonlight-puddle.html?v=20261223-moon-unified) — 迎月与背月 · 镜面反射和漫反射 · [源码](./models/moonlight-puddle.html)
 
 </details>
 
