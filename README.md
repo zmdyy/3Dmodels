@@ -4,7 +4,7 @@
 
 面向初中物理课堂、实验教学、跨学科实践与学生自主探究的浏览器交互资源库。项目从教材实验出发，延伸到生活器具、工程技术和真实应用，将三维结构、动态过程、实验操作、物理量与图像联系起来。
 
-**当前正式目录：91 个案例 · 14 个分类**（2026-12-23，依据 `catalog.js` 逐项统计；多实验页面按一个入口计。）
+**当前正式目录：92 个案例 · 14 个分类**（2026-12-23，依据 `catalog.js` 逐项统计；多实验页面按一个入口计。）
 
 [在线体验 · 无需安装](https://zmdyy.github.io/3Dmodels/) · [完整案例目录](#完整案例目录) · [离线使用](#离线使用) · [开发与资源复用](#开发与资源复用) · [问题反馈](https://github.com/zmdyy/3Dmodels/issues)
 
@@ -32,6 +32,7 @@
 
 | 案例 | 教学与交互特点 |
 |:---|:---|
+| [眼镜与太阳光](https://zmdyy.github.io/3Dmodels/models/glasses-sunlight.html?v=20261223-bright-ring) | 比较凸透镜和凹透镜在太阳光下的光斑，升降眼镜或在固定宽平行光场中平移镜片，去掉镜框排除遮光干扰。亮环原理模式分解直射光、折射光与叠加，实时显示三个区域相对照度和光斑外径。支持触屏及单文件离线。 |
 | [质量与密度](https://zmdyy.github.io/3Dmodels/models/tray-balance.html?v=20261223-mass-density-complete) | 四个引导实验与独立自由实验：质量测量、液体密度、固体密度和特殊法。支持按住倾倒与挂壁滴流、粗细沙对照、泡沫压沉、学生自主读数和三列式计算；自由实验随机样品及游码、指针、砝码误差等效探究。各实验完成后显示模拟真实值，支持触屏操作。 |
 | [轮船吃水与浮力实验室](https://zmdyy.github.io/3Dmodels/models/ship-draft-buoyancy.html?v=20261207-clay&gallery=20261223-catalog-refresh) | 十个三维场景：装载吃水、国际载重线点击解读、淡海水对比、排水体积、钢铁浮沉、橡皮泥实心球与敞口船的溢水杯对照、船体平衡、压载水、波浪响应及船长挑战。浮力按几何积分计算，波浪响应采用教学近似；支持双指缩放和平移、单文件离线。 |
 | [眼睛的调节 · 成像、矫正与视角](https://zmdyy.github.io/3Dmodels/models/eye-accommodation.html?v=20261223-catalog-refresh) | 旋转眼球半剖模型，改变观察距离，比较晶状体真实比例变化与放大形变；观察睫状肌及悬韧带、视网膜成像和理论像面。切换正常、近视或远视，选择凸透镜/凹透镜并调至清晰，比较矫正前后。另用同尺度图和感光采样探究近处与远处物体的可辨细节。 |
@@ -64,7 +65,7 @@
 
 | 分类 | 数量 | 分类 | 数量 |
 |:---|---:|:---|---:|
-| 热学实验 | 9 | 光学现象 | 11 |
+| 热学实验 | 9 | 光学现象 | 12 |
 | 光学仪器 | 3 | 力学实验 | 31 |
 | 综合应用 | 11 | 电学元件 | 7 |
 | 电学实验 | 3 | 声学与电磁 | 7 |
@@ -88,11 +89,12 @@
 </details>
 
 <details>
-<summary><strong>光学现象（11）</strong></summary>
+<summary><strong>光学现象（12）</strong></summary>
 
 - [逆反射 · 自行车与高速公路](https://zmdyy.github.io/3Dmodels/models/retroreflection.html?v=20261125-v9-touch) — 反光片、护栏轮廓标与两次／三次反射 · [源码](./models/retroreflection.html)
 - [光的折射 · 一池两世界](https://zmdyy.github.io/3Dmodels/models/refraction-island.html?v=20261110-water-surface) — 海湾观测站 · 水面上下 · 叉鱼挑战 · 弯折的铅笔 · [源码](./models/refraction-island.html)
 - [光与光谱实验室 · 色散、显色与视觉](https://zmdyy.github.io/3Dmodels/models/light-spectrum-color-vision.html?v=20261204-prism-touch) — 三棱镜色散 · 可见与不可见光 · 滤光 · 显示器显色 · 视杆与视锥 · [源码](./models/light-spectrum-color-vision.html)
+- [眼镜与太阳光](https://zmdyy.github.io/3Dmodels/models/glasses-sunlight.html?v=20261223-bright-ring) — 眼镜升降 · 镜片平移 · 去镜框对照 · 亮环照度分解 · [源码](./models/glasses-sunlight.html)
 - [凹透镜成像规律](https://zmdyy.github.io/3Dmodels/models/concave-lens.html?v=20261021-1) — 正立缩小虚像与三条特殊光线 · [源码](./models/concave-lens.html)
 - [彩虹与霓 · 从一颗水滴到天空](https://zmdyy.github.io/3Dmodels/models/rainbow-and-secondary.html) — 水滴光路 · 彩虹与霓光锥 · 观察者对照 · [源码](./models/rainbow-and-secondary.html)
 - [光的反射与折射](https://zmdyy.github.io/3Dmodels/models/reflection-refraction.html?v=20261201-ray-diagrams) — 平面实验、光路可逆与空间拓展 · [源码](./models/reflection-refraction.html)

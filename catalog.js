@@ -1625,6 +1625,30 @@ window.MODEL_CATALOG = [
     "accent": "blue"
   },
   {
+    "id": "glasses-sunlight",
+    "cover": "assets/covers/glasses-sunlight-20261223.jpg?v=20261223-bright-ring",
+    "title": "眼镜与太阳光",
+    "subtitle": "透镜升降与平移 · 亮环原理 · 相对照度",
+    "category": "光学现象",
+    "summary": "比较凸透镜和凹透镜在太阳光下的光斑，升降眼镜或在固定宽平行光场中平移镜片，去掉镜框排除遮光干扰。亮环原理模式分解直射光、折射光与叠加，实时显示三个区域相对照度和光斑外径。支持触屏及单文件离线。",
+    "tags": [
+      "眼镜",
+      "太阳光",
+      "凸透镜",
+      "凹透镜",
+      "光的折射",
+      "亮环",
+      "照度",
+      "平行光",
+      "近视",
+      "远视",
+      "离线"
+    ],
+    "path": "models/glasses-sunlight.html?v=20261223-bright-ring",
+    "symbol": "👓",
+    "accent": "blue"
+  },
+  {
     "id": "eye-accommodation",
     "cover": "assets/covers/eye-accommodation-20261223.jpg?v=20261223-catalog-refresh",
     "title": "眼睛的调节 · 成像、矫正与视角",
