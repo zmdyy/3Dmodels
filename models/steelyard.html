@@ -131,6 +131,31 @@ body.exploreReflect #motionControls{display:none}
 
 
 #diyRulerLabels{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;overflow:hidden;font-family:inherit}
+
+.scaleDivisionChoices{grid-template-columns:repeat(4,minmax(0,1fr))}.scaleDivisionChoices button{font-size:12px;padding:5px 2px;min-width:0}.denseHint{color:#ffca87!important;background:#614c2a55;border:1px solid #a886535f;border-radius:8px;padding:8px;line-height:1.45!important;font-size:13px!important}
+/* Reflection popup: independent of the experiment sidebar. */
+#swapDialog{width:min(710px,calc(100vw - 28px));max-height:calc(100dvh - 32px);margin:auto;padding:0;border:1px solid #657771;border-radius:18px;background:#20292c;color:#efece3;box-shadow:0 22px 75px #10171890;overflow:hidden}
+#swapDialog[open]{display:flex;flex-direction:column}
+#swapDialog::backdrop{background:#11181966}
+.swapDialogHead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:22px 24px 16px;border-bottom:1px solid #465456;flex:none}
+.swapDialogHead h2{margin:0 0 6px;color:#efca87;font-size:clamp(22px,2.2vw,28px)}
+.swapDialogHead p{margin:0;font-size:16px;color:#bec7c6}
+#swapClose{padding:7px 13px;min-height:37px;white-space:nowrap}
+.swapDialogBody{padding:16px 24px 8px;overflow:auto;min-height:0;overscroll-behavior:contain}
+.swapReadingGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:15px}
+.swapReadingGrid>div{padding:13px 16px;border-radius:10px;background:#303b3e;border:1px solid #536268;display:flex;flex-direction:column;gap:7px}
+.swapReadingGrid span{font-size:15px;color:#c5cecb}
+.swapReadingGrid strong{font-size:clamp(26px,3vw,36px);font-variant-numeric:tabular-nums;color:#fff0ce}
+#swapDialog .swapQuestion{padding:13px 0 8px}
+#swapDialog .swapQuestion h3{font-size:clamp(16px,1.7vw,21px);margin:0 0 10px}
+#swapDialog .swapOptions button{min-height:48px;font-size:clamp(15px,1.5vw,18px)}
+#swapDialog .swapFeedback{font-size:15px;line-height:1.45;margin:8px 0 4px}
+#swapDialog .swapFeedback.correct{color:#b4e7c0}
+#swapDialog .swapFeedback.incorrect{color:#ffc69b}
+.swapDialogFoot{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 24px;border-top:1px solid #465456;flex:none}
+#swapProgress{font-size:16px;color:#bbd0cf;font-variant-numeric:tabular-nums}
+#swapContinue{min-height:44px;padding:5px 16px;font-size:16px;font-weight:750;background:#efca87;color:#1d2526;border-color:#efca87}
+@media(max-width:600px){#swapDialog{width:calc(100vw - 18px);max-height:calc(100dvh - 18px);border-radius:12px}.swapDialogHead{padding:14px 13px 10px}.swapDialogHead p{font-size:13px}.swapDialogBody{padding:10px 13px 4px}.swapReadingGrid{gap:6px}.swapReadingGrid>div{padding:10px}.swapReadingGrid span{font-size:12px}.swapDialogFoot{padding:10px 13px}#swapDialog .swapOptions button{min-height:43px}#swapClose{font-size:12px;padding:4px 7px}#swapContinue{font-size:15px}}
 </style>
 <div id="view"><div id="diyCompareView" hidden><div class="compareHead"><h2 id="compareTitle">多把杆秤 · 改进探究</h2><div class="compareToolbar"><div class="cmpGroup"><button id="compareWhole" class="on">整秤对照</button><button id="compareFocus" title="真实比例杆身特写，部分悬挂物可能位于画外">杆身特写</button><button id="compareScale">刻度放大</button></div><div class="cmpGroup"><button id="compareMinus" aria-label="缩小">−</button><span id="compareZoomLabel">1×</span><button id="comparePlus" aria-label="放大">＋</button><button id="compareReset">复位</button></div><div class="cmpGroup presetInset"><button id="comparePresetArm">力臂不同</button><button id="comparePresetDiv">分度不同</button><button id="comparePresetPoise">秤砣不同</button></div></div><div class="compareBtns"><button id="compareNext" hidden>制作下一把</button><button id="compareTableToggle" aria-controls="compareTablePane" aria-pressed="true">隐藏表格</button><button id="compareProject" aria-pressed="false">全屏</button><button id="closeCompare">返回实验</button></div></div><p class="compareSub" id="compareSub" hidden></p><div class="compareHint" id="compareHint" hidden></div><div class="compareSplit"><div id="compareRows" class="compareRows"></div><div id="compareDivider" class="compareDivider" role="separator" aria-orientation="vertical" aria-label="调整模型区域宽度，双击复位" aria-valuemin="50" aria-valuemax="74" aria-valuenow="66" tabindex="0" title="拖动调整左右宽度 · 双击恢复"></div><section class="compareTablePane" id="compareTablePane" aria-label="六项参数对照"><div class="compareTableTitle" hidden>参数对照</div><div class="compareScroll"><div class="compareGrid" id="compareValues"></div></div><div class="compareConclusion" id="compareConclusion" hidden></div><button class="clearSaved" id="clearSaved">清空全部记录</button></section></div></div><canvas id="c"></canvas><div class="views" role="group" aria-label="观察视角"><button data-view="iso" class="on">立体</button><button data-view="front">正视</button><button data-view="close">近看</button></div><div class="hint" id="hint">移动秤砣，寻找水平平衡</div>
 <div class="readbox" id="readbox" hidden><div class="readhead"><span>秤星放大 · <span id="scaleName"></span></span><button id="closeRead">关闭</button></div><svg id="readSvg" viewBox="0 0 820 136"></svg><div class="readHelp">在刻度上连续拖动，可停在两颗秤星之间。</div><div class="entry"><input id="answer" type="number" step="0.1" min="0" placeholder="输入质量" aria-label="输入质量"><span>kg</span><button id="submit" disabled>提交读数</button></div><p id="feedback" class="feedback">先调至水平稳定。</p></div><svg id="diyRulerLabels" hidden aria-label="实物刻度尺对应位置标注"></svg></div>
@@ -148,6 +173,15 @@ body.exploreReflect #motionControls{display:none}
 <div class="rows"><button id="principle">杠杆原理</button><button id="reset">重新实验</button></div>
 <details class="explain" id="explain"><summary>结构与原理</summary><p>支点在提纽；左端挂物，右侧移动铁秤砣。秤杆水平稳定时，秤砣绳索所对的秤星就是质量。两组秤星分别对应两个提纽；零点按固定部分的等效力矩校准，均位于提纽右侧。</p><div class="formula">以定盘星为零点：<br>m × L物 = m砣 × ΔL砣</div><div id="momentText" class="small"></div><p class="small">本案例是木杆钩秤的教学模型，采用 kg 刻度、理想竖直悬挂和校准后的力矩计算；接近水平且误差不超过半个分度可读数，为便于观察加快稳定过程、限制最大倾角。外观参照传统木杆钩秤类型：<a class="link" href="https://collections.nmth.gov.tw/CollectionContent.aspx?a=132&amp;rno=2011.025.0235&amp;sal=Y" target="_blank" rel="noopener">馆藏杆秤及秤锤组</a>、<a class="link" href="https://hb.dzwww.com/p/p1Qv0WjYd.html" target="_blank" rel="noopener">传统制秤工艺</a>。尺寸与量程为教学设计值。自制标定参考：<a class="link" href="https://wmbwg.wzu.edu.cn/info/1065/3743.htm" target="_blank" rel="noopener">温州民俗博物馆木杆秤制作技艺</a>。</p></details>
 </aside>
+<dialog id="swapDialog" aria-labelledby="swapDialogTitle" aria-describedby="swapDialogIntro">
+ <div class="swapDialogHead"><div><h2 id="swapDialogTitle">换砣误差探究</h2><p id="swapDialogIntro">比较两次读数，思考下面的问题。</p></div><button id="swapClose" type="button" aria-label="关闭弹窗，返回观察">返回观察</button></div>
+ <div id="swapDialogBody" class="swapDialogBody">
+  <div class="swapReadingGrid"><div><span>2 kg 秤砣 · 原秤星</span><strong id="swapOldReading"></strong></div><div><span>1 kg 秤砣 · 原秤星</span><strong id="swapNewReading"></strong></div></div>
+  <div id="swapDialogQuestions"></div>
+ </div>
+ <div class="swapDialogFoot"><span id="swapProgress" aria-label="已答对题数">0 / 3</span><button type="button" id="swapContinue" disabled>取下布袋，标定零点</button></div>
+</dialog>
+
 <script>console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
 /**
  * @license
@@ -171,7 +205,7 @@ try{
  else{const prev=JSON.parse(localStorage.getItem('steelyard-diy-comparison-v2')||'null');if(prev)saved=[prev.a,prev.b].filter(validDesign);}
 }catch(e){}
 
-function validDesign(d){return !!(d&&[1,1.5,2].includes(d.weight)&&Number.isFinite(d.arm)&&d.arm>=.9&&d.arm<=26.2&&Number.isFinite(d.hookCm)&&Number.isFinite(d.pivotCm)&&d.cal&&Number.isFinite(d.cal.x0)&&d.cal.unit>0&&[.05,.1,.2].includes(d.cal.step)&&d.cal.max>=1.26&&Number.isFinite(d.unknown)&&Number.isFinite(d.electronic));}
+function validDesign(d){return !!(d&&[1,1.5,2].includes(d.weight)&&Number.isFinite(d.arm)&&d.arm>=.9&&d.arm<=26.2&&Number.isFinite(d.hookCm)&&Number.isFinite(d.pivotCm)&&d.cal&&Number.isFinite(d.cal.x0)&&d.cal.unit>0&&[.02,.05,.1,.2].includes(d.cal.step)&&d.cal.max>=1.26&&Number.isFinite(d.unknown)&&Number.isFinite(d.electronic));}
 function persistDesigns(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(saved));return true}catch(e){return false}}
 function loadX(c){return c?.h??hookX}
 // Fixed assembly is represented by the existing equivalent unloaded moment;
@@ -438,7 +472,7 @@ function drawScalePreview(){
  const ticks=new T.InstancedMesh(new T.BoxGeometry(1,1,1),previewMat,Math.max(0,n-1)),mat=new T.Matrix4();let k=0;
  for(let j=1;j<=n;j++){
   if(j===divisions)continue;
-  const x=diy.x0+j*pitch,r=rodRadius(x),h=j%divisions===0?.012:j%5===0?.009:.006,thick=Math.min(.0014,pitch*.32);
+  const x=diy.x0+j*pitch,r=rodRadius(x),h=j%divisions===0?.012:j%5===0?.009:.006,thick=.0011;
   mat.makeScale(thick,h,.00045);mat.setPosition(x,-.0015,r+.00055);ticks.setMatrixAt(k++,mat);
  }
  ticks.count=k;ticks.instanceMatrix.needsUpdate=true;previewMarks.add(ticks);
@@ -528,8 +562,14 @@ function readSVG(){
  const px=X(v);
  let a='<defs><linearGradient id="woodGrad" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#765343"/><stop offset=".45" stop-color="#57332b"/><stop offset="1" stop-color="#39221c"/></linearGradient></defs>';
  a+='<rect x="37" y="43" width="746" height="43" rx="9" fill="url(#woodGrad)" stroke="#a58156" stroke-width="2"/>';
- // Cord is visible above and below the stars, not obscuring the graduation.
- a+='<rect x="'+(px-3.5)+'" y="42" width="7" height="13" rx="3" fill="#df5149" stroke="#f19a87"/><rect x="'+(px-3.5)+'" y="75" width="7" height="12" rx="3" fill="#df5149" stroke="#f19a87"/>';
+ // In a self-made scale the cord has the same physical width as the 3D model.
+ // A translucent band reveals how many divisions it spans without hiding the markings.
+ const actualCord=diy?.cal?POISE_CORD_DIAMETER_MM/1000/diy.cal.unit/span*W:7;
+ const left=clamp(px-actualCord/2,L,L+W),right=clamp(px+actualCord/2,L,L+W),cw=Math.max(0,right-left);
+ const dense=!!diy?.cal&&diy.cal.unit*diy.cal.step*1000<=POISE_CORD_DIAMETER_MM;
+ if(dense&&cw>0)a+='<rect class="cordWidthBand" x="'+left+'" y="43" width="'+cw+'" height="43" rx="2" fill="#f36e5a" fill-opacity=".25" stroke="#ffb6a4" stroke-width="1"/>';
+ a+='<rect x="'+left+'" y="42" width="'+cw+'" height="13" rx="3" fill="#df5149" fill-opacity=".83" stroke="#f19a87"/><rect x="'+left+'" y="75" width="'+cw+'" height="12" rx="3" fill="#df5149" fill-opacity=".83" stroke="#f19a87"/>';
+ document.querySelector('.readHelp').textContent=dense?'红色宽带为实际秤砣绳宽，覆盖相邻刻度；中心箭头只用于理想读数。':'在刻度上连续拖动，可停在两颗秤星之间。';
  for(let i=Math.ceil((lo-1e-8)/c.step);i<=Math.floor((hi+1e-8)/c.step);i++){
   const m=+(i*c.step).toFixed(2),major=i%5===0,x=X(m);
   a+='<circle cx="'+x+'" cy="64" r="'+(major?5:3)+'" fill="#efd19a" stroke="#573721" stroke-width=".6"/>';
@@ -596,11 +636,32 @@ function swapQuestionsHTML(){
  }
  return out;
 }
-$('exSummary').addEventListener('click',e=>{
+function renderSwapDialog(){
+ if(!swapReflection())return;
+ $('swapOldReading').textContent=fmt(exp.r2)+' kg';$('swapNewReading').textContent=fmt(exp.r1)+' kg';
+ $('swapDialogQuestions').innerHTML=swapQuestionsHTML();
+ const done=exp.answers.filter((v,i)=>v===SWAP_QUESTIONS[i].answer).length;
+ $('swapProgress').textContent=done+' / 3';
+ $('swapContinue').disabled=!swapAnswered();
+}
+function openSwapDialog(){
+ if(!swapReflection())return;
+ renderSwapDialog();const dlg=$('swapDialog');
+ if(!dlg.open){dlg.showModal();$('swapDialogBody').scrollTop=0;}
+}
+function closeSwapDialog(){const dlg=$('swapDialog');if(dlg.open)dlg.close();}
+$('swapClose').onclick=closeSwapDialog;
+$('swapDialog').addEventListener('cancel',e=>{e.preventDefault();closeSwapDialog();});
+$('swapContinue').onclick=()=>exploreAction(true);
+$('swapDialogQuestions').addEventListener('click',e=>{
  const b=e.target.closest('[data-swap-q]');if(!b||!swapReflection())return;
  const i=+b.dataset.swapQ,j=+b.dataset.swapOption;
  if(!SWAP_QUESTIONS[i]||SWAP_QUESTIONS[i].choices[j]==null||exp.answers[i]===SWAP_QUESTIONS[i].answer)return;
- exp.answers[i]=j;$('exSummary').innerHTML=swapQuestionsHTML();refreshAction();
+ exp.answers[i]=j;renderSwapDialog();refreshAction();
+ if(j===SWAP_QUESTIONS[i].answer&&i+1<SWAP_QUESTIONS.length){
+  const next=$('swapDialogQuestions').querySelector('[data-swap-q="'+(i+1)+'"]');
+  next?.focus({preventScroll:true});next?.closest('.swapQuestion').scrollIntoView({block:'nearest',behavior:'smooth'});
+ }
 });
 function canRecord(){
  if(diy){if(diy.stage!=='unknown'||!diy.cal)return false;const d=displaySpec();return d.value>=-d.step/2&&d.value<=d.max+d.step/2;}
@@ -610,7 +671,7 @@ function canRecord(){
 }
 function renderExplore(){
  $('practiceMode').classList.toggle('on',!exp);$('exploreMode').classList.toggle('on',!!exp);
- $('normalControls').hidden=!!exp;$('exploreCard').hidden=!exp;document.body.classList.toggle('exploreDone',!!exp&&exp.stage==='done');document.body.classList.toggle('exploreReflect',swapReflection());
+ $('normalControls').hidden=!!exp;$('exploreCard').hidden=!exp||swapReflection();document.body.classList.toggle('exploreDone',!!exp&&exp.stage==='done');document.body.classList.toggle('exploreReflect',swapReflection());if(!swapReflection())closeSwapDialog();
  $('reset').textContent=exp?'重做探究':'重新实验';
  $('subTitle').textContent=exp?'亲手定零、画秤星、比较量程':'从生活中的称量认识杠杆';
  if(!exp){$('read').textContent='读秤星';$('read').disabled=false;drawNewMarks();return}
@@ -625,7 +686,7 @@ function renderExplore(){
  if(exp.cal&&exp.stage!=='done'){rows.push('<div><span>新量程 / 分度</span><b>'+fmt(exp.cal.max)+' / '+fmt(exp.cal.step)+' kg</b></div>')}
  if(exp.result!==null)rows.push('<div><span>1 kg · 新秤星</span><b>'+fmt(exp.result)+' kg</b></div>');
  $('exRecords').innerHTML=rows.join('');
- let summary=swapReflection()?swapQuestionsHTML():'';
+ let summary='';
  if(exp.stage==='divide')summary='原秤星距约 14 mm。哪一种等分方式能够保留相近的星距，并减小分度值？';
  if(exp.stage==='done'){
   const a=exp.cal, oldPitch=(cfg().p-hookX)/Mpoise*cfg().step, newPitch=a.unit*a.step;
@@ -636,7 +697,7 @@ function renderExplore(){
 function refreshAction(){
  if(!exp)return;let button=$('read'),label='',disabled=false;
  if(exp.stage==='compare2'){label=exp.r2===null?'记录原秤读数':'换 1 kg 秤砣';disabled=exp.r2===null&&!state.settled}
- else if(exp.stage==='compare1'){label=exp.r1===null?'记录换砣后读数':swapAnswered()?'取下布袋，标定零点':'回答上方问题';disabled=exp.r1===null?!state.settled:!swapAnswered()}
+ else if(exp.stage==='compare1'){label=exp.r1===null?'记录换砣后读数':swapAnswered()?'查看换砣误差探究':'继续换砣误差探究';disabled=exp.r1===null&&!state.settled}
  else if(exp.stage==='zero'){label='在当前位置标记 0';disabled=!state.settled}
  else if(exp.stage==='known'){label='在当前位置标记 1 kg';disabled=!state.settled}
  else if(exp.stage==='divide'){label='等分画出新秤星'}
@@ -654,15 +715,15 @@ function exitExplore(){
  if(normalMemory){const m=normalMemory;state.sample=m.sample;selectRange(m.range);selectSample(m.sample);state.theta=m.theta;state.vel=0;setPosition(m.position);}
  setView('iso');renderExplore();
 }
-function exploreAction(){
+function exploreAction(fromDialog=false){
  if(!exp)return;let st=exp.stage;
  if(st==='compare2'){
   if(exp.r2===null){if(state.settled)showRead(true);return}
   showRead(false);exp.stage='compare1';exp.weight=1;state.settled=false;
  }else if(st==='compare1'){
   if(exp.r1===null){if(state.settled)showRead(true);return}
-  if(!swapAnswered())return;
-  showRead(false);exp.stage='zero';state.settled=false;
+  if(!fromDialog||!swapAnswered()){openSwapDialog();return;}
+  closeSwapDialog();showRead(false);exp.stage='zero';state.settled=false;
  }else if(st==='zero'){
   if(!state.settled)return;exp.x0=xAt(state.position);exp.stage='known';state.settled=false;
  }else if(st==='known'){
@@ -684,7 +745,7 @@ function submitExplorer(){
  if(exp.stage==='compare2'){exp.r2=n;$('feedback').textContent='已记录原秤读数。'}
  else if(exp.stage==='compare1'){exp.r1=n;showRead(false);}
  else if(exp.stage==='verify'){exp.result=n;exp.stage='done';showRead(false);}
- renderExplore();
+ renderExplore();if(swapReflection())openSwapDialog();
 }
 $('practiceMode').onclick=()=>{if(diy)exitDiy();else exitExplore()};$('exploreMode').onclick=()=>{if(diy)exitDiy();if(!exp)beginExplore()};$('diyMode').onclick=()=>{if(!diy)beginDiy()};
 document.querySelectorAll('[data-div]').forEach(b=>b.onclick=()=>{if(exp&&exp.stage==='divide'){exp.divisions=+b.dataset.div;renderExplore()}});
@@ -707,11 +768,11 @@ function diyRulerSVG(){
  const calibration=diy.stage==='spacing',reverse=!calibration&&diy.arm<0;
  const distance=calibration?diy.x1-diy.x0:Math.abs(diy.arm)/100;
  const rect=$('c').getBoundingClientRect(),w=rect.width,h=rect.height;if(w<1||h<1)return;
- const below=w<760,edge=below?-.10:-.034;
+ const edge=-.10;
  const from=screen(rulerGroup.localToWorld(V(hookX,edge,.0234))),to=screen(rulerGroup.localToWorld(V(hookX+distance,edge,.0234)));
  const pts=[{x:from.x-rect.left,y:from.y-rect.top,text:calibration?'0 kg 标记':reverse?'提纽':'秤钩',color:'#a9dcff',line:'#46a8df'},{x:to.x-rect.left,y:to.y-rect.top,text:calibration?'1 kg 标记':reverse?'秤钩':'提纽',color:'#ffd0c7',line:'#ff7665'}];
  const font=w>1000?22:w>600?19:15,bw=calibration?font*5.9:font*2.8,bh=font+10;
- let centers=pts.map(p=>clamp(p.x,bw/2+5,w-bw/2-5));
+ let centers=pts.map((p,i)=>clamp(p.x+(i===0?-1:1)*(bw/2+(w>760?32:18)),bw/2+5,w-bw/2-5));
  if(Math.abs(centers[1]-centers[0])<bw+8){
   const mid=(pts[0].x+pts[1].x)/2;
   centers=[clamp(mid-bw/2-5,bw/2+5,w-bw/2-5),clamp(mid+bw/2+5,bw/2+5,w-bw/2-5)];
@@ -721,8 +782,8 @@ function diyRulerSVG(){
  let html='';
  for(let i=0;i<2;i++){
   const p=pts[i];if(p.x<0||p.x>w||p.y<0||p.y>h)continue;
-  const cx=centers[i],y=clamp(below?p.y+9:p.y-bh-11,3,h-bh-3);
-  html+='<path class="rulerLeader" d="M'+num(cx)+' '+num(below?y:y+bh)+' L'+num(p.x)+' '+num(p.y)+'" stroke="'+p.line+'" stroke-width="2.3" fill="none"/><circle class="rulerAnchor" cx="'+num(p.x)+'" cy="'+num(p.y)+'" r="3.1" fill="'+p.line+'"/><g class="rulerLabel"><rect x="'+num(cx-bw/2)+'" y="'+num(y)+'" width="'+num(bw)+'" height="'+bh+'" rx="7" fill="#27383de8"/><text x="'+num(cx)+'" y="'+num(y+bh/2+font*.34)+'" text-anchor="middle" font-size="'+font+'" font-weight="750" fill="'+p.color+'">'+p.text+'</text></g>';
+  const cx=centers[i],y=p.y+12;if(y+bh>h-3)continue;
+  html+='<path class="rulerLeader" d="M'+num(cx)+' '+num(y)+' L'+num(p.x)+' '+num(p.y)+'" stroke="'+p.line+'" stroke-width="2.3" fill="none"/><circle class="rulerAnchor" cx="'+num(p.x)+'" cy="'+num(p.y)+'" r="3.1" fill="'+p.line+'"/><g class="rulerLabel"><rect x="'+num(cx-bw/2)+'" y="'+num(y)+'" width="'+num(bw)+'" height="'+bh+'" rx="7" fill="#27383de8"/><text x="'+num(cx)+'" y="'+num(y+bh/2+font*.34)+'" text-anchor="middle" font-size="'+font+'" font-weight="750" fill="'+p.color+'">'+p.text+'</text></g>';
  }
  const key=w+'x'+h+html;if(key!==lastRulerLabels){svg.setAttribute('viewBox','0 0 '+w+' '+h);svg.innerHTML=html;lastRulerLabels=key;}
 }
@@ -954,9 +1015,9 @@ function renderDiy(){
  }else if(stage==='ruler'){
   body='<label class="small" for="hookSlider">移动秤钩</label><input type="range" id="hookSlider" class="range" min="5" max="31" step="1" value="'+diy.hookCm+'"><label class="small" for="armSlider">移动提纽</label><input type="range" id="armSlider" class="range" min="5" max="31" step="1" value="'+diy.pivotCm+'">'+diyInput('armAnswer','输入尺上两悬点距离','cm');
  }else if(stage==='spacing'){
-  body=diyInput('spanAnswer','0 到 1 kg 的距离','cm')+'<div class="seg divChoices"><button id="div02" class="'+(diy.div===.2?'on':'')+'">5 等分<br>0.2 kg</button><button id="div01" class="'+(diy.div===.1?'on':'')+'">10 等分<br>0.1 kg</button><button id="div005" class="'+(diy.div===.05?'on':'')+'">20 等分<br>0.05 kg</button></div><div class="diyFormula" id="diyPitch">每格距离 = 两标记距离 ÷ '+Math.round(1/diy.div)+'</div>';
+  body=diyInput('spanAnswer','0 到 1 kg 的距离','cm')+'<div class="seg divChoices scaleDivisionChoices"><button id="div02" class="'+(diy.div===.2?'on':'')+'">5 等分<br>0.2 kg</button><button id="div01" class="'+(diy.div===.1?'on':'')+'">10 等分<br>0.1 kg</button><button id="div005" class="'+(diy.div===.05?'on':'')+'">20 等分<br>0.05 kg</button><button id="div002" class="'+(diy.div===.02?'on':'')+'">50 等分<br>0.02 kg</button></div><div class="diyFormula" id="diyPitch">每格距离 = 两标记距离 ÷ '+Math.round(1/diy.div)+'</div><p id="diyDenseHint" class="denseHint" hidden></p>';
  }else if(stage==='result'){
-  const a=diy.cal;body='<div class="compareTable"><span>量程</span><b>'+fmt(a.max)+' kg</b><span>分度值</span><b>'+fmt(a.step)+' kg</b><span>星距</span><b>'+fmt(a.unit*a.step*100)+' cm</b><span>定标砝码</span><b>1 kg</b><span>自制秤读数</span><b>'+fmt(diy.unknown)+' kg</b><span>电子秤读数</span><b>'+fmt(diy.electronic)+' kg</b></div><p>本次测量差值 '+fmt(Math.abs(diy.unknown-diy.electronic))+' kg。改变悬点或秤砣，必须重新标定。</p>';
+  const a=diy.cal;body='<div class="compareTable"><span>量程</span><b>'+fmt(a.max)+' kg</b><span>分度值</span><b>'+fmt(a.step)+' kg</b><span>星距</span><b>'+fmt(a.unit*a.step*100)+' cm</b><span>定标砝码</span><b>1 kg</b><span>自制秤读数</span><b>'+fmt(diy.unknown)+' kg</b><span>电子秤读数</span><b>'+fmt(diy.electronic)+' kg</b></div><p>本次测量差值 '+fmt(Math.abs(diy.unknown-diy.electronic))+' kg。改变悬点或秤砣，必须重新标定。</p>'+(a.unit*a.step*1000<=POISE_CORD_DIAMETER_MM?'<p class="denseHint">星距小于或等于绳宽；理想分度值不能代表实际精度。</p>':'');
  }
  $('diyRecords').innerHTML=rec.join('');$('diyBody').innerHTML=body+'<p id="diyInterference" hidden style="color:#ffbf86">悬挂物可能相碰；重叠以半透明示警，本轮只作理想杠杆探究。</p>';$('diyFeedback').textContent='';
  if(stage==='weigh'||stage==='verifyScale'){
@@ -971,9 +1032,13 @@ function renderDiy(){
    diyRulerSVG();
  }else if(stage==='spacing'){
   diyRulerSVG();
-  const choose=step=>{diy.div=step;for(const [id,v] of [['div01',.1],['div02',.2],['div005',.05]])$(id).classList.toggle('on',step===v);updatePitch();drawNewMarks()};
-  const updatePitch=()=>{const n=diyNumber('spanAnswer'),k=Math.round(1/diy.div);$('diyPitch').textContent='每格距离 ≈ 两标记读数 ÷ '+k+(Number.isFinite(n)&&n>0?' ≈ '+fmt(n/k)+' cm':'')};
-  $('spanAnswer').oninput=updatePitch;$('div01').onclick=()=>choose(.1);$('div02').onclick=()=>choose(.2);$('div005').onclick=()=>choose(.05);
+  const choose=step=>{diy.div=step;for(const [id,v] of [['div01',.1],['div02',.2],['div005',.05],['div002',.02]])$(id).classList.toggle('on',step===v);updatePitch();drawNewMarks()};
+  const updatePitch=()=>{const n=diyNumber('spanAnswer'),k=Math.round(1/diy.div);$('diyPitch').textContent='每格距离 ≈ 两标记读数 ÷ '+k+(Number.isFinite(n)&&n>0?' ≈ '+fmt(n/k)+' cm':'');
+   const pitchMM=(diy.x1-diy.x0)*diy.div*1000,hint=$('diyDenseHint');
+   hint.hidden=pitchMM>POISE_CORD_DIAMETER_MM&&diy.div!==.02;
+   hint.textContent=pitchMM<=POISE_CORD_DIAMETER_MM?'星距不大于秤砣绳直径（3.6 mm），相邻刻度容易被同一根绳覆盖。分度值更小，实际读数不一定更准。':'观察刻度和秤砣绳：分度值虽小，还要考虑刻线宽度与配平误差。';
+  };
+  $('spanAnswer').oninput=updatePitch;$('div01').onclick=()=>choose(.1);$('div02').onclick=()=>choose(.2);$('div005').onclick=()=>choose(.05);$('div002').onclick=()=>choose(.02);updatePitch();
  }
  $('position').max=cfg().max;$('position').value=state.position;drawNewMarks();positionParts();diyRefresh();ui(true);
 }
