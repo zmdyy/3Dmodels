@@ -200,7 +200,7 @@
 - [声音与振动实验室](https://zmdyy.github.io/3Dmodels/models/sound-vibration-lab.html) — 声音产生与传播 · 真空罩 · 声音特性 · 共振与回声应用 · [源码](./models/sound-vibration-lab.html) · [案例说明](./docs/reuse/cases/sound-vibration-lab.md)
 - [地球磁场 · 指南针探究](https://zmdyy.github.io/3Dmodels/models/earth-magnetism.html?v=20261024-1) — 任意位置安放指南针，观察磁偏角与磁倾角 · [源码](./models/earth-magnetism.html)
 - [安培定则](https://zmdyy.github.io/3Dmodels/models/ampere-rule.html?v=20261223-catalog-refresh) — 右手螺旋定则 · 相切引线与电流方向 · 磁极判断 · [源码](./models/ampere-rule.html)
-- [电动机原理 · 四个3D实验](https://zmdyy.github.io/3Dmodels/models/motor-principles.html?v=20261018-nav1) — 导体受力、手动换向、刮漆与换向器 · [源码](./models/motor-principles.html)
+- [电动机原理 · 四个3D实验](https://zmdyy.github.io/3Dmodels/models/motor-principles.html?v=20261224-motor-wiring) — 完整电路、固定电源换线、断续通电、刮漆与换向器 · [源码](./models/motor-principles.html)
 - [扬声器结构与振动](https://zmdyy.github.io/3Dmodels/models/speaker.html) — 纸盆、音圈与磁隙的装配关系 · [源码](./models/speaker.html)
 - [动圈式话筒](https://zmdyy.github.io/3Dmodels/models/dynamic-microphone.html) — 金属网罩、膜片与动圈拾音单元 · [源码](./models/dynamic-microphone.html)
 

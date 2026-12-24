@@ -1413,21 +1413,23 @@ window.MODEL_CATALOG = [
   },
   {
     "id": "motor-principles",
-    "cover": "assets/covers/motor-principles.png?v=20261007",
+    "cover": "assets/covers/motor-principles.png?v=20261224-motor-wiring",
     "title": "电动机原理 · 四个3D实验",
-    "subtitle": "导体受力、手动换向、刮漆与换向器",
+    "subtitle": "导体受力、手动换向与断续通电、刮漆、换向器",
     "category": "声学与电磁",
-    "summary": "先观察通电导体棒在磁场中运动，再手动调换电流让线圈连续转动；比较五种转轴刮漆方式，观察引线缠绕与换向器自动换向。四个实验共用清晰的3D模型、电流及受力箭头。",
+    "summary": "从电源正极沿完整电路观察电流方向；对比交换接线与断续通电的惯性转动，比较五种转轴刮漆方式，观察换向器自动换向。",
     "tags": [
       "电动机",
       "通电导体受力",
       "手动换向",
+      "断续通电",
+      "惯性",
       "自制电动机",
       "绝缘皮",
       "换向器",
       "磁感线"
     ],
-    "path": "models/motor-principles.html?v=20261018-nav1",
+    "path": "models/motor-principles.html?v=20261224-motor-wiring",
     "symbol": "↻",
     "accent": "blue"
   },
