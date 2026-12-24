@@ -32,7 +32,7 @@
 
 | 案例 | 教学与交互特点 |
 |:---|:---|
-| [杆秤 · 称量与自制探究](https://zmdyy.github.io/3Dmodels/models/steelyard.html?v=20261224-steelyard-fullscreen) | 观察传统木杆、金属提纽、铁链秤钩和秤砣，通过连续拖砣、大小量程和秤星放大完成称量。换砣模式自主标定零点、已知质量和等分秤星；自制模式选择秤砣与提纽，空钩标记定盘星、挂1 kg砝码标定第二点，用刻度尺测两点距离并等分画刻度，最后称量未知物和电子秤复核。最多保存六把自制秤，三组一键预制控制变量对照，支持真实3D同尺度放大、定盘星对齐刻度对照和极简投影大屏；三秤与六项参数一屏对照。支持双指缩放和平移、单文件离线。 |
+| [杆秤 · 称量与自制探究](https://zmdyy.github.io/3Dmodels/models/steelyard.html?v=20261224-steelyard-region) | 观察传统木杆、金属提纽、铁链秤钩和秤砣，通过连续拖砣、大小量程和秤星放大完成称量。换砣模式自主标定零点、已知质量和等分秤星；自制模式选择秤砣与提纽，空钩标记定盘星、挂1 kg砝码标定第二点，用刻度尺测两点距离并等分画刻度，最后称量未知物和电子秤复核。最多保存六把自制秤，三组一键预制控制变量对照，支持真实3D同尺度放大、定盘星对齐刻度对照和极简投影大屏；三秤与六项参数一屏对照，支持杆身特写及可调左右宽度。支持双指缩放和平移、单文件离线。 |
 | [眼镜与太阳光](https://zmdyy.github.io/3Dmodels/models/glasses-sunlight.html?v=20261223-bright-ring) | 比较凸透镜和凹透镜在太阳光下的光斑，升降眼镜或在固定宽平行光场中平移镜片，去掉镜框排除遮光干扰。亮环原理模式分解直射光、折射光与叠加，实时显示三个区域相对照度和光斑外径。支持触屏及单文件离线。 |
 | [质量与密度](https://zmdyy.github.io/3Dmodels/models/tray-balance.html?v=20261223-mass-density-complete) | 四个引导实验与独立自由实验：质量测量、液体密度、固体密度和特殊法。支持按住倾倒与挂壁滴流、粗细沙对照、泡沫压沉、学生自主读数和三列式计算；自由实验随机样品及游码、指针、砝码误差等效探究。各实验完成后显示模拟真实值，支持触屏操作。 |
 | [轮船吃水与浮力实验室](https://zmdyy.github.io/3Dmodels/models/ship-draft-buoyancy.html?v=20261207-clay&gallery=20261223-catalog-refresh) | 十个三维场景：装载吃水、国际载重线点击解读、淡海水对比、排水体积、钢铁浮沉、橡皮泥实心球与敞口船的溢水杯对照、船体平衡、压载水、波浪响应及船长挑战。浮力按几何积分计算，波浪响应采用教学近似；支持双指缩放和平移、单文件离线。 |
@@ -119,7 +119,7 @@
 <details>
 <summary><strong>力学实验（32）</strong></summary>
 
-- [杆秤 · 称量与自制探究](https://zmdyy.github.io/3Dmodels/models/steelyard.html?v=20261224-steelyard-fullscreen) — 木杆钩秤 · 双量程 · 自制标定 · 三组预制与最多六把秤同尺度对照 · [源码](./models/steelyard.html)
+- [杆秤 · 称量与自制探究](https://zmdyy.github.io/3Dmodels/models/steelyard.html?v=20261224-steelyard-region) — 木杆钩秤 · 双量程 · 自制标定 · 三组预制与最多六把秤同尺度对照 · [源码](./models/steelyard.html)
 - [轮船吃水与浮力实验室](https://zmdyy.github.io/3Dmodels/models/ship-draft-buoyancy.html?v=20261207-clay&gallery=20261223-catalog-refresh) — 载重线 · 排水体积 · 橡皮泥浮沉 · 船舶稳性 · [源码](./models/ship-draft-buoyancy.html)
 - [浮沉子 · 定量探究实验](https://zmdyy.github.io/3Dmodels/models/cartesian-diver.html?v=20261125-v9-touch) — 气体压缩 · 进出水 · 浮力与排水体积 · [源码](./models/cartesian-diver.html)
 - [机翼升力 · 流速与压强](https://zmdyy.github.io/3Dmodels/models/wing-lift.html) — 文丘里管 · 鼓风机 · 正置与倒置机翼 · [源码](./models/wing-lift.html)

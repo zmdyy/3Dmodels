@@ -902,11 +902,11 @@ window.MODEL_CATALOG = [
   },
   {
     "id": "steelyard",
-    "cover": "assets/covers/steelyard-fullscreen.jpg?v=20261224-steelyard-fullscreen",
+    "cover": "assets/covers/steelyard-region.jpg?v=20261224-steelyard-region",
     "title": "杆秤 · 称量与自制探究",
     "subtitle": "双提纽称量 · 自制杆秤 · 控制变量大屏对照",
     "category": "力学实验",
-    "summary": "观察传统木杆、金属提纽、铁链秤钩和秤砣，通过连续拖砣、大小量程和秤星放大完成称量。换砣模式自主标定零点、已知质量和等分秤星；自制模式选择秤砣与提纽，空钩标记定盘星、挂1 kg砝码标定第二点，用刻度尺测两点距离并等分画刻度，最后称量未知物和电子秤复核。最多保存六把自制秤，三组一键预制控制变量对照，支持真实3D同尺度放大、定盘星对齐刻度对照和极简投影大屏；三秤与六项参数一屏对照。支持双指缩放和平移、单文件离线。",
+    "summary": "观察传统木杆、金属提纽、铁链秤钩和秤砣，通过连续拖砣、大小量程和秤星放大完成称量。换砣模式自主标定零点、已知质量和等分秤星；自制模式选择秤砣与提纽，空钩标记定盘星、挂1 kg砝码标定第二点，用刻度尺测两点距离并等分画刻度，最后称量未知物和电子秤复核。最多保存六把自制秤，三组一键预制控制变量对照，支持真实3D同尺度放大、定盘星对齐刻度对照和极简投影大屏；三秤与六项参数一屏对照，支持杆身特写及可调左右宽度。支持双指缩放和平移、单文件离线。",
     "tags": [
       "杆秤",
       "杠杆",
@@ -921,7 +921,7 @@ window.MODEL_CATALOG = [
       "自主探究",
       "离线"
     ],
-    "path": "models/steelyard.html?v=20261224-steelyard-fullscreen",
+    "path": "models/steelyard.html?v=20261224-steelyard-region",
     "symbol": "⚖",
     "accent": "amber"
   },

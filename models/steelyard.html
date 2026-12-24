@@ -86,8 +86,22 @@ body.comparisonFullscreen #diyCompareView.projected{padding:8px clamp(12px,1.15v
 #diyCompareView.projected .compareTablePane .compareTableTitle{flex:none}
 #diyCompareView.projected .compareTablePane .clearSaved{flex:none}
 @media(max-width:880px){#diyCompareView.projected .compareTablePane{overflow:visible}#diyCompareView.projected .compareTablePane .compareScroll{flex:none;min-height:auto}#diyCompareView.projected .compareTablePane .compareGrid{min-height:0;grid-template-rows:repeat(7,minmax(46px,auto))}#diyCompareView.projected .compareTablePane .compareGrid>div{padding:11px 6px}}
+
+/* Shared split: default 66:34, teacher can adjust without changing model quantities. */
+#diyCompareView .compareSplit,#diyCompareView:not(.projected) .compareSplit{grid-template-columns:minmax(0,1fr) 12px minmax(350px,var(--compareTableSize,34%));gap:5px}
+.compareDivider{position:relative;min-height:0;cursor:col-resize;touch-action:none;border-radius:6px;outline:none;background:#34454a44;transition:background .15s}
+.compareDivider:before{content:"";position:absolute;left:3px;right:3px;height:46px;top:calc(50% - 23px);background:repeating-linear-gradient(to bottom,#87999f 0 3px,transparent 3px 7px);border-radius:4px}
+.compareDivider:hover,.compareDivider:focus-visible,.compareDivider.dragging{background:#68838b80}.compareDivider:focus-visible{box-shadow:0 0 0 2px #ddb778}
+#diyCompareView .compareTablePane{padding:8px;min-width:0;border-radius:10px}
+#diyCompareView.projected .compareTablePane .compareGrid{grid-template-rows:minmax(40px,.46fr) repeat(6,minmax(43px,1fr))}
+#diyCompareView .compareGrid .ctHeader{background:#42555c;font-size:clamp(14px,1.22vw,22px);font-weight:750}
+#diyCompareView .compareGrid .ctLabel{font-size:clamp(14px,1.26vw,23px)}
+#diyCompareView .compareGrid .ctVal{font-size:clamp(15px,1.35vw,24px);font-weight:680}
+#diyCompareView.projected .compareTablePane .compareGrid>div{padding:8px 6px}
+#diyCompareView .compareCard{border-radius:8px}#diyCompareView .compareRows{gap:6px}
+@media(max-width:880px){#diyCompareView .compareSplit,#diyCompareView:not(.projected) .compareSplit{display:flex;flex-direction:column}#compareDivider{display:none}#diyCompareView.projected .compareTablePane .compareGrid{grid-template-rows:repeat(7,minmax(46px,auto))}#diyCompareView .compareGrid .ctHeader,#diyCompareView .compareGrid .ctLabel,#diyCompareView .compareGrid .ctVal{font-size:13px}}
 </style>
-<div id="view"><div id="diyCompareView" hidden><div class="compareHead"><h2 id="compareTitle">多把杆秤 · 改进探究</h2><div class="compareToolbar"><div class="cmpGroup"><button id="compareWhole" class="on">整秤对照</button><button id="compareScale">刻度放大</button></div><div class="cmpGroup"><button id="compareMinus" aria-label="缩小">−</button><span id="compareZoomLabel">1×</span><button id="comparePlus" aria-label="放大">＋</button><button id="compareReset">复位</button></div><div class="cmpGroup presetInset"><button id="comparePresetArm">力臂不同</button><button id="comparePresetDiv">分度不同</button><button id="comparePresetPoise">秤砣不同</button></div></div><div class="compareBtns"><button id="compareNext" hidden>制作下一把</button><button id="compareProject" aria-pressed="false">全屏</button><button id="closeCompare">返回实验</button></div></div><p class="compareSub" id="compareSub" hidden></p><div class="compareHint" id="compareHint" hidden></div><div class="compareSplit"><div id="compareRows" class="compareRows"></div><section class="compareTablePane" aria-label="六项参数对照"><div class="compareTableTitle">参数对照</div><div class="compareScroll"><div class="compareGrid" id="compareValues"></div></div><div class="compareConclusion" id="compareConclusion" hidden></div><button class="clearSaved" id="clearSaved">清空全部记录</button></section></div></div><canvas id="c"></canvas><div class="tip">拖动秤砣或秤杆刻度 · 空白处旋转 · 双指缩放和平移</div><div class="hint" id="hint">移动秤砣，寻找水平平衡</div>
+<div id="view"><div id="diyCompareView" hidden><div class="compareHead"><h2 id="compareTitle">多把杆秤 · 改进探究</h2><div class="compareToolbar"><div class="cmpGroup"><button id="compareWhole" class="on">整秤对照</button><button id="compareFocus" title="真实比例杆身特写，部分悬挂物可能位于画外">杆身特写</button><button id="compareScale">刻度放大</button></div><div class="cmpGroup"><button id="compareMinus" aria-label="缩小">−</button><span id="compareZoomLabel">1×</span><button id="comparePlus" aria-label="放大">＋</button><button id="compareReset">复位</button></div><div class="cmpGroup presetInset"><button id="comparePresetArm">力臂不同</button><button id="comparePresetDiv">分度不同</button><button id="comparePresetPoise">秤砣不同</button></div></div><div class="compareBtns"><button id="compareNext" hidden>制作下一把</button><button id="compareProject" aria-pressed="false">全屏</button><button id="closeCompare">返回实验</button></div></div><p class="compareSub" id="compareSub" hidden></p><div class="compareHint" id="compareHint" hidden></div><div class="compareSplit"><div id="compareRows" class="compareRows"></div><div id="compareDivider" class="compareDivider" role="separator" aria-orientation="vertical" aria-label="调整模型区域宽度，双击复位" aria-valuemin="50" aria-valuemax="74" aria-valuenow="66" tabindex="0" title="拖动调整左右宽度 · 双击恢复"></div><section class="compareTablePane" aria-label="六项参数对照"><div class="compareTableTitle" hidden>参数对照</div><div class="compareScroll"><div class="compareGrid" id="compareValues"></div></div><div class="compareConclusion" id="compareConclusion" hidden></div><button class="clearSaved" id="clearSaved">清空全部记录</button></section></div></div><canvas id="c"></canvas><div class="tip">拖动秤砣或秤杆刻度 · 空白处旋转 · 双指缩放和平移</div><div class="hint" id="hint">移动秤砣，寻找水平平衡</div>
 <div class="readbox" id="readbox" hidden><div class="readhead"><span>秤星放大 · <span id="scaleName"></span></span><button id="closeRead">关闭</button></div><svg id="readSvg" viewBox="0 0 820 136"></svg><div class="readHelp">在刻度上连续拖动，可停在两颗秤星之间。</div><div class="entry"><input id="answer" type="number" step="0.1" min="0" placeholder="输入质量" aria-label="输入质量"><span>kg</span><button id="submit" disabled>提交读数</button></div><p id="feedback" class="feedback">先调至水平稳定。</p></div><div id="diyRulerBox" hidden><h3>刻度尺放大 · 秤钩对准 0 cm</h3><svg id="diyRuler" viewBox="0 0 820 158"></svg></div></div>
 <aside><h1>杆秤</h1><p class="sub" id="subTitle">从生活中的称量认识杠杆</p>
 <div class="seg mode" id="modeTabs"><button id="practiceMode" class="on">质量测量</button><button id="exploreMode">制秤探究</button><button id="diyMode">自制杆秤</button></div>
@@ -627,6 +641,11 @@ function presetDesign([weight,hookCm,pivotCm,step]){
 }
 let activePreset=null;
 let compareModels=[],compareDesigns=[],compareMode='whole',compareZoom=1,comparePan=0,comparePanY=0,compareProjected=true,compareRAF=0,compareOpen=false;
+const COMPARE_COLORS=['#82bcec','#f0bc6e','#8fd7a7','#c8b2f5','#eda692','#a9d9e5'];
+let compareTableShare=.34;
+try{const v=parseFloat(localStorage.getItem('steelyard-compare-table-share'));if(Number.isFinite(v))compareTableShare=clamp(v,.26,.50);}catch(e){}
+function setCompareShare(value,save=false){compareTableShare=clamp(value,.26,.50);$('diyCompareView').style.setProperty('--compareTableSize',(compareTableShare*100).toFixed(2)+'%');$('compareDivider').setAttribute('aria-valuenow',String(Math.round((1-compareTableShare)*100)));if(save)try{localStorage.setItem('steelyard-compare-table-share',String(compareTableShare));}catch(e){}queueCompareRender();}
+
 function clearCompareModels(){
  for(const m of compareModels)m.scene.traverse(obj=>{if(obj.userData?.compareOwned)obj.dispose?.();if(obj.userData?.compareCordGeometry)obj.geometry.dispose();});
  compareModels=[];compareDesigns=[];
@@ -656,7 +675,7 @@ function openComparisonStage(designs){
  clearCompareModels();compareDesigns=designs.slice();compareModels=designs.map(comparisonModel);compareMode='whole';compareZoom=1;comparePan=comparePanY=0;compareOpen=true;
  const box=$('diyCompareView');compareProjected=true;document.body.appendChild(box);box.classList.add('projected');
  syncComparisonFullscreen();
- const colors=['#82bcec','#f0bc6e','#8fd7a7','#c8b2f5','#eda692','#a9d9e5'];
+ const colors=COMPARE_COLORS;setCompareShare(compareTableShare);
  $('compareRows').style.setProperty('--rowCount',designs.length);
  $('compareRows').innerHTML=designs.map((d,i)=>'<section class="compareCard" style="--rowColor:'+colors[i]+'"><header><strong>'+designLetter(i)+' 秤'+(i===0?' · 基准':'')+'</strong></header><div class="comparisonVisual"><canvas class="compare3D" aria-label="'+designLetter(i)+' 秤的真实3D结构"></canvas><svg class="compareDetail" hidden aria-label="'+designLetter(i)+' 秤的刻度放大图"></svg></div></section>').join('');
  updateCompareControls();queueCompareRender();
@@ -665,10 +684,10 @@ function closeComparisonStage(){
  compareOpen=false;clearCompareModels();const box=$('diyCompareView');box.classList.remove('projected');$('view').prepend(box);$('compareRows').innerHTML=''; 
 }
 function updateCompareControls(){
- $('compareWhole').classList.toggle('on',compareMode==='whole');$('compareScale').classList.toggle('on',compareMode==='scale');
+ $('compareWhole').classList.toggle('on',compareMode==='whole');$('compareFocus').classList.toggle('on',compareMode==='focus');$('compareScale').classList.toggle('on',compareMode==='scale');
  $('compareZoomLabel').textContent=compareZoom.toFixed(1).replace(/\.0$/,'')+'×';
  $('compareMinus').disabled=compareZoom<=1.001;$('comparePlus').disabled=compareZoom>=5.999;
- $('compareHint').textContent=compareMode==='whole'?'真实3D模型 · 同比例放大 · 拖动同步平移':'零点对齐 · 同一物理长度比例 · 比较星距和质量标记';
+ $('compareHint').textContent=compareMode==='whole'?'真实3D模型 · 同比例放大 · 拖动同步平移':compareMode==='focus'?'真实比例杆身特写 · 局部悬挂物可能在画外':'零点对齐 · 同一物理长度比例 · 比较星距和质量标记';
  for(const row of $('compareRows').children){row.querySelector('canvas').hidden=compareMode==='scale';row.querySelector('svg').toggleAttribute('hidden',compareMode!=='scale');}
  $('compareRows').classList.toggle('scaleMode',compareMode==='scale');
 }
@@ -705,7 +724,8 @@ function renderComparisonCards(){
  const canvas0=rows[0].querySelector('canvas'),cw=Math.max(1,canvas0.clientWidth),ch=Math.max(1,canvas0.clientHeight),rs=Math.min(1.35,1900/cw,510/ch),ww=Math.max(1,Math.round(cw*rs)),hh=Math.max(1,Math.round(ch*rs));
  const target=new T.WebGLRenderTarget(ww,hh,{depthBuffer:true});target.texture.colorSpace=T.SRGBColorSpace;
  const cam2=new T.OrthographicCamera(-1,1,1,-1,.02,10);
- const baseWidth=Math.max(1.19,.58*ww/hh),w=baseWidth/compareZoom,h=w*hh/ww,cx=(rodMin+rodMax)/2+comparePan,cy=-.115/compareZoom+comparePanY;
+ // A local close-up changes only the camera, never the scale geometry or hanging mass.
+ const focus=compareMode==='focus',baseWidth=focus?Math.max(1.20,.31*ww/hh):Math.max(1.19,.58*ww/hh),w=baseWidth/compareZoom,h=w*hh/ww,cx=(rodMin+rodMax)/2+comparePan,cy=(focus?-.075:-.115)/compareZoom+comparePanY;
  cam2.left=-w/2;cam2.right=w/2;cam2.top=h/2;cam2.bottom=-h/2;cam2.position.set(cx,cy,3);cam2.lookAt(cx,cy,0);cam2.updateProjectionMatrix();cam2.updateMatrixWorld();
  const oldTarget=renderer.getRenderTarget(),oldShadow=renderer.shadowMap.enabled;renderer.shadowMap.enabled=false;
  const bytes=new Uint8Array(ww*hh*4);
@@ -720,12 +740,19 @@ function renderComparisonCards(){
  }}finally{renderer.setRenderTarget(oldTarget);renderer.shadowMap.enabled=oldShadow;target.dispose();}
 }
 const comparePointers=new Map();
-function compareUnit(){const w=$('compareRows').querySelector('.comparisonVisual')?.clientWidth||800;return compareMode==='scale'?Math.max(24,Math.max(...compareDesigns.map(d=>d.cal.unit*100))*1.4)/100/compareZoom/w:Math.max(1.19,.58*w/Math.max(1,$('compareRows').querySelector('.comparisonVisual')?.clientHeight||220))/compareZoom/w}
+function compareUnit(){const w=$('compareRows').querySelector('.comparisonVisual')?.clientWidth||800;return compareMode==='scale'?Math.max(24,Math.max(...compareDesigns.map(d=>d.cal.unit*100))*1.4)/100/compareZoom/w:Math.max(compareMode==='focus'?1.20:1.19,(compareMode==='focus'?.31:.58)*w/Math.max(1,$('compareRows').querySelector('.comparisonVisual')?.clientHeight||220))/compareZoom/w}
 $('compareRows').addEventListener('pointerdown',e=>{if(e.target.closest('.comparisonVisual')){e.target.setPointerCapture(e.pointerId);comparePointers.set(e.pointerId,{x:e.clientX,y:e.clientY});}});
-$('compareRows').addEventListener('pointermove',e=>{const prev=comparePointers.get(e.pointerId);if(!prev)return;const dx=e.clientX-prev.x,dy=e.clientY-prev.y,unit=compareUnit();if(comparePointers.size===2){const other=[...comparePointers.entries()].find(([id])=>id!==e.pointerId)[1],a=Math.hypot(prev.x-other.x,prev.y-other.y),b=Math.hypot(e.clientX-other.x,e.clientY-other.y);if(a>8)zoomComparison(b/a);comparePan=clamp(comparePan-dx*unit/2,-1.15,1.15);}else{comparePan=clamp(comparePan-dx*unit,-1.15,1.15);if(compareMode==='whole')comparePanY=clamp(comparePanY+dy*unit,-.55,.55);}comparePointers.set(e.pointerId,{x:e.clientX,y:e.clientY});queueCompareRender();});
+$('compareRows').addEventListener('pointermove',e=>{const prev=comparePointers.get(e.pointerId);if(!prev)return;const dx=e.clientX-prev.x,dy=e.clientY-prev.y,unit=compareUnit();if(comparePointers.size===2){const other=[...comparePointers.entries()].find(([id])=>id!==e.pointerId)[1],a=Math.hypot(prev.x-other.x,prev.y-other.y),b=Math.hypot(e.clientX-other.x,e.clientY-other.y);if(a>8)zoomComparison(b/a);comparePan=clamp(comparePan-dx*unit/2,-1.15,1.15);}else{comparePan=clamp(comparePan-dx*unit,-1.15,1.15);if(compareMode!=='scale')comparePanY=clamp(comparePanY+dy*unit,-.55,.55);}comparePointers.set(e.pointerId,{x:e.clientX,y:e.clientY});queueCompareRender();});
 for(const ev of ['pointerup','pointercancel','lostpointercapture'])$('compareRows').addEventListener(ev,e=>comparePointers.delete(e.pointerId));
 $('compareRows').addEventListener('wheel',e=>{if(e.target.closest('.comparisonVisual')){e.preventDefault();zoomComparison(Math.exp(-e.deltaY*.0012));}},{passive:false});
-$('compareWhole').onclick=()=>setCompareMode('whole');$('compareScale').onclick=()=>setCompareMode('scale');$('compareMinus').onclick=()=>zoomComparison(1/1.3);$('comparePlus').onclick=()=>zoomComparison(1.3);$('compareReset').onclick=()=>setCompareMode(compareMode);
+$('compareWhole').onclick=()=>setCompareMode('whole');$('compareFocus').onclick=()=>setCompareMode('focus');$('compareScale').onclick=()=>setCompareMode('scale');$('compareMinus').onclick=()=>zoomComparison(1/1.3);$('comparePlus').onclick=()=>zoomComparison(1.3);$('compareReset').onclick=()=>setCompareMode(compareMode);
+const divider=$('compareDivider');let dividerDrag=null;
+divider.addEventListener('pointerdown',e=>{e.preventDefault();divider.setPointerCapture(e.pointerId);dividerDrag=e.pointerId;divider.classList.add('dragging');});
+divider.addEventListener('pointermove',e=>{if(dividerDrag!==e.pointerId)return;const r=$('compareRows').parentElement.getBoundingClientRect(),minShare=Math.max(.26,350/r.width);setCompareShare(clamp((r.right-e.clientX)/r.width,minShare,.50));});
+function endCompareDivider(e){if(dividerDrag!==e.pointerId)return;dividerDrag=null;divider.classList.remove('dragging');setCompareShare(compareTableShare,true);}
+for(const ev of ['pointerup','pointercancel','lostpointercapture'])divider.addEventListener(ev,endCompareDivider);
+divider.addEventListener('dblclick',()=>setCompareShare(.34,true));
+divider.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'||e.key==='Home'){e.preventDefault();setCompareShare(e.key==='Home'?.34:compareTableShare+(e.key==='ArrowLeft'?.02:-.02),true);}});
 function comparisonFullscreenTarget(){
  // On the portfolio site, enlarge the same-origin viewer so its title bar can be hidden.
  try{if(window.parent!==window){const pd=window.parent.document,viewer=pd.getElementById('viewer');if(viewer&&viewer.classList.contains('steelyard-model'))return {doc:pd,element:viewer};}}catch(e){}
@@ -762,9 +789,9 @@ function showComparison(on,presetKey=null){
  const a=designs[0],rows=[
  ['量程',d=>d.cal.max,' kg'],['分度值',d=>d.cal.step,' kg'],['最小刻度间距',d=>d.cal.unit*d.cal.step*100,' cm'],
  ['秤砣绳直径',d=>POISE_CORD_DIAMETER_MM,' mm'],['物端力臂',d=>d.arm,' cm'],['秤砣质量',d=>d.weight,' kg']];
- const table=$('compareValues');table.style.gridTemplateColumns='minmax(138px,1.4fr) repeat('+designs.length+',minmax(80px,1fr))';
- table.style.minWidth=(138+designs.length*80)+'px';
- table.innerHTML='<div class="ctHeader">比较项目</div>'+designs.map((d,i)=>'<div class="ctHeader">'+designLetter(i)+' 秤'+(i===0?' · 基准':'')+'</div>').join('')+rows.map(([name,get,unit])=>'<div class="ctLabel">'+name+'</div>'+designs.map((d,i)=>'<div class="ctVal '+(i>0&&Math.abs(get(d)-get(a))>1e-6?'changed':'')+'">'+fmt(get(d))+unit+'</div>').join('')).join('');
+ const table=$('compareValues');table.style.gridTemplateColumns='minmax(120px,1.35fr) repeat('+designs.length+',minmax(70px,1fr))';
+ table.style.minWidth=(120+designs.length*70)+'px';
+ table.innerHTML='<div class="ctHeader">参数对照</div>'+designs.map((d,i)=>'<div class="ctHeader" style="color:'+COMPARE_COLORS[i]+'" title="'+(i===0?'基准秤':designLetter(i)+' 秤')+'">'+designLetter(i)+' 秤</div>').join('')+rows.map(([name,get,unit])=>'<div class="ctLabel">'+name+'</div>'+designs.map((d,i)=>'<div class="ctVal '+(i>0&&Math.abs(get(d)-get(a))>1e-6?'changed':'')+'">'+fmt(get(d))+unit+'</div>').join('')).join('');
  $('compareTitle').textContent=preset?preset.title+' · 三秤对照':designs.length+' 把杆秤 · 改进探究';
  $('compareSub').textContent=preset?preset.fixed+'；理想预制标定，非学生实测。':'同一比例展示；黄色数据表示相对 A 秤发生的变化。';$('compareTitle').title=$('compareSub').textContent;
  $('clearSaved').hidden=!!preset;
@@ -923,6 +950,6 @@ for(let k of ['pointerup','pointercancel','lostpointercapture'])cv.addEventListe
 window.addEventListener('resize',resize);resize();setView('iso');setPosition(1);
 let last=performance.now(),lastUI=0;
 function frame(t){let dt=Math.min(.30,(t-last)/1000)*1.85;last=t;if(compareOpen){requestAnimationFrame(frame);return;}let n=Math.max(1,Math.ceil(dt/.008));for(let i=0;i<n;i++)advance(dt/n);positionParts();if(t-lastUI>80){ui();lastUI=t}renderer.render(scene,camera);requestAnimationFrame(frame)}requestAnimationFrame(frame);
-window.__dbg={info:()=>({three:T.REVISION,range:state.range,mass:mass(),explore:exp?{...exp}:null,diy:diy?{...diy,reading:scaleReading()}:null,saved:JSON.parse(JSON.stringify(saved)),comparison:{open:compareOpen,mode:compareMode,zoom:compareZoom,pan:comparePan,projected:compareProjected,count:compareDesigns.length,cordDiameterMM:POISE_CORD_DIAMETER_MM,fullscreen:isComparisonFullscreen()},preset:activePreset?{key:activePreset,designs:PRESETS[activePreset].specs.map(presetDesign)}:null,loadX:loadX(cfg()),physicalZero:actualZero(),poiseMass:poiseMass(),balanceError:balanceError(),displayValue:displaySpec().value,position:state.position,angle:state.theta,settled:state.settled,pivot:cfg().p,zero:zero(cfg()),poiseX:xAt(state.position),max:cfg().max,step:cfg().step,clearance:Math.min(...Object.values(scale).map(c=>zero(c)))-Math.max(...Object.values(scale).map(c=>c.p))-.011,scaleExtents:Object.fromEntries(Object.entries(scale).map(([k,c])=>[k,{zero:zero(c),end:xAt(c.max,c),pivot:c.p}])),A:moments().A,read:state.read,hook:hook.position.toArray(),weight:poise.position.toArray()}),screenPoise:()=>screen(poise.localToWorld(V(0,-.147-.033*Math.cbrt(poiseMass()/2),0))),screenMass:m=>screen(beam.localToWorld(V(xAt(m),0,0)))};
+window.__dbg={info:()=>({three:T.REVISION,range:state.range,mass:mass(),explore:exp?{...exp}:null,diy:diy?{...diy,reading:scaleReading()}:null,saved:JSON.parse(JSON.stringify(saved)),comparison:{open:compareOpen,mode:compareMode,zoom:compareZoom,pan:comparePan,projected:compareProjected,count:compareDesigns.length,cordDiameterMM:POISE_CORD_DIAMETER_MM,fullscreen:isComparisonFullscreen(),tableShare:compareTableShare},preset:activePreset?{key:activePreset,designs:PRESETS[activePreset].specs.map(presetDesign)}:null,loadX:loadX(cfg()),physicalZero:actualZero(),poiseMass:poiseMass(),balanceError:balanceError(),displayValue:displaySpec().value,position:state.position,angle:state.theta,settled:state.settled,pivot:cfg().p,zero:zero(cfg()),poiseX:xAt(state.position),max:cfg().max,step:cfg().step,clearance:Math.min(...Object.values(scale).map(c=>zero(c)))-Math.max(...Object.values(scale).map(c=>c.p))-.011,scaleExtents:Object.fromEntries(Object.entries(scale).map(([k,c])=>[k,{zero:zero(c),end:xAt(c.max,c),pivot:c.p}])),A:moments().A,read:state.read,hook:hook.position.toArray(),weight:poise.position.toArray()}),screenPoise:()=>screen(poise.localToWorld(V(0,-.147-.033*Math.cbrt(poiseMass()/2),0))),screenMass:m=>screen(beam.localToWorld(V(xAt(m),0,0)))};
 })();
 </script></html>
