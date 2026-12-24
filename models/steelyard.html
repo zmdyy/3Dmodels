@@ -36,7 +36,7 @@ body.diyTool .rows,body.diyFixed .rows{display:none}body.diyResult .compareTable
 </div><button class="primary" id="read">读秤星</button>
 <div class="sec" id="viewTitle">观察视角</div><div class="views"><button data-view="iso" class="on">立体</button><button data-view="front">正视</button><button data-view="close">近看</button></div>
 <div class="rows"><button id="principle">杠杆原理</button><button id="reset">重新实验</button></div>
-<details class="explain" id="explain"><summary>结构与原理</summary><p>支点在提纽；左端挂物，右侧移动铁秤砣。秤杆水平稳定时，秤砣绳索所对的秤星就是质量。两组秤星分别对应两个提纽；零点按固定部分的等效力矩校准，均位于提纽右侧。</p><div class="formula">以定盘星为零点：<br>m × L物 = m砣 × ΔL砣</div><div id="momentText" class="small"></div><p class="small">本案例是木杆钩秤的教学模型，采用 kg 刻度、理想竖直悬挂和校准后的力矩计算；接近水平且误差不超过半个分度可读数，为便于观察加快稳定过程、限制最大倾角。外观参照传统木杆钩秤类型：<a class="link" href="https://collections.nmth.gov.tw/CollectionContent.aspx?a=132&amp;rno=2011.025.0235&amp;sal=Y" target="_blank" rel="noopener">馆藏杆秤及秤锤组</a>、<a class="link" href="https://hb.dzwww.com/p/p1Qv0WjYd.html" target="_blank" rel="noopener">传统制秤工艺</a>。尺寸与量程为教学设计值。</p></details>
+<details class="explain" id="explain"><summary>结构与原理</summary><p>支点在提纽；左端挂物，右侧移动铁秤砣。秤杆水平稳定时，秤砣绳索所对的秤星就是质量。两组秤星分别对应两个提纽；零点按固定部分的等效力矩校准，均位于提纽右侧。</p><div class="formula">以定盘星为零点：<br>m × L物 = m砣 × ΔL砣</div><div id="momentText" class="small"></div><p class="small">本案例是木杆钩秤的教学模型，采用 kg 刻度、理想竖直悬挂和校准后的力矩计算；接近水平且误差不超过半个分度可读数，为便于观察加快稳定过程、限制最大倾角。外观参照传统木杆钩秤类型：<a class="link" href="https://collections.nmth.gov.tw/CollectionContent.aspx?a=132&amp;rno=2011.025.0235&amp;sal=Y" target="_blank" rel="noopener">馆藏杆秤及秤锤组</a>、<a class="link" href="https://hb.dzwww.com/p/p1Qv0WjYd.html" target="_blank" rel="noopener">传统制秤工艺</a>。尺寸与量程为教学设计值。自制标定参考：<a class="link" href="https://wmbwg.wzu.edu.cn/info/1065/3743.htm" target="_blank" rel="noopener">温州民俗博物馆木杆秤制作技艺</a>。</p></details>
 </aside>
 <script>console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
 /**
@@ -57,11 +57,11 @@ function cfg(){
  const p=hookX+diy.arm/100,c={p,step:.1,max:0,label:'自制秤'};
  c.max=(DIY_END-zero(c))*Mpoise/(p-hookX);return c;
 }
-function mass(){if(diy)return diy.stage==='standard'?1:['unknown','verifyScale','result'].includes(diy.stage)?DIY_UNKNOWN:0;return exp?(exp.stage==='zero'?0:exp.stage==='known'||exp.stage==='divide'?1:samples[0].m):samples[state.sample].m}
+function mass(){if(diy)return ['known','spacing'].includes(diy.stage)?1:['unknown','verifyScale','result'].includes(diy.stage)?DIY_UNKNOWN:0;return exp?(exp.stage==='zero'?0:exp.stage==='known'||exp.stage==='divide'?1:samples[0].m):samples[state.sample].m}
 function poiseMass(){return diy?diy.weight:exp?exp.weight:Mpoise}
 function actualZero(c=cfg()){return c.p-Mfix*(fixX-c.p)/poiseMass()}
 function balanceError(){return Math.abs(moments().A)/(cfg().p-hookX)}
-function allowedError(){if(diy)return diy.stage==='zero'?.025:diy.cal?diy.cal.step/2:.05;return exp?(exp.stage==='zero'||exp.stage==='known'?.025:exp.stage==='compare2'?.1:.05):cfg().step/2}
+function allowedError(){if(diy)return ['zero','known'].includes(diy.stage)?.0125:diy.cal?diy.cal.step/2:.05;return exp?(exp.stage==='zero'||exp.stage==='known'?.025:exp.stage==='compare2'?.1:.05):cfg().step/2}
 function withinRange(){if(diy)return mass()<=(DIY_END-actualZero())*poiseMass()/(cfg().p-hookX)+1e-8;return exp?mass()<=((xAt(cfg().max)-actualZero())*poiseMass()/(cfg().p-hookX)+1e-7):mass()<=cfg().max}
 function physicalToPosition(x,c=cfg()){return (x-zero(c))*Mpoise/(c.p-hookX)}
 function displaySpec(){
@@ -306,7 +306,7 @@ function drawNewMarks(){
  if(!bare)return;
  if(diy){
   if(diy.cal){const a=diy.cal,n=Math.round(a.max/a.step);for(let j=0;j<=n;j++){let m=j*a.step;studentMark(a.x0+m*a.unit,j%5===0?fmt(m):null,j%5===0);}}
-  else if(diy.x0!==null)studentMark(diy.x0,'0');
+  else {if(diy.x0!==null)studentMark(diy.x0,'0');if(diy.x1!==null)studentMark(diy.x1,'1');}
   return;
  }
  if(exp.cal){const a=exp.cal,n=Math.floor(a.max/a.step+1e-7);for(let j=0;j<=n;j++){const m=j*a.step,x=a.x0+m*a.unit,major=j%5===0;studentMark(x,major?fmt(m):null,major);}}
@@ -326,7 +326,7 @@ function positionParts(){let c=cfg();carrier.rotation.z=state.theta;beam.positio
  bag.position.copy(hook.position).add(V(.016,-.13615,0));
  const bagScale=samples[state.sample].s;
  bag.visible=diy?['unknown','result'].includes(diy.stage):!exp||['compare2','compare1','verify','done'].includes(exp.stage);
- standard.visible=diy?diy.stage==='standard':!!exp&&['known','divide'].includes(exp.stage);
+ standard.visible=diy?['known','spacing'].includes(diy.stage):!!exp&&['known','divide'].includes(exp.stage);
  standard.position.copy(hook.position).add(V(.016,-.13615,0));
  updateWeightModel();sack.scale.setScalar(bagScale);
  sack.position.y=-.065+.044*bagScale;bagSling.scale.set(1,1,bagScale);
@@ -334,10 +334,12 @@ function positionParts(){let c=cfg();carrier.rotation.z=state.theta;beam.positio
  digital.visible=tool;carrier.visible=!tool;pivotLoop.visible=!tool;hook.visible=!tool;poise.visible=!tool&&(!diy||diy.stage!=='ruler');poiseWrap.visible=!tool&&(!diy||diy.stage!=='ruler');
  inactive.visible=!tool&&!diy;collars.high.visible=collars.low.visible=!diy;diyCollar.visible=!!diy;diyCollar.position.x=c.p;
  rulerGroup.visible=!!diy&&['ruler','spacing'].includes(diy.stage);
- pointerGroup.position.x=c.p;
+ // The physical ruler and magnified ruler reference the very same two calibration marks.
+ rulerGroup.position.x=diy?.stage==='spacing'?diy.x0-hookX:0;
+ pointerGroup.position.x=diy?.stage==='spacing'?hookX+(diy.x1-diy.x0):c.p;
  if(diy)updateDigital();
  forceGroup.visible=state.principle&&!tool;
- if(state.principle){arrowLeft.position.copy(hook.position).add(V(0,0,.045));arrowRight.position.copy(poise.position).add(V(0,0,.045));arrowLeft.setLength(.10+.014*mass(),.033,.017);arrowRight.setLength(.10+.014*Mpoise,.033,.017);
+ if(state.principle){arrowLeft.position.copy(hook.position).add(V(0,0,.045));arrowRight.position.copy(poise.position).add(V(0,0,.045));arrowLeft.setLength(.10+.014*mass(),.033,.017);arrowRight.setLength(.10+.014*poiseMass(),.033,.017);
  let y=pivotHeight+.055;armGeom.setAttribute('position',new T.Float32BufferAttribute([hook.position.x,y,.049,0,y,.049,0,y,.049,poise.position.x,y,.049],3));armGeom.computeBoundingSphere()}
 }
 // Damped moment equation for the suspended beam. All weights remain vertical.
@@ -402,7 +404,7 @@ const stageInfo={
  done:['探究完成','比较原刻度、换砣未校准的读数，以及重新标定后的读数。']
 };
 function canRecord(){
- if(diy){if(!['standard','unknown'].includes(diy.stage)||!diy.cal)return false;const d=displaySpec();return d.value>=-d.step/2&&d.value<=d.max+d.step/2;}
+ if(diy){if(diy.stage!=='unknown'||!diy.cal)return false;const d=displaySpec();return d.value>=-d.step/2&&d.value<=d.max+d.step/2;}
  if(!exp)return true;
  if(!['compare2','compare1','verify'].includes(exp.stage))return false;
  const d=displaySpec();return d.value>=-d.step/2&&d.value<=d.max+d.step/2;
@@ -487,27 +489,29 @@ function submitExplorer(){
 $('practiceMode').onclick=()=>{if(diy)exitDiy();else exitExplore()};$('exploreMode').onclick=()=>{if(diy)exitDiy();if(!exp)beginExplore()};$('diyMode').onclick=()=>{if(!diy)beginDiy()};
 document.querySelectorAll('[data-div]').forEach(b=>b.onclick=()=>{if(exp&&exp.stage==='divide'){exp.divisions=+b.dataset.div;renderExplore()}});
 const diyStages={
- weigh:['① 测秤砣质量','选择秤砣，将空电子秤置零，再称出秤砣质量。'],
- ruler:['② 测量物端力臂','扶平空白木杆，移动单个提纽，用刻度尺读取秤钩到提纽的距离。'],
+ weigh:['① 选秤砣','点击一种秤砣，直接放到已置零的电子秤上，读出质量。'],
+ ruler:['② 安装提纽','选择提纽位置，用尺量出秤钩到提纽的距离，再固定提纽。'],
  zero:['③ 标定定盘星','空钩、挂上所选秤砣，移动秤砣找平衡。在当前位置标记 0。'],
- spacing:['④ 设计分度值','根据实测秤砣质量及物端力臂，计算相邻秤星的间距，再绘制刻度。'],
- standard:['⑤ 标准质量检验','挂 1 kg 标准砝码，移动秤砣，用你设计的刻度检验读数。'],
+ known:['④ 标定 1 kg','挂上 1 kg 标准砝码，移动秤砣重新配平，在绳索位置标记 1 kg。'],
+ spacing:['⑤ 划分刻度','用刻度尺量出 0 到 1 kg 的标记距离。选择等分数，画出并延伸秤星。'],
  unknown:['⑥ 测未知物','换成未知布袋，用自制杆秤称量并读数。'],
- verifyScale:['⑦ 电子秤复核','将同一布袋放到已经置零的电子秤上，读出质量，对比两种测量结果。'],
+ verifyScale:['⑦ 电子秤复核','同一布袋已移到电子秤上，读出质量，与自制秤的测量结果对比。'],
  result:['自制杆秤完成','回顾器材测量、设计参数与两次称量。']
 };
 function diyInput(id,placeholder,unit){return '<div class="diyInput"><input id="'+id+'" type="number" inputmode="decimal" step="any" placeholder="'+placeholder+'"><span>'+unit+'</span></div>'}
 function diyRulerSVG(){
- const svg=$('diyRuler'),x=30+760*diy.arm/30;let a='<rect x="30" y="37" width="760" height="64" rx="5" fill="#ddd9c9" stroke="#8f8c80"/>';
+ const calibration=diy.stage==='spacing',distance=calibration?(diy.x1-diy.x0)*100:diy.arm;
+ const svg=$('diyRuler'),x=30+760*distance/30;
+ $('diyRulerBox').querySelector('h3').textContent=calibration?'刻度尺放大 · 定盘星对准 0 cm':'刻度尺放大 · 秤钩对准 0 cm';let a='<rect x="30" y="37" width="760" height="64" rx="5" fill="#ddd9c9" stroke="#8f8c80"/>';
  for(let i=0;i<=300;i++){const px=30+i/300*760,major=i%10===0,med=i%5===0;a+='<path d="M'+px+' 37V'+(major?65:med?56:49)+'" stroke="#303536" stroke-width="'+(major?1.6:.7)+'"/>';if(i%50===0)a+='<text x="'+px+'" y="87" text-anchor="middle" font-size="20" fill="#272d2e">'+i/10+'</text>';}
- a+='<path d="M30 24V96" stroke="#4389c4" stroke-width="3"/><text x="30" y="19" fill="#a9d3f5" font-size="16" text-anchor="start">秤钩</text><path d="M'+(x-8)+' 25L'+x+' 37L'+(x+8)+' 25Z" fill="#f06b57"/><text x="'+x+'" y="19" text-anchor="middle" fill="#ffb2a5" font-size="17">提纽</text><text x="786" y="120" text-anchor="end" fill="#e8e4d5" font-size="14">cm</text>';
+ a+='<path d="M30 24V96" stroke="#4389c4" stroke-width="3"/><text x="30" y="19" fill="#a9d3f5" font-size="16" text-anchor="start">'+(calibration?'0 kg 标记':'秤钩')+'</text><path d="M'+(x-8)+' 25L'+x+' 37L'+(x+8)+' 25Z" fill="#f06b57"/><text x="'+x+'" y="19" text-anchor="middle" fill="#ffb2a5" font-size="17">'+(calibration?'1 kg 标记':'提纽')+'</text><text x="786" y="120" text-anchor="end" fill="#e8e4d5" font-size="14">cm</text>';
  svg.innerHTML=a;
 }
 function renderDiy(){
  const is=diy!==null;document.body.classList.toggle('diyActive',is);
  $('diyMode').classList.toggle('on',is);$('practiceMode').classList.toggle('on',!is&&!exp);$('exploreMode').classList.toggle('on',!is&&!!exp);
  $('diyCard').hidden=!is;$('normalControls').hidden=is||!!exp;$('exploreCard').hidden=is||!exp;
- $('diyRulerBox').hidden=!is||diy.stage!=='ruler';
+ $('diyRulerBox').hidden=!is||!['ruler','spacing'].includes(diy.stage);
  if(!is){document.body.classList.remove('diyTool','diyFixed','diyResult');return;}
  document.body.classList.toggle('diyTool',isTool());document.body.classList.toggle('diyFixed',['ruler','spacing'].includes(diy.stage));document.body.classList.toggle('diyResult',diy.stage==='result');
  $('subTitle').textContent='电子秤 · 刻度尺 · 自主标定';$('reset').textContent='重做自制';
@@ -515,26 +519,34 @@ function renderDiy(){
  let body='',stage=diy.stage,rec=[];
  if(diy.measuredMass!==null)rec.push('<div><span>实测秤砣质量</span><b>'+fmt(diy.measuredMass)+' kg</b></div>');
  if(diy.measuredArm!==null)rec.push('<div><span>实测物端力臂</span><b>'+fmt(diy.measuredArm)+' cm</b></div>');
+ if(diy.x0!==null&&!diy.cal)rec.push('<div><span>定盘星</span><b>已标记 0 kg</b></div>');
+ if(diy.x1!==null&&!diy.cal)rec.push('<div><span>标准点</span><b>已标记 1 kg</b></div>');
  if(diy.cal&&stage!=='result')rec.push('<div><span>自制量程 / 分度</span><b>'+fmt(diy.cal.max)+' / '+fmt(diy.cal.step)+' kg</b></div>');
  if(stage==='weigh'||stage==='verifyScale'){
-  body+=(stage==='weigh'?'<div class="seg"><button id="lightPoise" class="'+(diy.weight===1?'on':'')+'">轻秤砣</button><button id="heavyPoise" class="'+(diy.weight===2?'on':'')+'">重秤砣</button></div>':'');
-  body+='<div class="seg diyActions"><button id="diyTare">空秤置零</button><button id="diyPlace">'+(diy.onScale?'取下物体':'放上'+(stage==='weigh'?'秤砣':'布袋'))+'</button></div>'+diyInput('diyMass','读电子秤','kg');
+  body+=(stage==='weigh'?'<div class="seg"><button id="lightPoise" class="'+(diy.weight===1&&diy.onScale?'on':'')+'">轻秤砣</button><button id="heavyPoise" class="'+(diy.weight===2&&diy.onScale?'on':'')+'">重秤砣</button></div>':'');
+  body+='<div class="seg diyActions"><button id="diyTare">空秤置零</button><button id="diyPlace">'+(diy.onScale?'取下物体':'放上'+(stage==='weigh'?'秤砣':'布袋'))+'</button></div>'+diyInput('diyMass','输入电子秤示数','kg');
  }else if(stage==='ruler'){
   body='<label class="small" for="armSlider">移动提纽（钩端 → 秤尾）</label><input type="range" id="armSlider" class="range" min="14" max="26" step="1" value="'+diy.arm+'">'+diyInput('armAnswer','输入尺上距离','cm');
  }else if(stage==='spacing'){
-  body='<div class="seg"><button id="div01" class="'+(diy.div===.1?'on':'')+'">0.1 kg一格</button><button id="div02" class="'+(diy.div===.2?'on':'')+'">0.2 kg一格</button></div><div class="diyFormula">星距 = 物端力臂 × 分度值 ÷ 秤砣质量</div>'+diyInput('spacingAnswer','计算星距','cm');
+  body=diyInput('spanAnswer','0 到 1 kg 的距离','cm')+'<div class="seg"><button id="div01" class="'+(diy.div===.1?'on':'')+'">10 等分 · 0.1 kg</button><button id="div02" class="'+(diy.div===.2?'on':'')+'">5 等分 · 0.2 kg</button></div><div class="diyFormula" id="diyPitch">每格距离 = 两标记距离 ÷ '+Math.round(1/diy.div)+'</div>';
  }else if(stage==='result'){
-  const a=diy.cal;body='<div class="compareTable"><span>量程</span><b>'+fmt(a.max)+' kg</b><span>分度值</span><b>'+fmt(a.step)+' kg</b><span>星距</span><b>'+fmt(a.unit*a.step*100)+' cm</b><span>标准砝码</span><b>'+fmt(diy.ref)+' kg / 1 kg</b><span>自制秤读数</span><b>'+fmt(diy.unknown)+' kg</b><span>电子秤读数</span><b>'+fmt(diy.electronic)+' kg</b></div><p>本次测量差值 '+fmt(Math.abs(diy.unknown-diy.electronic))+' kg。移动提纽或改变秤砣质量，都需要重新标定。</p>';
+  const a=diy.cal;body='<div class="compareTable"><span>量程</span><b>'+fmt(a.max)+' kg</b><span>分度值</span><b>'+fmt(a.step)+' kg</b><span>星距</span><b>'+fmt(a.unit*a.step*100)+' cm</b><span>定标砝码</span><b>1 kg</b><span>自制秤读数</span><b>'+fmt(diy.unknown)+' kg</b><span>电子秤读数</span><b>'+fmt(diy.electronic)+' kg</b></div><p>本次测量差值 '+fmt(Math.abs(diy.unknown-diy.electronic))+' kg。移动提纽或改变秤砣质量，都需要重新标定。</p>';
  }
  $('diyRecords').innerHTML=rec.join('');$('diyBody').innerHTML=body;$('diyFeedback').textContent='';
  if(stage==='weigh'||stage==='verifyScale'){
-  if(stage==='weigh'){$('lightPoise').onclick=()=>{diy.weight=1;diy.onScale=false;renderDiy()};$('heavyPoise').onclick=()=>{diy.weight=2;diy.onScale=false;renderDiy()}}
+  if(stage==='weigh'){
+   const choose=m=>{diy.weight=m;diy.onScale=true;renderDiy()};
+   $('lightPoise').onclick=()=>choose(1);$('heavyPoise').onclick=()=>choose(2)
+  }
   $('diyTare').onclick=diyTare;$('diyPlace').onclick=diyPlace;
  }else if(stage==='ruler'){
    $('armSlider').oninput=e=>{diy.arm=+e.target.value;state.theta=state.vel=0;$('position').max=cfg().max;state.position=clamp(state.position,0,cfg().max);positionParts();diyRulerSVG();$('armAnswer').value='';};
    diyRulerSVG();
  }else if(stage==='spacing'){
-  $('div01').onclick=()=>{diy.div=.1;renderDiy()};$('div02').onclick=()=>{diy.div=.2;renderDiy()};
+  diyRulerSVG();
+  const choose=step=>{diy.div=step;for(const [id,v] of [['div01',.1],['div02',.2]])$(id).classList.toggle('on',step===v);updatePitch()};
+  const updatePitch=()=>{const n=diyNumber('spanAnswer'),k=Math.round(1/diy.div);$('diyPitch').textContent='每格距离 = 两标记距离 ÷ '+k+(Number.isFinite(n)&&n>0?' = '+fmt(n/k)+' cm':'')};
+  $('spanAnswer').oninput=updatePitch;$('div01').onclick=()=>choose(.1);$('div02').onclick=()=>choose(.2);
  }
  $('position').max=cfg().max;$('position').value=state.position;drawNewMarks();positionParts();diyRefresh();ui(true);
 }
@@ -543,15 +555,15 @@ function diyRefresh(){
  if(s==='weigh')label='确认秤砣质量';
  else if(s==='ruler')label='确认力臂';
  else if(s==='zero'){label='在此标记 0';disabled=!state.settled}
- else if(s==='spacing')label='按计算结果画刻度';
- else if(s==='standard'){label=diy.ref===null?'读取标准砝码':'换未知布袋';disabled=diy.ref===null&&(!state.settled||!canRecord())}
+ else if(s==='known'){label='在此标记 1 kg';disabled=!state.settled}
+ else if(s==='spacing')label='等分并画刻度';
  else if(s==='unknown'){label=diy.unknown===null?'读取布袋质量':'用电子秤复核';disabled=diy.unknown===null&&(!state.settled||!canRecord())}
  else if(s==='verifyScale')label='验证并完成';
  else label='重新设计杆秤';
  $('read').textContent=label;$('read').disabled=disabled;
 }
 function diyTare(){if(!isTool())return;if(diy.onScale){$('diyFeedback').textContent='请先取下物体，再置零。';return;}diy.offset=0;updateDigital();$('diyFeedback').textContent='电子秤已置零。'}
-function diyPlace(){if(!isTool())return;diy.onScale=!diy.onScale;updateDigital();if($('diyPlace'))$('diyPlace').textContent=diy.onScale?'取下物体':'放上'+(diy.stage==='weigh'?'秤砣':'布袋');if($('diyMass'))$('diyMass').value='';$('diyFeedback').textContent='';}
+function diyPlace(){if(!isTool())return;diy.onScale=!diy.onScale;updateDigital();if(diy.stage==='weigh'){for(const [id,m] of [['lightPoise',1],['heavyPoise',2]])if($(id))$(id).classList.toggle('on',diy.onScale&&diy.weight===m);}if($('diyPlace'))$('diyPlace').textContent=diy.onScale?'取下物体':'放上'+(diy.stage==='weigh'?'秤砣':'布袋');if($('diyMass'))$('diyMass').value='';$('diyFeedback').textContent='';}
 function diyNumber(id){const e=$(id);return e&&e.value.trim()?Number(e.value):NaN}
 function diyFail(msg){$('diyFeedback').textContent=msg}
 function enterDiyStage(st){
@@ -559,14 +571,14 @@ function enterDiyStage(st){
  if(st==='ruler'){state.theta=state.vel=0;setView('front')}
  else if(isTool())showToolCamera();
  else if(st==='spacing'){state.theta=state.vel=0;setView('front')}
- else if(st==='zero')setView('iso');
+ else if(st==='zero'||st==='known')setView('iso');
  renderDiy();
 }
 function beginDiy(){
  if(exp)exitExplore();
  if(!diy)diyMemory={range:state.range,sample:state.sample,position:state.position,theta:state.theta};
- showRead(false);diy={stage:'weigh',weight:1,arm:20,offset:.03,onScale:false,measuredMass:null,measuredArm:null,x0:null,div:.1,cal:null,ref:null,unknown:null,electronic:null};
- state.sample=0;state.theta=state.vel=0;state.position=1;state.settled=false;state.principle=false;showToolCamera();renderDiy();
+ showRead(false);diy={stage:'weigh',weight:1,arm:20,offset:0,onScale:false,measuredMass:null,measuredArm:null,x0:null,x1:null,measuredSpan:null,div:.1,cal:null,ref:null,unknown:null,electronic:null};
+ state.sample=0;state.theta=state.vel=0;state.position=1;state.settled=false;state.principle=false;$('explain').open=false;$('principle').classList.remove('on');showToolCamera();renderDiy();
 }
 function exitDiy(){
  if(!diy)return;showRead(false);diy=null;clearCalMarks();renderDiy();
@@ -586,13 +598,19 @@ function diyAction(){
   const n=diyNumber('armAnswer');if(!Number.isFinite(n)||Math.abs(n-diy.arm)>.11)return diyFail('以秤钩为零点，读红色箭头位置。');
   diy.measuredArm=n;state.position=.7;enterDiyStage('zero');
  }else if(s==='zero'){
-  if(!state.settled)return;diy.x0=xAt(state.position);enterDiyStage('spacing');
+  if(!state.settled)return;diy.x0=xAt(state.position);enterDiyStage('known');
+ }else if(s==='known'){
+  if(!state.settled)return;diy.x1=xAt(state.position);
+  if(diy.x1<=diy.x0)return diyFail('1 kg 标记必须位于零点右侧。');
+  enterDiyStage('spacing');
  }else if(s==='spacing'){
-  const n=diyNumber('spacingAnswer'),expected=diy.measuredArm*diy.div/diy.measuredMass;
-  if(!Number.isFinite(n)||Math.abs(n-expected)>.06||n<=0)return diyFail('根据你实测的力臂、秤砣质量和所选分度值计算星距（cm）。');
-  const unit=(n/100)/diy.div;diy.cal={x0:diy.x0,unit,step:diy.div,max:Math.floor((DIY_END-diy.x0)/(unit*diy.div)+1e-7)*diy.div};enterDiyStage('standard');
- }else if(s==='standard'){if(diy.ref===null){if(state.settled)showRead(true)}else enterDiyStage('unknown')}
- else if(s==='unknown'){if(diy.unknown===null){if(state.settled)showRead(true)}else{diy.offset=.03;diy.onScale=false;enterDiyStage('verifyScale')}}
+  const n=diyNumber('spanAnswer'),expected=(diy.x1-diy.x0)*100;
+  if(!Number.isFinite(n)||Math.abs(n-expected)>.11||n<=0)return diyFail('请观察尺上红色箭头，读取两标记间的距离（cm）。');
+  // Both physically marked positions are fixed: split that interval into equal parts.
+  diy.measuredSpan=n;const unit=diy.x1-diy.x0;
+  diy.cal={x0:diy.x0,unit,step:diy.div,max:Math.floor((DIY_END-diy.x0)/(unit*diy.div)+1e-7)*diy.div};
+  enterDiyStage('unknown');setView('iso');
+ }else if(s==='unknown'){if(diy.unknown===null){if(state.settled)showRead(true)}else{diy.onScale=true;enterDiyStage('verifyScale')}}
  else beginDiy();
 }
 function submitDiy(){
@@ -601,8 +619,7 @@ function submitDiy(){
  state.readSubmitted=true;
  if(!raw||!Number.isFinite(n)||n<0||n>d.max+1e-7||Math.abs(n/d.step-Math.round(n/d.step))>1e-5){$('feedback').textContent='按自己所画的秤星分度值读数。';return}
  if(Math.abs(n-d.value)>d.step/2+1e-6){$('feedback').textContent='再观察最接近红色指示的秤星。';return}
- if(diy.stage==='standard'){diy.ref=n;$('feedback').textContent='已记录标准砝码读数：'+fmt(n)+' kg；真实质量 1 kg。';}
- else if(diy.stage==='unknown'){diy.unknown=n;$('feedback').textContent='已记录自制秤读数，下一步用电子秤复核。';}
+ if(diy.stage==='unknown'){diy.unknown=n;$('feedback').textContent='已记录自制秤读数，下一步用电子秤复核。';}
  diyRefresh();
 }
 function setView(k){if(isTool()){showToolCamera();return;}state.view=k;document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('on',b.dataset.view===k));cam.yaw=k==='close'?.52:k==='front'?0:.12;cam.pitch=k==='front'?0:.12;cam.zoom=k==='close'?2.45:1;cam.target.set(k==='close'?(hookX+cfg().p)/2-cfg().p:(rodMin+rodMax)/2-cfg().p,k==='close'?pivotHeight-.03:.13,0);cameraUpdate()}
@@ -612,7 +629,7 @@ function screen(v){v=v.clone().project(camera);let r=cv.getBoundingClientRect();
 function movePoise(x,y){const a=screen(beam.localToWorld(V(zero(cfg()),0,0))),b=screen(beam.localToWorld(V(xAt(cfg().max),0,0))),dx=b.x-a.x,dy=b.y-a.y;if(dx*dx+dy*dy<20)return;const t=((x-a.x)*dx+(y-a.y)*dy)/(dx*dx+dy*dy);const raw=clamp(t,0,1)*cfg().max;setPosition(movingDetent(raw))}
 cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.size===2){drag={mode:'pinch'};return}let r=cv.getBoundingClientRect();mouse.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);raycaster.setFromCamera(mouse,camera);
  if(isTool()){const h=raycaster.intersectObjects([digitalZero,tray,weigher,digitalBag],true);if(h.length){if(h[0].object===digitalZero)diyTare();else diyPlace();}drag=null;return;}
- let hits=raycaster.intersectObjects(hitObjs,false),mode=e.button===2||e.shiftKey?'pan':hits.length?'poise':'orbit';drag={mode,x:e.clientX,y:e.clientY};if(mode==='poise'){let w=screen(beam.localToWorld(V(xAt(state.position),0,0)));drag.offsetX=e.clientX-w.x;drag.offsetY=e.clientY-w.y;if(hits[0].object===bar){drag.offsetX=drag.offsetY=0;movePoise(e.clientX,e.clientY)}}});
+ let hits=diy&&['ruler','spacing','result'].includes(diy.stage)?[]:raycaster.intersectObjects(hitObjs,false),mode=e.button===2||e.shiftKey?'pan':hits.length?'poise':'orbit';drag={mode,x:e.clientX,y:e.clientY};if(mode==='poise'){let w=screen(beam.localToWorld(V(xAt(state.position),0,0)));drag.offsetX=e.clientX-w.x;drag.offsetY=e.clientY-w.y;if(hits[0].object===bar){drag.offsetX=drag.offsetY=0;movePoise(e.clientX,e.clientY)}}});
 function pan(dx,dy){let r=V(1,0,0).applyQuaternion(camera.quaternion),u=V(0,1,0).applyQuaternion(camera.quaternion),unit=(camera.top-camera.bottom)/cv.clientHeight;cam.target.addScaledVector(r,-dx*unit).addScaledVector(u,dy*unit)}
 cv.addEventListener('pointermove',e=>{let prev=pointers.get(e.pointerId);if(!prev||!drag)return;let dx=e.clientX-prev.x,dy=e.clientY-prev.y;if(pointers.size===2){let other=[...pointers.entries()].find(([id])=>id!==e.pointerId)[1];let old=Math.hypot(prev.x-other.x,prev.y-other.y),neu=Math.hypot(e.clientX-other.x,e.clientY-other.y);if(old>8)cam.zoom=clamp(cam.zoom*neu/old,.6,4.5);pan(dx/2,dy/2);cameraUpdate()}else if(drag.mode==='poise'){movePoise(e.clientX-drag.offsetX,e.clientY-drag.offsetY)}else if(drag.mode==='pan'){pan(dx,dy);cameraUpdate()}else if(drag.mode==='orbit'){cam.yaw-=dx*.008;cam.pitch=clamp(cam.pitch+dy*.008,-1.12,1.12);cameraUpdate()}pointers.set(e.pointerId,{x:e.clientX,y:e.clientY})});
 for(let k of ['pointerup','pointercancel','lostpointercapture'])cv.addEventListener(k,e=>{pointers.delete(e.pointerId);drag=null});cv.addEventListener('contextmenu',e=>e.preventDefault());cv.addEventListener('wheel',e=>{e.preventDefault();cam.zoom=clamp(cam.zoom*Math.exp(-e.deltaY*.001),.6,4.5);cameraUpdate()},{passive:false});
