@@ -100,8 +100,24 @@ body.comparisonFullscreen #diyCompareView.projected{padding:8px clamp(12px,1.15v
 #diyCompareView.projected .compareTablePane .compareGrid>div{padding:8px 6px}
 #diyCompareView .compareCard{border-radius:8px}#diyCompareView .compareRows{gap:6px}
 @media(max-width:880px){#diyCompareView .compareSplit,#diyCompareView:not(.projected) .compareSplit{display:flex;flex-direction:column}#compareDivider{display:none}#diyCompareView.projected .compareTablePane .compareGrid{grid-template-rows:repeat(7,minmax(46px,auto))}#diyCompareView .compareGrid .ctHeader,#diyCompareView .compareGrid .ctLabel,#diyCompareView .compareGrid .ctVal{font-size:13px}}
+
+/* Classroom controls directly over the model, with no persistent instruction banner. */
+#view .views{position:absolute;top:14px;left:14px;z-index:2;display:flex;gap:5px;padding:4px;background:#303b3ce6;border:1px solid #53605d;border-radius:10px;box-shadow:0 2px 8px #0002;align-items:center}
+#view .views button{min-height:34px;min-width:65px;padding:5px 12px;font-size:14px;white-space:nowrap}
+#view .hint{top:65px}
+body.diyTool #view .views,body.diyFixed #view .views{display:none}
+@media(max-width:760px){#view .views{top:8px;left:8px;padding:3px;gap:4px}#view .views button{min-height:32px;min-width:50px;padding:4px 9px;font-size:12px}#view .hint{top:53px}}
+/* Table can disappear completely, while the same 3D comparison and zoom stay active. */
+#diyCompareView.tableHidden .compareSplit{grid-template-columns:minmax(0,1fr)}
+#compareTableToggle[aria-pressed=false]{color:#ffe0a4;border-color:#ad9162}
+#diyCompareView .compareTablePane{container-type:inline-size}
+#diyCompareView .compareGrid .ctVal{white-space:normal;overflow-wrap:normal;text-align:center;font-size:clamp(12px,3.75cqi,24px);line-height:1.18}
+#diyCompareView .compareGrid .ctLabel{font-size:clamp(12px,3.65cqi,23px);overflow-wrap:anywhere}
+#diyCompareView .compareGrid .ctHeader{font-size:clamp(12px,3.5cqi,22px)}
+#diyCompareView.projected .compareTablePane .compareGrid>div{padding:6px 4px}
+
 </style>
-<div id="view"><div id="diyCompareView" hidden><div class="compareHead"><h2 id="compareTitle">多把杆秤 · 改进探究</h2><div class="compareToolbar"><div class="cmpGroup"><button id="compareWhole" class="on">整秤对照</button><button id="compareFocus" title="真实比例杆身特写，部分悬挂物可能位于画外">杆身特写</button><button id="compareScale">刻度放大</button></div><div class="cmpGroup"><button id="compareMinus" aria-label="缩小">−</button><span id="compareZoomLabel">1×</span><button id="comparePlus" aria-label="放大">＋</button><button id="compareReset">复位</button></div><div class="cmpGroup presetInset"><button id="comparePresetArm">力臂不同</button><button id="comparePresetDiv">分度不同</button><button id="comparePresetPoise">秤砣不同</button></div></div><div class="compareBtns"><button id="compareNext" hidden>制作下一把</button><button id="compareProject" aria-pressed="false">全屏</button><button id="closeCompare">返回实验</button></div></div><p class="compareSub" id="compareSub" hidden></p><div class="compareHint" id="compareHint" hidden></div><div class="compareSplit"><div id="compareRows" class="compareRows"></div><div id="compareDivider" class="compareDivider" role="separator" aria-orientation="vertical" aria-label="调整模型区域宽度，双击复位" aria-valuemin="50" aria-valuemax="74" aria-valuenow="66" tabindex="0" title="拖动调整左右宽度 · 双击恢复"></div><section class="compareTablePane" aria-label="六项参数对照"><div class="compareTableTitle" hidden>参数对照</div><div class="compareScroll"><div class="compareGrid" id="compareValues"></div></div><div class="compareConclusion" id="compareConclusion" hidden></div><button class="clearSaved" id="clearSaved">清空全部记录</button></section></div></div><canvas id="c"></canvas><div class="tip">拖动秤砣或秤杆刻度 · 空白处旋转 · 双指缩放和平移</div><div class="hint" id="hint">移动秤砣，寻找水平平衡</div>
+<div id="view"><div id="diyCompareView" hidden><div class="compareHead"><h2 id="compareTitle">多把杆秤 · 改进探究</h2><div class="compareToolbar"><div class="cmpGroup"><button id="compareWhole" class="on">整秤对照</button><button id="compareFocus" title="真实比例杆身特写，部分悬挂物可能位于画外">杆身特写</button><button id="compareScale">刻度放大</button></div><div class="cmpGroup"><button id="compareMinus" aria-label="缩小">−</button><span id="compareZoomLabel">1×</span><button id="comparePlus" aria-label="放大">＋</button><button id="compareReset">复位</button></div><div class="cmpGroup presetInset"><button id="comparePresetArm">力臂不同</button><button id="comparePresetDiv">分度不同</button><button id="comparePresetPoise">秤砣不同</button></div></div><div class="compareBtns"><button id="compareNext" hidden>制作下一把</button><button id="compareTableToggle" aria-controls="compareTablePane" aria-pressed="true">隐藏表格</button><button id="compareProject" aria-pressed="false">全屏</button><button id="closeCompare">返回实验</button></div></div><p class="compareSub" id="compareSub" hidden></p><div class="compareHint" id="compareHint" hidden></div><div class="compareSplit"><div id="compareRows" class="compareRows"></div><div id="compareDivider" class="compareDivider" role="separator" aria-orientation="vertical" aria-label="调整模型区域宽度，双击复位" aria-valuemin="50" aria-valuemax="74" aria-valuenow="66" tabindex="0" title="拖动调整左右宽度 · 双击恢复"></div><section class="compareTablePane" id="compareTablePane" aria-label="六项参数对照"><div class="compareTableTitle" hidden>参数对照</div><div class="compareScroll"><div class="compareGrid" id="compareValues"></div></div><div class="compareConclusion" id="compareConclusion" hidden></div><button class="clearSaved" id="clearSaved">清空全部记录</button></section></div></div><canvas id="c"></canvas><div class="views" role="group" aria-label="观察视角"><button data-view="iso" class="on">立体</button><button data-view="front">正视</button><button data-view="close">近看</button></div><div class="hint" id="hint">移动秤砣，寻找水平平衡</div>
 <div class="readbox" id="readbox" hidden><div class="readhead"><span>秤星放大 · <span id="scaleName"></span></span><button id="closeRead">关闭</button></div><svg id="readSvg" viewBox="0 0 820 136"></svg><div class="readHelp">在刻度上连续拖动，可停在两颗秤星之间。</div><div class="entry"><input id="answer" type="number" step="0.1" min="0" placeholder="输入质量" aria-label="输入质量"><span>kg</span><button id="submit" disabled>提交读数</button></div><p id="feedback" class="feedback">先调至水平稳定。</p></div><div id="diyRulerBox" hidden><h3>刻度尺放大 · 秤钩对准 0 cm</h3><svg id="diyRuler" viewBox="0 0 820 158"></svg></div></div>
 <aside><h1>杆秤</h1><p class="sub" id="subTitle">从生活中的称量认识杠杆</p>
 <div class="seg mode" id="modeTabs"><button id="practiceMode" class="on">质量测量</button><button id="exploreMode">制秤探究</button><button id="diyMode">自制杆秤</button></div>
@@ -113,7 +129,7 @@ body.comparisonFullscreen #diyCompareView.projected{padding:8px clamp(12px,1.15v
 </div><div id="motionControls"><div class="sec">移动秤砣</div><div class="fineRow"><button id="stepLeft" aria-label="向秤钩细调十分之一分度">−</button><input class="range" type="range" id="position" aria-label="移动秤砣" min="0" max="4" value="1.8" step="any"><button id="stepRight" aria-label="向秤尾细调十分之一分度">＋</button></div><div class="rangeEnds"><span>向秤钩</span><span>向秤尾</span></div>
 <div class="state" id="status"><span>秤杆状态</span><b id="balance">未平衡</b></div>
 </div><button class="primary" id="read">读秤星</button>
-<div class="sec" id="viewTitle">观察视角</div><div class="views"><button data-view="iso" class="on">立体</button><button data-view="front">正视</button><button data-view="close">近看</button></div>
+
 <div class="rows"><button id="principle">杠杆原理</button><button id="reset">重新实验</button></div>
 <details class="explain" id="explain"><summary>结构与原理</summary><p>支点在提纽；左端挂物，右侧移动铁秤砣。秤杆水平稳定时，秤砣绳索所对的秤星就是质量。两组秤星分别对应两个提纽；零点按固定部分的等效力矩校准，均位于提纽右侧。</p><div class="formula">以定盘星为零点：<br>m × L物 = m砣 × ΔL砣</div><div id="momentText" class="small"></div><p class="small">本案例是木杆钩秤的教学模型，采用 kg 刻度、理想竖直悬挂和校准后的力矩计算；接近水平且误差不超过半个分度可读数，为便于观察加快稳定过程、限制最大倾角。外观参照传统木杆钩秤类型：<a class="link" href="https://collections.nmth.gov.tw/CollectionContent.aspx?a=132&amp;rno=2011.025.0235&amp;sal=Y" target="_blank" rel="noopener">馆藏杆秤及秤锤组</a>、<a class="link" href="https://hb.dzwww.com/p/p1Qv0WjYd.html" target="_blank" rel="noopener">传统制秤工艺</a>。尺寸与量程为教学设计值。自制标定参考：<a class="link" href="https://wmbwg.wzu.edu.cn/info/1065/3743.htm" target="_blank" rel="noopener">温州民俗博物馆木杆秤制作技艺</a>。</p></details>
 </aside>
@@ -642,7 +658,17 @@ function presetDesign([weight,hookCm,pivotCm,step]){
 let activePreset=null;
 let compareModels=[],compareDesigns=[],compareMode='whole',compareZoom=1,comparePan=0,comparePanY=0,compareProjected=true,compareRAF=0,compareOpen=false;
 const COMPARE_COLORS=['#82bcec','#f0bc6e','#8fd7a7','#c8b2f5','#eda692','#a9d9e5'];
-let compareTableShare=.34;
+let compareTableShare=.34,compareTableVisible=true;
+function setCompareTableVisible(visible){
+ compareTableVisible=!!visible;
+ $('compareTablePane').hidden=!compareTableVisible;
+ $('compareDivider').hidden=!compareTableVisible;
+ $('diyCompareView').classList.toggle('tableHidden',!compareTableVisible);
+ const btn=$('compareTableToggle');
+ btn.textContent=compareTableVisible?'隐藏表格':'显示表格';
+ btn.setAttribute('aria-pressed',String(compareTableVisible));
+ queueCompareRender();
+}
 try{const v=parseFloat(localStorage.getItem('steelyard-compare-table-share'));if(Number.isFinite(v))compareTableShare=clamp(v,.26,.50);}catch(e){}
 function setCompareShare(value,save=false){compareTableShare=clamp(value,.26,.50);$('diyCompareView').style.setProperty('--compareTableSize',(compareTableShare*100).toFixed(2)+'%');$('compareDivider').setAttribute('aria-valuenow',String(Math.round((1-compareTableShare)*100)));if(save)try{localStorage.setItem('steelyard-compare-table-share',String(compareTableShare));}catch(e){}queueCompareRender();}
 
@@ -675,7 +701,7 @@ function openComparisonStage(designs){
  clearCompareModels();compareDesigns=designs.slice();compareModels=designs.map(comparisonModel);compareMode='whole';compareZoom=1;comparePan=comparePanY=0;compareOpen=true;
  const box=$('diyCompareView');compareProjected=true;document.body.appendChild(box);box.classList.add('projected');
  syncComparisonFullscreen();
- const colors=COMPARE_COLORS;setCompareShare(compareTableShare);
+ const colors=COMPARE_COLORS;setCompareShare(compareTableShare);setCompareTableVisible(compareTableVisible);
  $('compareRows').style.setProperty('--rowCount',designs.length);
  $('compareRows').innerHTML=designs.map((d,i)=>'<section class="compareCard" style="--rowColor:'+colors[i]+'"><header><strong>'+designLetter(i)+' 秤'+(i===0?' · 基准':'')+'</strong></header><div class="comparisonVisual"><canvas class="compare3D" aria-label="'+designLetter(i)+' 秤的真实3D结构"></canvas><svg class="compareDetail" hidden aria-label="'+designLetter(i)+' 秤的刻度放大图"></svg></div></section>').join('');
  updateCompareControls();queueCompareRender();
@@ -746,6 +772,7 @@ $('compareRows').addEventListener('pointermove',e=>{const prev=comparePointers.g
 for(const ev of ['pointerup','pointercancel','lostpointercapture'])$('compareRows').addEventListener(ev,e=>comparePointers.delete(e.pointerId));
 $('compareRows').addEventListener('wheel',e=>{if(e.target.closest('.comparisonVisual')){e.preventDefault();zoomComparison(Math.exp(-e.deltaY*.0012));}},{passive:false});
 $('compareWhole').onclick=()=>setCompareMode('whole');$('compareFocus').onclick=()=>setCompareMode('focus');$('compareScale').onclick=()=>setCompareMode('scale');$('compareMinus').onclick=()=>zoomComparison(1/1.3);$('comparePlus').onclick=()=>zoomComparison(1.3);$('compareReset').onclick=()=>setCompareMode(compareMode);
+$('compareTableToggle').onclick=()=>setCompareTableVisible(!compareTableVisible);
 const divider=$('compareDivider');let dividerDrag=null;
 divider.addEventListener('pointerdown',e=>{e.preventDefault();divider.setPointerCapture(e.pointerId);dividerDrag=e.pointerId;divider.classList.add('dragging');});
 divider.addEventListener('pointermove',e=>{if(dividerDrag!==e.pointerId)return;const r=$('compareRows').parentElement.getBoundingClientRect(),minShare=Math.max(.26,350/r.width);setCompareShare(clamp((r.right-e.clientX)/r.width,minShare,.50));});
@@ -950,6 +977,6 @@ for(let k of ['pointerup','pointercancel','lostpointercapture'])cv.addEventListe
 window.addEventListener('resize',resize);resize();setView('iso');setPosition(1);
 let last=performance.now(),lastUI=0;
 function frame(t){let dt=Math.min(.30,(t-last)/1000)*1.85;last=t;if(compareOpen){requestAnimationFrame(frame);return;}let n=Math.max(1,Math.ceil(dt/.008));for(let i=0;i<n;i++)advance(dt/n);positionParts();if(t-lastUI>80){ui();lastUI=t}renderer.render(scene,camera);requestAnimationFrame(frame)}requestAnimationFrame(frame);
-window.__dbg={info:()=>({three:T.REVISION,range:state.range,mass:mass(),explore:exp?{...exp}:null,diy:diy?{...diy,reading:scaleReading()}:null,saved:JSON.parse(JSON.stringify(saved)),comparison:{open:compareOpen,mode:compareMode,zoom:compareZoom,pan:comparePan,projected:compareProjected,count:compareDesigns.length,cordDiameterMM:POISE_CORD_DIAMETER_MM,fullscreen:isComparisonFullscreen(),tableShare:compareTableShare},preset:activePreset?{key:activePreset,designs:PRESETS[activePreset].specs.map(presetDesign)}:null,loadX:loadX(cfg()),physicalZero:actualZero(),poiseMass:poiseMass(),balanceError:balanceError(),displayValue:displaySpec().value,position:state.position,angle:state.theta,settled:state.settled,pivot:cfg().p,zero:zero(cfg()),poiseX:xAt(state.position),max:cfg().max,step:cfg().step,clearance:Math.min(...Object.values(scale).map(c=>zero(c)))-Math.max(...Object.values(scale).map(c=>c.p))-.011,scaleExtents:Object.fromEntries(Object.entries(scale).map(([k,c])=>[k,{zero:zero(c),end:xAt(c.max,c),pivot:c.p}])),A:moments().A,read:state.read,hook:hook.position.toArray(),weight:poise.position.toArray()}),screenPoise:()=>screen(poise.localToWorld(V(0,-.147-.033*Math.cbrt(poiseMass()/2),0))),screenMass:m=>screen(beam.localToWorld(V(xAt(m),0,0)))};
+window.__dbg={info:()=>({three:T.REVISION,range:state.range,mass:mass(),explore:exp?{...exp}:null,diy:diy?{...diy,reading:scaleReading()}:null,saved:JSON.parse(JSON.stringify(saved)),comparison:{open:compareOpen,mode:compareMode,zoom:compareZoom,pan:comparePan,projected:compareProjected,count:compareDesigns.length,cordDiameterMM:POISE_CORD_DIAMETER_MM,fullscreen:isComparisonFullscreen(),tableShare:compareTableShare,tableVisible:compareTableVisible},preset:activePreset?{key:activePreset,designs:PRESETS[activePreset].specs.map(presetDesign)}:null,loadX:loadX(cfg()),physicalZero:actualZero(),poiseMass:poiseMass(),balanceError:balanceError(),displayValue:displaySpec().value,position:state.position,angle:state.theta,settled:state.settled,pivot:cfg().p,zero:zero(cfg()),poiseX:xAt(state.position),max:cfg().max,step:cfg().step,clearance:Math.min(...Object.values(scale).map(c=>zero(c)))-Math.max(...Object.values(scale).map(c=>c.p))-.011,scaleExtents:Object.fromEntries(Object.entries(scale).map(([k,c])=>[k,{zero:zero(c),end:xAt(c.max,c),pivot:c.p}])),A:moments().A,read:state.read,hook:hook.position.toArray(),weight:poise.position.toArray()}),screenPoise:()=>screen(poise.localToWorld(V(0,-.147-.033*Math.cbrt(poiseMass()/2),0))),screenMass:m=>screen(beam.localToWorld(V(xAt(m),0,0)))};
 })();
 </script></html>
