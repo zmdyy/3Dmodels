@@ -902,7 +902,7 @@ window.MODEL_CATALOG = [
   },
   {
     "id": "steelyard",
-    "cover": "assets/covers/steelyard-compact.jpg?v=20261224-steelyard-compact",
+    "cover": "assets/covers/steelyard-fullscreen.jpg?v=20261224-steelyard-fullscreen",
     "title": "杆秤 · 称量与自制探究",
     "subtitle": "双提纽称量 · 自制杆秤 · 控制变量大屏对照",
     "category": "力学实验",
@@ -921,7 +921,7 @@ window.MODEL_CATALOG = [
       "自主探究",
       "离线"
     ],
-    "path": "models/steelyard.html?v=20261224-steelyard-compact",
+    "path": "models/steelyard.html?v=20261224-steelyard-fullscreen",
     "symbol": "⚖",
     "accent": "amber"
   },
