@@ -32,7 +32,7 @@
 
 | 案例 | 教学与交互特点 |
 |:---|:---|
-| [失蜡法 · 青铜铸造工艺对照](https://zmdyy.github.io/3Dmodels/models/lost-wax-casting.html?v=20270101-labels) | 两套对照课件合为一页。①三星堆青铜大立人像（K2②:149、150，通高 260.8 cm）：分全器、八件分铸假说、腰部铸接与合金、泥芯剖面、争议图层、工艺对照六章，可显隐泥芯、切换兽首形制与冠型、持物、表面处理等不确定选项，附三张实物照片，并演示泥芯加外范、开范、铸接、合座的块范法流程；②失蜡法五步三维过程：以云纹铜禁为原型的简化蜡模，自动或分步演示制蜡模、包覆型壳、失蜡脱蜡、浇注与敲壳清理，可切换陶范块范法对照，附云纹铜禁与曾侯乙尊盘实物照片。模型标签可一键隐藏或显示（快捷键 L），切换栏位于模型下方；支持拖拽旋转、缩放、自动旋转与复位视角；单文件离线。 |
+| [失蜡法 · 青铜铸造工艺对照](https://zmdyy.github.io/3Dmodels/models/lost-wax-casting.html?v=20270101-jin-switch) | 两套对照课件合为一页。①三星堆青铜大立人像（K2②:149、150，通高 260.8 cm）：分全器、八件分铸假说、腰部铸接与合金、泥芯剖面、争议图层、工艺对照六章，可显隐泥芯、切换兽首形制与冠型、持物、表面处理等不确定选项，附三张实物照片，并演示泥芯加外范、开范、铸接、合座的块范法流程；②失蜡法五步三维过程：以云纹铜禁为原型的简化蜡模，自动或分步演示制蜡模、包覆型壳、失蜡脱蜡、浇注与敲壳清理，可切换陶范块范法对照，附云纹铜禁与曾侯乙尊盘实物照片。左上角可一键切换青铜大立人像与云纹铜禁成品模型，左侧标注外移不遮挡器身；标签可一键隐藏或显示（快捷键 L），切换栏位于模型下方；支持拖拽旋转、缩放、自动旋转与复位视角；单文件离线。 |
 | [杆秤 · 称量与自制探究](https://zmdyy.github.io/3Dmodels/models/steelyard.html?v=20261224-steelyard-labels) | 观察传统木杆、金属提纽、铁链秤钩和秤砣，通过连续拖砣、大小量程和秤星放大完成称量。换砣模式弹窗探究读数误差与商品收费，再自主标定零点、已知质量和等分秤星；自制模式选择秤砣并独立移动提纽和秤钩，支持最短 1 cm 力臂及同侧试错，空钩标记定盘星、挂1 kg砝码标定第二点，用实物刻度尺测两点距离，实时预览 5、10、20、50 等分后画刻度，比较星距与绳宽对实际读数的限制，最后称量未知物和电子秤复核。最多保存六把自制秤，三组一键预制控制变量对照，支持真实3D同尺度放大、定盘星对齐刻度对照和极简投影大屏；三秤与六项参数一屏对照，支持杆身特写、可调左右宽度及一键隐藏或显示参数表。支持部件双行标注开关、星距比例对比图与细调秤砣闪光音效反馈、高亮操作引导；支持双指缩放和平移、单文件离线。 |
 | [眼镜与太阳光](https://zmdyy.github.io/3Dmodels/models/glasses-sunlight.html?v=20261223-bright-ring) | 比较凸透镜和凹透镜在太阳光下的光斑，升降眼镜或在固定宽平行光场中平移镜片，去掉镜框排除遮光干扰。亮环原理模式分解直射光、折射光与叠加，实时显示三个区域相对照度和光斑外径。支持触屏及单文件离线。 |
 | [质量与密度](https://zmdyy.github.io/3Dmodels/models/tray-balance.html?v=20261223-mass-density-complete) | 四个引导实验与独立自由实验：质量测量、液体密度、固体密度和特殊法。支持按住倾倒与挂壁滴流、粗细沙对照、泡沫压沉、学生自主读数和三列式计算；自由实验随机样品及游码、指针、砝码误差等效探究。各实验完成后显示模拟真实值，支持触屏操作。 |
@@ -158,7 +158,7 @@
 <details>
 <summary><strong>综合应用（12）</strong></summary>
 
-- [失蜡法 · 青铜铸造工艺对照](https://zmdyy.github.io/3Dmodels/models/lost-wax-casting.html?v=20270101-labels) — 三星堆大立人块范法分铸 · 失蜡法五步过程 · 实物对照 · [源码](./models/lost-wax-casting.html)
+- [失蜡法 · 青铜铸造工艺对照](https://zmdyy.github.io/3Dmodels/models/lost-wax-casting.html?v=20270101-jin-switch) — 三星堆大立人块范法分铸 · 失蜡法五步过程 · 实物对照 · [源码](./models/lost-wax-casting.html)
 - [电子秤 · 单点式称重传感器](https://zmdyy.github.io/3Dmodels/models/electronic-scale-single-point.html?v=20261104-v6) — 横梁形变 · 应变片 · 电桥与称重 · [源码](./models/electronic-scale-single-point.html)
 - [自行车 · 链传动、碟刹与简单机械](https://zmdyy.github.io/3Dmodels/models/bicycle-v346.html?v=20261101-controls-overview-v2) — 真实 CAD · 踩踏传动 · 转向轮轴 · 刹车杠杆 · 后轮甩水 · [源码](./models/bicycle-v346.html)
 - [汽车起重机 · 简单机械实验室](https://zmdyy.github.io/3Dmodels/models/mobile-crane-simple-machines.html?v=20261031-v20) — 四阶段作业流程 · 支腿 · 吊臂 · 滑轮组 · 卷扬 · [源码](./models/mobile-crane-simple-machines.html)
